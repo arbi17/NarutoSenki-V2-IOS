@@ -37,7 +37,7 @@
 			<e type="setMove">32</e>
 			<f>Roshi_Hurt_01</f>
 			<f>Roshi_Hurt_02</f>
-			<!-- <e type="setSound">Audio/Roshi/Roshi_hurt.ogg</e> -->
+			<!-- <e type="setSound">Audio/Roshi/Roshi_Hurt.ogg</e> -->
 		</frame>
 	</action>
 
