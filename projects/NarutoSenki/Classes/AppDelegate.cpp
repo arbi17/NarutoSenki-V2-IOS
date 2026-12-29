@@ -4,7 +4,7 @@
 
 #include "Systems/Initializer.hpp"
 
-#if (CC_TARGET_PLATFORM == CC_PLATFORM_MAC)
+#if (CC_TARGET_PLATFORM == CC_PLATFORM_MAC || CC_TARGET_PLATFORM == CC_PLATFORM_IOS)
 #include <CoreFoundation/CoreFoundation.h>
 #include <limits.h>
 #endif
@@ -26,7 +26,7 @@ bool AppDelegate::applicationDidFinishLaunching()
 
 	auto pStack = pEngine->getLuaStack();
 
-#if (CC_TARGET_PLATFORM == CC_PLATFORM_MAC)
+#if (CC_TARGET_PLATFORM == CC_PLATFORM_MAC || CC_TARGET_PLATFORM == CC_PLATFORM_IOS)
 	{
 		CFBundleRef bundle = CFBundleGetMainBundle();
 		if (bundle)
@@ -48,6 +48,8 @@ bool AppDelegate::applicationDidFinishLaunching()
 					// Contents/Resources/Resources/, so make that visible to
 					// the cocos2d-x file resolver as well.
 					FileUtils::sharedFileUtils()->addSearchPath((root + "Resources").c_str());
+					// The iOS app keeps them in res/ (see proj.ios/build_ios.sh).
+					FileUtils::sharedFileUtils()->addSearchPath((root + "res").c_str());
 				}
 				CFRelease(url);
 			}

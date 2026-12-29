@@ -27,6 +27,26 @@ THE SOFTWARE.
 #include "cocos2d.h"
 USING_NS_CC;
 
+// iOS cannot decode .ogg, so the iOS build ships converted copies
+// (.caf for effects, .m4a for music). The game keeps using the .ogg names.
+static std::string resolveAudioPath(const char* pszFilePath)
+{
+    CCFileUtils* utils = CCFileUtils::sharedFileUtils();
+    std::string name(pszFilePath);
+    size_t dot = name.rfind(".ogg");
+    if (dot != std::string::npos && dot + 4 == name.length())
+    {
+        static const char* exts[] = { ".caf", ".m4a" };
+        for (int i = 0; i < 2; ++i)
+        {
+            std::string full = utils->fullPathForFilename((name.substr(0, dot) + exts[i]).c_str());
+            if (utils->isFileExist(full))
+                return full;
+        }
+    }
+    return utils->fullPathForFilename(pszFilePath);
+}
+
 static void static_end()
 {
     [SimpleAudioEngine  end];
@@ -177,14 +197,14 @@ void SimpleAudioEngine::end()
 void SimpleAudioEngine::preloadBackgroundMusic(const char* pszFilePath)
 {
     // Changing file path to full path
-    std::string fullPath = CCFileUtils::sharedFileUtils()->fullPathForFilename(pszFilePath);
+    std::string fullPath = resolveAudioPath(pszFilePath);
     static_preloadBackgroundMusic(fullPath.c_str());
 }
 
 void SimpleAudioEngine::playBackgroundMusic(const char* pszFilePath, bool bLoop)
 {
     // Changing file path to full path
-    std::string fullPath = CCFileUtils::sharedFileUtils()->fullPathForFilename(pszFilePath);
+    std::string fullPath = resolveAudioPath(pszFilePath);
     static_playBackgroundMusic(fullPath.c_str(), bLoop);
 }
 
@@ -241,7 +261,7 @@ void SimpleAudioEngine::setEffectsVolume(float volume)
 unsigned int SimpleAudioEngine::playEffect(const char* pszFilePath, bool bLoop)
 {
     // Changing file path to full path
-    std::string fullPath = CCFileUtils::sharedFileUtils()->fullPathForFilename(pszFilePath);
+    std::string fullPath = resolveAudioPath(pszFilePath);
     return static_playEffect(fullPath.c_str(), bLoop);
 }
 
@@ -253,14 +273,14 @@ void SimpleAudioEngine::stopEffect(unsigned int nSoundId)
 void SimpleAudioEngine::preloadEffect(const char* pszFilePath)
 {
     // Changing file path to full path
-    std::string fullPath = CCFileUtils::sharedFileUtils()->fullPathForFilename(pszFilePath);
+    std::string fullPath = resolveAudioPath(pszFilePath);
     static_preloadEffect(fullPath.c_str());
 }
 
 void SimpleAudioEngine::unloadEffect(const char* pszFilePath)
 {
     // Changing file path to full path
-    std::string fullPath = CCFileUtils::sharedFileUtils()->fullPathForFilename(pszFilePath);
+    std::string fullPath = resolveAudioPath(pszFilePath);
     static_unloadEffect(fullPath.c_str());
 }
 

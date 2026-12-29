@@ -1,0 +1,39 @@
+name: iOS IPA
+on:
+  push:
+    branches: [ios-port]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ios-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  build:
+    runs-on: macos-15
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: Tools
+        run: |
+          for t in ninja ffmpeg; do command -v $t >/dev/null || brew install $t; done
+          xcodebuild -version
+      - uses: actions/cache@v4
+        with:
+          path: |
+            projects/NarutoSenki/proj.ios/build/LuaJIT
+            projects/NarutoSenki/proj.ios/build/audio
+          key: ios-deps-${{ hashFiles('projects/NarutoSenki/Resources/Audio/**') }}-1
+      - name: Build
+        run: |
+          set -o pipefail
+          projects/NarutoSenki/proj.ios/build_ios.sh 2>&1 | tee build.log
+      - name: Errors
+        if: failure()
+        run: grep -nE 'error:|Undefined symbols|referenced from|ld: |FAILED' build.log | head -300 || tail -80 build.log
+      - uses: actions/upload-artifact@v4
+        if: success()
+        with:
+          name: NarutoSenki-unsigned-ipa
+          path: projects/NarutoSenki/proj.ios/out/NarutoSenki-unsigned.ipa
+          retention-days: 14
