@@ -114,7 +114,7 @@ bool CCLuaStack::init(void)
     toluafix_open(m_state);
 
     // Register our version of the global "print" function
-    const luaL_reg global_functions [] = {
+    const luaL_Reg global_functions [] = {
         {"print", lua_print},
         {NULL, NULL}
     };

@@ -11,6 +11,16 @@
 #include "fmt/core.h"
 
 using namespace fmt;
+
+#if CC_TARGET_PLATFORM == CC_PLATFORM_IOS
+// With C++20 both std::format and fmt::format match an unqualified format(...),
+// and std::format needs iOS 16.3+. This exact match wins and always uses fmt.
+template <typename... Args>
+inline std::string format(const char *pattern, Args &&...args)
+{
+	return fmt::vformat(pattern, fmt::make_format_args(args...));
+}
+#endif
 #endif
 
 using namespace cocos2d;

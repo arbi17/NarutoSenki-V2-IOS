@@ -59,9 +59,9 @@ typedef CCTMXObjectGroup TMXObjectGroup;
 typedef CCTMXTiledMap TMXTiledMap;
 typedef CCEGLView GLView;
 typedef CCPoint Vec2;
-// macOS system headers already define global `Size`/`Rect` typedefs.
+// macOS/iOS system headers already define global `Size`/`Rect` typedefs.
 // Avoid redefining them on macOS to prevent conflicts with MacTypes.
-#if CC_TARGET_PLATFORM != CC_PLATFORM_MAC
+#if CC_TARGET_PLATFORM != CC_PLATFORM_MAC && CC_TARGET_PLATFORM != CC_PLATFORM_IOS
 typedef CCSize Size;
 typedef CCRect Rect;
 #endif

@@ -241,6 +241,8 @@ file(GLOB IOS_SRC
 add_executable(NarutoSenki ${COCOS_SRC} ${EXT_SRC} ${LUA_SRC} ${GAME_SRC} ${IOS_SRC})
 
 target_include_directories(NarutoSenki PRIVATE
+  ${ROOT}/cocos2dx/platform ${ROOT}/cocos2dx/touch_dispatcher ${ROOT}/cocos2dx/text_input_node
+  ${ROOT}/cocos2dx/support ${ROOT}/cocos2dx/textures ${ROOT}/cocos2dx/shaders
   ${ROOT}/cocos2dx ${ROOT}/cocos2dx/cocoa ${ROOT}/cocos2dx/include ${ROOT}/cocos2dx/kazmath/include
   ${ROOT}/cocos2dx/platform/ios ${ROOT}/cocos2dx/platform/ios/Simulation
   ${ROOT}/cocos2dx/platform/third_party/ios ${ROOT}/cocos2dx/platform/third_party/ios/webp
