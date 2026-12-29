@@ -10,7 +10,12 @@ concurrency:
   cancel-in-progress: true
 jobs:
   build:
-    runs-on: macos-15
+    # Two runner types, because GitHub is sometimes out of one of them.
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-15-intel, macos-15]
+    runs-on: ${{ matrix.os }}
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
@@ -23,7 +28,7 @@ jobs:
           path: |
             projects/NarutoSenki/proj.ios/build/LuaJIT
             projects/NarutoSenki/proj.ios/build/audio
-          key: ios-deps-${{ hashFiles('projects/NarutoSenki/Resources/Audio/**') }}-1
+          key: ios-deps-${{ matrix.os }}-${{ hashFiles('projects/NarutoSenki/Resources/Audio/**') }}-1
       - name: Build
         run: |
           set -o pipefail
@@ -35,6 +40,6 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: success()
         with:
-          name: NarutoSenki-unsigned-ipa
+          name: NarutoSenki-unsigned-ipa-${{ matrix.os }}
           path: projects/NarutoSenki/proj.ios/out/NarutoSenki-unsigned.ipa
           retention-days: 14
