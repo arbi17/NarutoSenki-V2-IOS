@@ -234,6 +234,7 @@ file(GLOB IOS_SRC
   ${ROOT}/cocos2dx/platform/ios/*.mm ${ROOT}/cocos2dx/platform/ios/*.m ${ROOT}/cocos2dx/platform/ios/*.cpp
   ${ROOT}/cocos2dx/platform/ios/Simulation/*.m
   ${ROOT}/CocosDenshion/ios/*.mm ${ROOT}/CocosDenshion/ios/*.m
+  ${ROOT}/cocos2dx/support/user_default/CCUserDefault.mm
   ${ROOT}/extensions/GUI/CCEditBox/CCEditBoxImplIOS.mm
   ${ROOT}/scripting/lua/cocos2dx_support/platform/ios/*.mm
   ${CMAKE_CURRENT_SOURCE_DIR}/*.mm ${CMAKE_CURRENT_SOURCE_DIR}/*.m)
