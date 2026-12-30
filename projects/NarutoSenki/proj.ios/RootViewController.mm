@@ -1,4 +1,5 @@
 #import "RootViewController.h"
+#import "EAGLView.h"
 
 @implementation RootViewController
 
@@ -30,3 +31,19 @@
 }
 
 @end
+
+void getSafeAreaInPoints(float &left, float &right, float &bottom, float &screenHeight)
+{
+    left = right = bottom = screenHeight = 0;
+    UIView *view = [EAGLView sharedEGLView];
+    if (!view)
+        return;
+    screenHeight = MIN(view.bounds.size.width, view.bounds.size.height);
+    if (@available(iOS 11.0, *))
+    {
+        UIEdgeInsets insets = view.safeAreaInsets;
+        left = insets.left;
+        right = insets.right;
+        bottom = insets.bottom;
+    }
+}
