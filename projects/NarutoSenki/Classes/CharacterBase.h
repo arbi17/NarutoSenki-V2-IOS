@@ -1,4 +1,5 @@
 #pragma once
+#include "Core/Utils/BotBrain.hpp"
 #include "Core/Utils/Parser.hpp"
 #include "Data/UnitData.h"
 #include "Effect.h"
@@ -598,6 +599,31 @@ protected:
 				setGear(gear3);
 		}
 	}
+	/**
+	 * Normal attack commitment. The same rules apply to the player and to bots:
+	 * - startup: nothing cancels it (being hit still interrupts it)
+	 * - hit: for a moment it can continue as a combo, or cancel into a skill or ougi
+	 * - miss: a short recovery before anything else
+	 * Heavy forms (_isOnlySkillLocked) always finish their swing.
+	 */
+	static constexpr float kCancelWindow = 0.3f;
+	static constexpr float kMissRecovery = 0.3f;
+	float				_cancelTime = 0;		// time left to cancel after a hit
+	float				_missTime = 0;			// recovery left after a miss
+	float				_endAttackTime = 0;		// time left until a released attack ends
+	bool				_isFromNAttack = false;	// a projectile thrown by a normal attack
+	bool				_isThinking = false;	// inside the AI's perform()
+
+	bool isCommitted() { return _state == State::NATTACK && isPlayerOrCom(); }
+	bool canCancelNAttack() { return _state == State::NATTACK && !_isOnlySkillLocked && _cancelTime > 0; }
+	void updateNAttack(float dt);
+
+	// Computer-controlled heroes, not summons, clones or tower guardians
+	bool isBot() { return _isAI && isCom() && isNotGuardian(); }
+	// Applies the bot's reaction time. Always true for the player.
+	bool isBotReady(ABType type);
+	BotBrain			_brain;
+
 	void tryUseGear6() {
 		if (_isCanGear06)
 		{
@@ -607,6 +633,8 @@ protected:
 				 _state == State::KNOCKDOWN) &&
 				getHpPercent() < 0.5 && !_isArmored && !_isInvincible)
 			{
+				if (isBot() && !_brain.isEscaping())
+					return;
 				useGear(GearType::Gear06);
 			}
 		}

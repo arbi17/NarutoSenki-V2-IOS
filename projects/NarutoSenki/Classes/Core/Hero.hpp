@@ -561,8 +561,37 @@ public:
 	/** Perform default AI logic (Hero::perform) */
 	virtual void setAI(float dt)
 	{
-		// Not check nullable reference
+		if (!isBot())
+		{
+			// Not check nullable reference
+			_isThinking = true;
+			aiHandler();
+			_isThinking = false;
+			return;
+		}
+
+		// Hide the skills the bot isn't considering right now, so perform() picks something else
+		_brain.tick(dt);
+		bool *skills[] = {&_isCanSkill1, &_isCanSkill2, &_isCanSkill3, &_isCanOugis1, &_isCanOugis2};
+		for (int i = 0; i < BotBrain::SkillCount; i++)
+		{
+			if (*skills[i] && !_brain.isConsidering(static_cast<BotBrain::Skill>(i)))
+			{
+				*skills[i] = false;
+				_brain.isHidden[i] = true;
+			}
+		}
+
+		_isThinking = true;
 		aiHandler();
+		_isThinking = false;
+
+		for (int i = 0; i < BotBrain::SkillCount; i++)
+		{
+			if (_brain.isHidden[i])
+				*skills[i] = true;
+			_brain.isHidden[i] = false;
+		}
 		// proxy->perform(this);
 	}
 

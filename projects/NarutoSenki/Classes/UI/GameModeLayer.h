@@ -10,6 +10,7 @@ public:
 
 	bool init();
 	void backToMenu(Ref *sender);
+	void onDifficultyClick(Ref *sender);
 
 	void initModeData();
 	bool pushMode(const GameModeData &data);
@@ -20,6 +21,10 @@ public:
 
 private:
 	inline bool setSelect(GameMode mode);
+	void initDifficultyMenu();
+	void updateDifficultyMenu();
+
+	vector<CCMenuItemLabel *> difficultyItems;
 
 	CCLabelTTF *menuLabel = nullptr;
 
