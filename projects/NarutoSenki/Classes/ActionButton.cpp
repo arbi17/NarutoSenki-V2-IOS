@@ -67,9 +67,31 @@ bool ActionButton::ccTouchBegan(Touch *touch, Event *event)
 	{
 		return false;
 	}
+
+	// A skill tapped while an attack can't be canceled yet fires as soon as it can
+	bool isSkill = _abType == SKILL1 || _abType == SKILL2 || _abType == SKILL3 || _abType == OUGIS1 || _abType == OUGIS2;
+	if (isSkill && !_delegate->getSkillFinish() && getGameLayer()->currentPlayer->getState() == State::NATTACK)
+	{
+		_bufferTime = kInputBuffer;
+		schedule(schedule_selector(ActionButton::retryClick));
+		return true;
+	}
+
 	click();
 
 	return true;
+}
+
+void ActionButton::retryClick(float dt)
+{
+	_bufferTime -= dt;
+	bool isReady = _delegate->getSkillFinish();
+	if (!isReady && _bufferTime > 0)
+		return;
+
+	unschedule(schedule_selector(ActionButton::retryClick));
+	if (isReady && !_delegate->_isAllButtonLocked)
+		click();
 }
 
 void ActionButton::ccTouchEnded(Touch *touch, Event *event)

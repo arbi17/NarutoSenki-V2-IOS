@@ -1,5 +1,6 @@
 #pragma once
 #include "Defines.h"
+#include "Core/Utils/BotBrain.hpp"
 #if (CC_TARGET_PLATFORM == CC_PLATFORM_ANDROID)
 #include "../../external/sqlite3/src/sqlite3.h"
 #else
@@ -31,6 +32,10 @@ public:
 	static const char *readRecordTimeFromSQL(const char *heroName);
 
 	static string encodeData(string data);
+
+	// Saved as a preference, separate from coins and records. Normal when nothing is saved.
+	static BotDifficulty getBotDifficulty();
+	static void setBotDifficulty(BotDifficulty level);
 };
 
 class CCTips : public Sprite

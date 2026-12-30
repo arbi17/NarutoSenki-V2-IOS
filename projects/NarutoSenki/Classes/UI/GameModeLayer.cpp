@@ -93,6 +93,8 @@ bool GameModeLayer::init()
 	menuLabel->setPosition(Vec2(10, 2));
 	addChild(menuLabel, 5);
 
+	initDifficultyMenu();
+
 	// init return button
 	auto return_img = MenuItemSprite::create(Sprite::create("UI/return_btn.png"), nullptr, nullptr, this, menu_selector(GameModeLayer::backToMenu));
 	Menu *return_btn = Menu::create(return_img, nullptr);
@@ -101,6 +103,52 @@ bool GameModeLayer::init()
 	addChild(return_btn, 5);
 
 	return Layer::init();
+}
+
+void GameModeLayer::initDifficultyMenu()
+{
+	const char *names[] = {"Easy", "Normal", "Hard"};
+
+	const float left = (winSize.width - 460) / 2;
+	const float posY = 65;
+
+	auto title = CCLabelTTF::create("Bot difficulty", "Arial", 14);
+	title->setAnchorPoint(Vec2(0, 0.5f));
+	title->setPosition(Vec2(left, posY));
+	addChild(title, 5);
+
+	auto menu = Menu::create();
+	menu->setPosition(Vec2(0, 0));
+	for (int i = 0; i < 3; i++)
+	{
+		auto item = CCMenuItemLabel::create(CCLabelTTF::create(names[i], "Arial", 16), this, menu_selector(GameModeLayer::onDifficultyClick));
+		item->setTag(i);
+		item->setPosition(Vec2(left + 130 + i * 70, posY));
+		menu->addChild(item);
+		difficultyItems.push_back(item);
+	}
+	addChild(menu, 5);
+
+	updateDifficultyMenu();
+}
+
+void GameModeLayer::updateDifficultyMenu()
+{
+	int current = static_cast<int>(KTools::getBotDifficulty());
+	for (auto item : difficultyItems)
+	{
+		bool isCurrent = item->getTag() == current;
+		item->setColor(isCurrent ? ccc3(255, 210, 60) : ccc3(255, 255, 255));
+		item->setOpacity(isCurrent ? 255 : 140);
+	}
+}
+
+void GameModeLayer::onDifficultyClick(Ref *sender)
+{
+	SimpleAudioEngine::sharedEngine()->playEffect("Audio/Menu/confirm.ogg");
+
+	KTools::setBotDifficulty(toBotDifficulty(((Node *)sender)->getTag()));
+	updateDifficultyMenu();
 }
 
 void GameModeLayer::backToMenu(Ref *sender)

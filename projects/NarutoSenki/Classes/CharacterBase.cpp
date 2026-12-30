@@ -241,8 +241,34 @@ void CharacterBase::readData(CCArray *tmpData, string &attackType, uint32_t &att
 	}
 }
 
+void CharacterBase::updateNAttack(float dt)
+{
+	if (_state != State::NATTACK)
+	{
+		_cancelTime = 0;
+		_missTime = 0;
+		_endAttackTime = 0;
+		return;
+	}
+
+	_cancelTime = MAX(0, _cancelTime - dt);
+	_missTime = MAX(0, _missTime - dt);
+	if (_endAttackTime > 0)
+	{
+		_endAttackTime -= dt;
+		if (_endAttackTime <= 0)
+		{
+			_endAttackTime = 0;
+			_missTime = 0;
+			idle();
+		}
+	}
+}
+
 void CharacterBase::update(float dt)
 {
+	updateNAttack(dt);
+
 	if (_healBuffEffect)
 	{
 		_healBuffEffect->setPositionX(getContentSize().width / 2 + (_isFlipped ? 2 : -2));
@@ -1255,6 +1281,11 @@ void CharacterBase::disableHpBar(float dt)
 
 void CharacterBase::setDamage(CharacterBase *attacker)
 {
+	// Tell the attacker that its normal attack, or the projectile it threw, has landed
+	auto source = attacker->_isFromNAttack ? attacker->_master.get() : attacker;
+	if (source->_state == State::NATTACK)
+		source->_cancelTime = kCancelWindow;
+
 	setDamage(attacker, attacker->_effectType, attacker->_attackValue, _isFlipped);
 }
 
@@ -1996,6 +2027,21 @@ void CharacterBase::setDSound(const string &file)
 
 void CharacterBase::setAttackBox(const string &effectType)
 {
+	// The attack was released, so it ends before its next swing
+	if (_endAttackTime > 0 && _state == State::NATTACK)
+	{
+		if (_missTime <= 0)
+		{
+			_endAttackTime = 0;
+			idle();
+		}
+		return;
+	}
+
+	bool isNAttack = isCommitted();
+	if (isNAttack)
+		_cancelTime = 0;
+
 	_effectType = effectType;
 
 	if (_state == State::HURT)
@@ -2049,11 +2095,16 @@ void CharacterBase::setAttackBox(const string &effectType)
 			auto call = CallFunc::create(std::bind(&CharacterBase::disableShack, this));
 			f->runAction(newSequence(CCShake::create(0.05f, 12), call));
 		}
-		if (getGameLayer()->_isAttackButtonRelease && _state == State::NATTACK && !_isOnlySkillLocked && !_isAI)
-		{
-			idle();
-			return;
-		}
+	}
+
+	if (isNAttack && _state == State::NATTACK && !_isOnlySkillLocked && isNotGuardian())
+	{
+		// The player stops by releasing the button, a bot stops when it misses
+		bool isHit = _cancelTime > 0;
+		_missTime = isHit ? 0 : kMissRecovery;
+		bool isReleased = isPlayer() && !_isAI ? getGameLayer()->_isAttackButtonRelease : !isHit;
+		if (isReleased)
+			_endAttackTime = isHit ? kCancelWindow : kMissRecovery;
 	}
 }
 
@@ -2775,6 +2826,7 @@ void CharacterBase::setBullet(const string &bulletName)
 	bullet->setID(bulletName, Role::Bullet, _group);
 	bullet->idle();
 	bullet->_master = _master ? _master.get() : this;
+	bullet->_isFromNAttack = !_master && isCommitted();
 
 	if (_isFlipped)
 	{
@@ -3668,13 +3720,74 @@ float CharacterBase::getHpPercent()
 	return percent;
 }
 
+static BotBrain::Skill toBotSkill(ABType type)
+{
+	switch (type)
+	{
+	case NAttack:
+		return BotBrain::NormalAttack;
+	case SKILL1:
+		return BotBrain::Skill1;
+	case SKILL2:
+		return BotBrain::Skill2;
+	case SKILL3:
+		return BotBrain::Skill3;
+	case OUGIS1:
+		return BotBrain::Ougis1;
+	case OUGIS2:
+		return BotBrain::Ougis2;
+	default:
+		return BotBrain::None;
+	}
+}
+
+bool CharacterBase::isBotReady(ABType type)
+{
+	auto action = toBotSkill(type);
+	if (!isBot() || action == BotBrain::None)
+		return true;
+
+	// A normal attack that is already running needs no new decision
+	if (action == BotBrain::NormalAttack && _state == State::NATTACK)
+		return true;
+
+	// Minions and towers don't fight back, so hitting them needs no reaction time
+	bool instant = _mainTarget && (_mainTarget->isFlog() || _mainTarget->isTower());
+	if (!_brain.isReady(action, instant))
+	{
+		// Stop and wait instead of walking past the target
+		if (_state == State::WALK)
+			idle();
+		return false;
+	}
+
+	return true;
+}
+
 void CharacterBase::attack(ABType type)
 {
 	if (isPlayer() && type == NAttack)
 	{
+		// Pressing again after a hit continues the combo
+		if (canCancelNAttack())
+		{
+			_endAttackTime = 0;
+			return;
+		}
+
 		if (!getGameLayer()->getSkillFinish() && !_isOnlySkillLocked)
 			return;
 	}
+
+	if (!isBotReady(type))
+		return;
+
+	// Skills and ougis can only cancel a normal attack that has just hit
+	if (type != NAttack && isCommitted() && !canCancelNAttack())
+		return;
+
+	if (isBot())
+		_brain.onAction(toBotSkill(type));
 
 	switch (type)
 	{
@@ -3930,6 +4043,17 @@ bool CharacterBase::checkHasMovement()
 
 void CharacterBase::idle()
 {
+	// Deciding to wait doesn't cancel an attack
+	if (_isThinking && isCommitted())
+		return;
+
+	// The animation ended right after a miss, so hold it until the recovery is over
+	if (_missTime > 0 && isCommitted())
+	{
+		_endAttackTime = _missTime;
+		return;
+	}
+
 	if (_state != State::IDLE && _state != State::DEAD)
 	{
 		_state = State::IDLE;
@@ -3977,7 +4101,7 @@ void CharacterBase::idle()
 
 void CharacterBase::walk(Vec2 direction)
 {
-	if (_state == State::IDLE || _state == State::WALK || (_state == State::NATTACK && isNotPlayer()))
+	if (_state == State::IDLE || _state == State::WALK || (_state == State::NATTACK && !isCommitted()))
 	{
 		isHurtingTower = false;
 
@@ -4604,6 +4728,11 @@ void CharacterBase::setAI(float dt)
 void CharacterBase::doAI()
 {
 	_isAI = true;
+	// Teammates always play at Normal, so an easier level doesn't weaken the player's side
+	auto player = getGameLayer()->currentPlayer;
+	bool isTeammate = player && player->_group == _group;
+	_brain.setTuning(getBotTuning(isTeammate ? BotDifficulty::Normal : KTools::getBotDifficulty()));
+	_brain.reset();
 	schedule(schedule_selector(CharacterBase::setAI), 0.1f);
 }
 
@@ -4730,7 +4859,7 @@ CharacterBase::findEnemy2By(const vector<T *> &list)
 	bool findSome = false;
 
 	enemyCombatPoint = 0;
-	friendCombatPoint = 0;
+	friendCombatPoint = isBot() ? _brain.getTuning().courage : 0;
 
 	for (auto target : list)
 	{
@@ -4749,12 +4878,12 @@ CharacterBase::findEnemy2By(const vector<T *> &list)
 			{
 				int baseSkillCombatPoint = 0;
 
-				if (target->_isCanSkill1)
-					baseSkillCombatPoint += _sAttackCombatPoint1;
-				if (target->_isCanSkill2)
-					baseSkillCombatPoint += _sAttackCombatPoint2;
-				if (target->_isCanSkill2)
-					baseSkillCombatPoint += _sAttackCombatPoint3;
+				if (target->_isCanSkill1 || target->_brain.isHidden[BotBrain::Skill1])
+					baseSkillCombatPoint += target->_sAttackCombatPoint1;
+				if (target->_isCanSkill2 || target->_brain.isHidden[BotBrain::Skill2])
+					baseSkillCombatPoint += target->_sAttackCombatPoint2;
+				if (target->_isCanSkill3 || target->_brain.isHidden[BotBrain::Skill3])
+					baseSkillCombatPoint += target->_sAttackCombatPoint3;
 
 				if (_group == target->_group)
 				{
@@ -4967,7 +5096,6 @@ bool CharacterBase::stepBack2()
 		return false;
 
 	Vec2 moveDirection;
-	setRand();
 	int randomDirection = random(10);
 
 	if (!_backY)
