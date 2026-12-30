@@ -3,10 +3,22 @@
 One entry per test build. The version is shown in the bottom right corner of the main menu.
 Each IPA is named by version and commit, and the build stops if its files differ from that commit.
 
+## v0.3.1 (2026-12-30)
+
+- **Branch:** `release/0.3.1`. The commit is the one in the IPA's name.
+- **Status:** waiting for the iPhone test.
+- **Base:** v0.3.0 (`c001ce6`)
+
+| Pull request | Commit | Change |
+|---|---|---|
+| #16 | `40031ee` | Crash when leaving a match while a puppet or mask is alive; the previous run's log is kept |
+
+**Tested by Arbi:** not yet.
+
 ## v0.3.0 (2026-12-30)
 
-- **Branch:** `release/0.3.0`. The commit is the one in the IPA's name.
-- **Status:** waiting for the iPhone test.
+- **Branch:** `release/0.3.0`. Built from `c001ce6`, Actions run 52695249937.
+- **Status:** replaced by v0.3.1.
 - **Base:** v0.2.0 (`8f0e9e7`), merged into `ios-port` by #13
 
 | Pull request | Commit | Change |
@@ -16,7 +28,9 @@ Each IPA is named by version and commit, and the build stops if its files differ
 | #12 | `3447477` | New character select screen |
 | #14 | `0e8a3c2` | The game's own icon on the home screen |
 
-**Tested by Arbi:** not yet.
+**Tested by Arbi:** yes, on iPhone. The game crashed after quitting a match early, when going back to the main menu.
+
+**Known issue:** leaving a match while one of Kankuro's or Chiyo's puppets, or one of Kakuzu's masks, is alive crashes the game. It was in v0.1.0 and v0.2.0 too. Fixed in v0.3.1 (#16).
 
 ## v0.2.0 (2026-12-30)
 
