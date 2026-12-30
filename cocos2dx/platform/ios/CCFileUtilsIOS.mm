@@ -261,6 +261,24 @@ bool CCFileUtilsIOS::isFileExist(const std::string& strFilePath)
         if (fullpath != nil) {
             bRet = true;
         }
+        else
+        {
+            // The bundle lookup ignores the registered search paths (e.g. <app>/res/),
+            // so check them too, as CCFileUtilsMac does.
+            const std::vector<std::string>& searchPaths = getSearchPaths();
+            for (std::vector<std::string>::const_iterator it = searchPaths.begin(); it != searchPaths.end(); ++it)
+            {
+                if (it->empty() || (*it)[0] != '/')
+                    continue;
+
+                std::string candidate = *it + strFilePath;
+                if ([s_fileManager fileExistsAtPath:[NSString stringWithUTF8String:candidate.c_str()]])
+                {
+                    bRet = true;
+                    break;
+                }
+            }
+        }
     }
     else
     {

@@ -3,7 +3,10 @@
 #import "cocos2d.h"
 #import "AppDelegate.h"
 #import "RootViewController.h"
+#include <execinfo.h>
+#include <signal.h>
 #include <stdio.h>
+#include <string.h>
 #include <unistd.h>
 
 @implementation AppController
@@ -23,9 +26,33 @@ static void redirectLog()
     setvbuf(stderr, NULL, _IONBF, 0);
 }
 
+// Test builds: write the call stack to console.log, then let iOS handle the crash as usual.
+static void onCrash(int sig)
+{
+    static const char msg[] = "\n=== CRASH ===\nsignal: ";
+    write(STDERR_FILENO, msg, sizeof(msg) - 1);
+    const char num[3] = { (char)('0' + sig / 10), (char)('0' + sig % 10), '\n' };
+    write(STDERR_FILENO, num, 3);
+    void *frames[64];
+    backtrace_symbols_fd(frames, backtrace(frames, 64), STDERR_FILENO);
+    signal(sig, SIG_DFL);
+    raise(sig);
+}
+
+static void installCrashLog()
+{
+    // backtrace() loads its helper library on first use, which is not safe inside a handler.
+    void *warmup[2];
+    backtrace(warmup, 2);
+    const int sigs[] = { SIGSEGV, SIGBUS, SIGABRT, SIGILL, SIGTRAP, SIGFPE };
+    for (size_t i = 0; i < sizeof(sigs) / sizeof(sigs[0]); ++i)
+        signal(sigs[i], onCrash);
+}
+
 - (BOOL)application:(UIApplication *)application didFinishLaunchingWithOptions:(NSDictionary *)launchOptions
 {
     redirectLog();
+    installCrashLog();
 
     CGRect bounds = [[UIScreen mainScreen] bounds];
     window = [[UIWindow alloc] initWithFrame:bounds];
