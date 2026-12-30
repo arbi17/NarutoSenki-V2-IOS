@@ -372,6 +372,38 @@ class Validator:
                 self.need_file(need, "ERROR", "map", tmx)
         self.stats["maps"] = len(maps)
 
+    def check_credits(self):
+        """Config/credits.txt, shown by CreditsLayer.cpp."""
+        path = "Config/credits.txt"
+        if not self.need_file(path, "ERROR", "credits", "CreditsLayer.cpp"):
+            return
+        section, names = None, 0
+        try:
+            text = self.resource(path).decode("utf-8-sig")
+        except UnicodeDecodeError:
+            self.add("ERROR", "credits", path, "must be saved as UTF-8")
+            return
+        for number, line in enumerate(text.splitlines(), 1):
+            line = line.strip()
+            if not line or line.startswith("#"):
+                continue
+            where = "%s line %d" % (path, number)
+            if line.startswith("[") and line.endswith("]"):
+                section = line[1:-1].strip()
+                if not section:
+                    self.add("ERROR", "credits", where, "the section has no name")
+                continue
+            if section is None:
+                self.add("ERROR", "credits", where, "comes before the first [Section], so it is not shown")
+            fields = line.split("|")
+            if not fields[0].strip():
+                self.add("ERROR", "credits", where, "has no name, so it is not shown")
+            elif len(fields) > 3:
+                self.add("ERROR", "credits", where, "has more than name | work | link")
+            else:
+                names += 1
+        self.stats["credited names"] = names
+
     def run(self):
         self.check_sheets()
         self.load_units()
@@ -382,6 +414,7 @@ class Validator:
         self.check_sounds()
         self.check_code_literals()
         self.check_fonts_and_maps()
+        self.check_credits()
 
 
 def main():
