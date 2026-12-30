@@ -1,4 +1,5 @@
 #pragma once
+#include <map>
 #include "Core/Utils/BotBrain.hpp"
 #include "Core/Utils/Parser.hpp"
 #include "Data/UnitData.h"
@@ -49,9 +50,16 @@ public:
 
 	uint32_t			_deadNum;
 	uint32_t			_flogNum;
+	uint32_t			_assistNum = 0;
 	PROP_UInt(_killNum, KillNum);
 	PROP_UInt(_coin, Coin);
 
+
+	// An assist counts when the damage was dealt at most this many seconds before the kill
+	static constexpr uint32_t kAssistWindow = 10;
+	void				recordDamage(CharacterBase *attacker);
+	void				giveAssists(CharacterBase *killer);
+	std::map<int, uint32_t>	_lastDamageTimes; // by the charId of the fighter who hit us
 
 	RefPtr<CharacterBase>	_slayer; // may be removed before we die (e.g. clones)
 	RefPtr<CharacterBase>	_sticker;

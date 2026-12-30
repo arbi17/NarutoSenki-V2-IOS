@@ -2,6 +2,8 @@
 #include "GameLayer.h"
 #include "HudLayer.h"
 #include "MyUtils/CCShake.h"
+#include "UI/Battle/StatsLayer.hpp"
+#include "UI/Battle/TowerBar.hpp"
 
 MiniIcon::MiniIcon()
 {
@@ -558,6 +560,24 @@ void HudLayer::initHeroInterface()
 	}
 
 	addChild(miniLayer, 500);
+
+	// Tower health, in the middle of the space between the status panel and the minimap
+	addSprites("BattleUI.plist");
+	auto towerBar = TowerBar::create();
+	towerBar->setup(left + status_bar->getContentSize().width, right - 121, winHeight - 2);
+	addChild(towerBar, 400);
+
+	auto scoreButton = MenuItemSprite::create(Sprite::createWithSpriteFrameName("battle_score.png"), nullptr, nullptr, this, menu_selector(HudLayer::scoreButtonClick));
+	scoreButton->setScale(BattleUI::kScale);
+	scoreButton->setAnchorPoint(Vec2(1, 1));
+	auto scoreMenu = Menu::create(scoreButton, nullptr);
+	scoreMenu->setPosition(Vec2(right - 4, winHeight - 72));
+	addChild(scoreMenu, 5000);
+
+	_statsLayer = StatsLayer::create();
+	_statsLayer->setup();
+	addChild(_statsLayer, 5500);
+
 	// Call after all addChild functions
 	// thats can make ActionButton::setLock -> setMask work
 	updateSpecialSkillButtons();
@@ -1156,6 +1176,11 @@ void HudLayer::attackButtonRelease()
 void HudLayer::pauseButtonClick(Ref *sender)
 {
 	getGameLayer()->onPause();
+}
+
+void HudLayer::scoreButtonClick(Ref *sender)
+{
+	_statsLayer->toggle();
 }
 
 void HudLayer::gearButtonClick(Ref *sender)

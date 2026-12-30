@@ -366,6 +366,10 @@ void HPBar::loseHP(float percent)
 					currentSlayer = _slayer;
 			}
 
+			// Losing a fighter to mind control isn't a death, and gives no assists
+			if (!_delegate->_isControlled)
+				_delegate->giveAssists(currentSlayer);
+
 			if (currentSlayer->getName() == HeroEnum::Kakuzu)
 			{
 				if (currentSlayer->hearts <= 4)
