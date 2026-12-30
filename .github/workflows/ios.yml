@@ -9,7 +9,7 @@ on:
       runner:
         description: Mac runner type. Try the other one if GitHub is out of this one.
         type: choice
-        options: [macos-15-intel, macos-15]
+        options: [macos-15-intel, macos-15, macos-26-intel, macos-26]
         default: macos-15-intel
 permissions:
   contents: read
