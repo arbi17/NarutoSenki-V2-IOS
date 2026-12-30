@@ -1303,6 +1303,11 @@ void CharacterBase::setDamage(CharacterBase *attacker, const string &effectType,
 	int criticalValue;
 	uint32_t realValue;
 
+	// Mastery raises skill damage, including clones, summons and projectiles
+	CharacterBase *owner = attacker->getSecMaster() ? attacker->getSecMaster() : (attacker->getMaster() ? attacker->getMaster() : attacker);
+	if (owner->_masteryStep > 0 && !(attacker == owner && attacker->_state == State::NATTACK))
+		attackValue += attackValue * kMasteryDamagePercent * owner->_masteryStep / 100;
+
 	_slayer = attacker;
 	CharacterBase *currentAttacker;
 	if (attacker->_master)
@@ -3655,6 +3660,83 @@ void CharacterBase::setMonAttack(int skillNum)
 
 void CharacterBase::setTransform()
 {
+	// Lighter forms come free with an ultimate. Power forms are bought, see FormUpgrades.hpp
+	if (getName() == HeroEnum::Naruto)
+		transformTo(HeroEnum::SageNaruto);
+	else if (getName() == HeroEnum::Jiraiya)
+		transformTo(HeroEnum::SageJiraiya);
+	else if (getName() == HeroEnum::Lee)
+		transformTo(HeroEnum::RockLee);
+	else if (getName() == HeroEnum::RockLee)
+		transformTo(HeroEnum::Lee);
+	else if (getName() == HeroEnum::Pain)
+		transformTo(HeroEnum::Nagato);
+}
+
+bool CharacterBase::isUpgradeEnabled()
+{
+	// Random deathmatch swaps the hero during the match, so upgrades are left out there
+	return isPlayerOrCom() && !isClone() && !isSummon() && !isGuardian() &&
+		   getGameLayer()->_enableGear && s_GameMode != GameMode::RandomDeathmatch;
+}
+
+bool CharacterBase::canBuyUpgrade()
+{
+	if (!isUpgradeEnabled() || !hasUpgradeLeft() || _isControlled)
+		return false;
+	// Not during an attack, a hit, or while an ultimate has changed the hero
+	if ((_state != State::IDLE && _state != State::WALK) || _isOnlySkillLocked || _skillChangeBuffValue)
+		return false;
+	auto next = getNextUpgrade();
+	return getLV() >= next.level && getCoin() >= next.cost;
+}
+
+bool CharacterBase::buyUpgrade()
+{
+	if (!canBuyUpgrade())
+		return false;
+
+	auto next = getNextUpgrade();
+	if (isPlayer())
+	{
+		if (!getGameLayer()->getHudLayer()->offCoin(to_cstr(next.cost)))
+			return false;
+	}
+	else
+	{
+		minusCoin(next.cost);
+	}
+	_upgradeStep++;
+
+	if (next.form.empty())
+	{
+		_masteryStep++;
+		uint32_t bonus = getMaxHP() * kMasteryHPPercent / 100;
+		setMaxHPValue(getMaxHP() + bonus);
+		setHPValue(getHP() + bonus);
+	}
+	else
+	{
+		// A bought form keeps the chakra. Free forms spend it with their ultimate.
+		auto ckr = getCKR();
+		auto ckr2 = getCKR2();
+		transformTo(next.form);
+		setCKR(ckr);
+		setCKR2(ckr2);
+		if (isPlayer())
+		{
+			getGameLayer()->setCKRLose(false);
+			getGameLayer()->setCKRLose(true);
+		}
+		_state = State::WALK;
+		idle();
+	}
+	setSkillEffect("smk");
+	return true;
+}
+
+void CharacterBase::transformTo(const string &formName)
+{
 	CCNotificationCenter::sharedNotificationCenter()->removeObserver(this, "acceptAttack");
 	unschedule(schedule_selector(CharacterBase::dehealBuff));
 
@@ -3678,22 +3760,12 @@ void CharacterBase::setTransform()
 	auto oldMaxHP = getMaxHP();
 	auto oldHP = getHP();
 
-	// NOTE: Update HudLayer logic was moved to Hero::setID
-	if (getName() == HeroEnum::Naruto)
-		setID(HeroEnum::SageNaruto, _role, _group);
-	else if (getName() == HeroEnum::SageNaruto)
-		setID(HeroEnum::RikudoNaruto, _role, _group);
-	else if (getName() == HeroEnum::Jiraiya)
-		setID(HeroEnum::SageJiraiya, _role, _group);
-	else if (getName() == HeroEnum::Sasuke)
-		setID(HeroEnum::ImmortalSasuke, _role, _group);
-	else if (getName() == HeroEnum::Lee)
-		setID(HeroEnum::RockLee, _role, _group);
-	else if (getName() == HeroEnum::RockLee)
-		setID(HeroEnum::Lee, _role, _group);
-	else if (getName() == HeroEnum::Pain)
-		setID(HeroEnum::Nagato, _role, _group);
+	auto oldKillNum = getKillNum();
 
+	// NOTE: Update HudLayer logic was moved to Hero::setID
+	setID(formName, _role, _group);
+
+	setKillNum(oldKillNum);
 	setNAttackValue(oldNAttackValue);
 	setMaxHPValue(oldMaxHP, false);
 	setHPValue(oldHP);
@@ -5178,7 +5250,8 @@ bool CharacterBase::stepBack2()
 // [For AI] 检查角色是否需要使用【拉面】回血，若血量低于界限，则返回true
 bool CharacterBase::checkRetri()
 {
-	if (_isCanItem1 && getCoin() >= 50)
+	// While saving for an upgrade, ramen is only for real danger
+	if (_isCanItem1 && getCoin() >= 50 && !(isSavingForUpgrade() && getHpPercent() > 0.3f))
 	{
 		if (getGameLayer()->_isHardCoreGame)
 		{

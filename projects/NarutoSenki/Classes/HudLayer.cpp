@@ -472,6 +472,8 @@ void HudLayer::initHeroInterface()
 	item3Button->setMarkSprite("skill_freeze.png");
 	item4Button->setMarkSprite("skill_freeze.png");
 
+	initUpgradeButton();
+
 	// init gear
 	updateGears();
 	miniLayer = Layer::create();
@@ -555,6 +557,60 @@ void HudLayer::addMapIcon()
 			mi->setCharId(player->getCharId());
 		}
 	}
+}
+
+void HudLayer::initUpgradeButton()
+{
+	if (!getGameLayer()->currentPlayer->isUpgradeEnabled())
+		return;
+
+	upgradeItem = MenuItemSprite::create(Sprite::create("UI/upgrade_wait.png"), nullptr, nullptr, this, menu_selector(HudLayer::upgradeButtonClick));
+	upgradeItem->setAnchorPoint(Vec2(0, 0));
+	upgradeMenu = Menu::create(upgradeItem, nullptr);
+	upgradeMenu->setPosition(Vec2(124, winSize.height - 100));
+	addChild(upgradeMenu, 5000);
+
+	upgradeLabel = CCLabelBMFont::create("", Fonts::Default);
+	upgradeLabel->setScale(0.35f);
+	upgradeLabel->setAnchorPoint(Vec2(0.5f, 1));
+	upgradeLabel->setPosition(Vec2(140, winSize.height - 101));
+	addChild(upgradeLabel, 5000);
+
+	isUpgradeReady = false;
+	updateUpgradeButton(0);
+	schedule(schedule_selector(HudLayer::updateUpgradeButton), 0.2f);
+}
+
+void HudLayer::updateUpgradeButton(float dt)
+{
+	auto player = getGameLayer()->currentPlayer;
+	if (!player || !upgradeMenu)
+		return;
+
+	bool isVisible = player->isUpgradeEnabled() && player->hasUpgradeLeft();
+	upgradeMenu->setVisible(isVisible);
+	upgradeLabel->setVisible(isVisible);
+	if (!isVisible)
+		return;
+
+	auto next = player->getNextUpgrade();
+	bool isLevelReached = player->getLV() >= next.level;
+	upgradeLabel->setString(isLevelReached ? to_cstr(next.cost) : format("LV{}", next.level).c_str());
+
+	bool isReady = isLevelReached && player->getCoin() >= next.cost;
+	if (isReady != isUpgradeReady)
+	{
+		isUpgradeReady = isReady;
+		upgradeItem->setNormalImage(Sprite::create(isReady ? "UI/upgrade_ready.png" : "UI/upgrade_wait.png"));
+	}
+}
+
+void HudLayer::upgradeButtonClick(Ref *sender)
+{
+	if (_isAllButtonLocked || ougisLayer)
+		return;
+	if (getGameLayer()->currentPlayer->buyUpgrade())
+		updateUpgradeButton(0);
 }
 
 void HudLayer::updateGears()

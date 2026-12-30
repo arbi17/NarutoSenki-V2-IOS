@@ -1,5 +1,6 @@
 #pragma once
 #include "Core/Utils/BotBrain.hpp"
+#include "Core/Utils/FormUpgrades.hpp"
 #include "Core/Utils/Parser.hpp"
 #include "Data/UnitData.h"
 #include "Effect.h"
@@ -420,6 +421,16 @@ public:
 	void				setImpactEffect(bool isHeavy, bool isFromRight);
 	void				setMonAttack(int skillNum);
 	void				setTransform();
+	void				transformTo(const string &formName);
+
+	// Upgrades bought with battle coins, see FormUpgrades.hpp
+	int					_upgradeStep = 0;
+	int					_masteryStep = 0;
+	bool				isUpgradeEnabled();
+	bool				hasUpgradeLeft() { return _upgradeStep < kUpgradeSteps; }
+	UpgradeStep			getNextUpgrade() { return getUpgradeStep(getName(), _upgradeStep); }
+	bool				canBuyUpgrade();
+	bool				buyUpgrade();
 	void				setOugis();
 
 	virtual Hero*		createClone(int cloneTime);
@@ -599,7 +610,25 @@ protected:
 	bool notFindFlogHalf() { return !findEnemy2(Role::Flog); }
 	bool notFindTowerHalf() { return !findEnemy2(Role::Tower); }
 	// AI extensions
+	// Bots alternate: equipment, upgrade, equipment, ... Returns true while saving for an upgrade.
+	bool isSavingForUpgrade() {
+		if (_isControlled || !isUpgradeEnabled() || !hasUpgradeLeft())
+			return false;
+		if (getGearArray().size() < 3 && (int)getGearArray().size() <= _upgradeStep)
+			return false;
+		return getLV() >= getNextUpgrade().level;
+	}
+	bool tryBuyUpgrade() {
+		if (!isSavingForUpgrade())
+			return false;
+		auto next = getNextUpgrade();
+		if (getCoin() >= next.cost + _brain.getTuning().upgradeReserve)
+			buyUpgrade();
+		return true;
+	}
 	void tryBuyGear(GearType gear1, GearType gear2, GearType gear3) {
+		if (tryBuyUpgrade())
+			return;
 		if (getCoin() >= 500 && getGearArray().size() < 3 && !_isControlled && getGameLayer()->_enableGear)
 		{
 			if (getGearArray().size() == 0)
