@@ -53,7 +53,7 @@ public:
 
 
 	RefPtr<CharacterBase>	_slayer; // may be removed before we die (e.g. clones)
-	CharacterBase*			_sticker;
+	RefPtr<CharacterBase>	_sticker;
 	RefPtr<CharacterBase>	_mainTarget;
 
 	bool				isHurtingTower;
@@ -154,9 +154,9 @@ public:
 	VPROP(Vec2, _spawnPoint, SpawnPoint);
 
 
-	VPROP(CharacterBase*, _master, Master);
+	VPROP_PTR(CharacterBase, _master, Master); // may be replaced while its clones are still here
 	VPROP(CharacterBase*, _controller, Controller);
-	VPROP(CharacterBase*, _secmaster, SecMaster);
+	VPROP_PTR(CharacterBase, _secmaster, SecMaster);
 
 	PROP_REF(string,_attackType,AttackType);
 	uint32_t		_attackValue;
@@ -366,8 +366,17 @@ public:
 
 
 	virtual void		dealloc();
-	// Drop the reference so two characters cannot keep each other alive
-	void				cleanup() override { Sprite::cleanup(); _slayer = nullptr; }
+	// Called when we are removed, often in the middle of our own damage or attack code
+	void				cleanup() override
+	{
+		Sprite::cleanup();
+		// Stay alive until the end of the frame
+		retain();
+		autorelease();
+		// Two characters must not keep each other alive
+		_slayer = nullptr;
+		_sticker = nullptr;
+	}
 	virtual void		reborn(float dt);
 
 
