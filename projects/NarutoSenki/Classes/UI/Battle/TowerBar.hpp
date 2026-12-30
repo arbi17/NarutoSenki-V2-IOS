@@ -7,7 +7,7 @@
 class TowerBar : public Layer
 {
 public:
-	static constexpr float kSlotWidth = 43;
+	static constexpr float kSlotWidth = 39;
 	static constexpr float kHeight = 32;
 
 	CREATE_FUNC(TowerBar);
@@ -19,23 +19,24 @@ public:
 		std::sort(towers.begin(), towers.end(), [](Tower *a, Tower *b)
 				  { return a->getSpawnPoint().x < b->getSpawnPoint().x; });
 
-		float width = towers.size() * kSlotWidth + kGap;
+		float width = towers.size() * kSlotWidth + kGap + kRod * 2;
 		float scale = MIN(1.0f, (maxX - minX - 8) / width);
 		setAnchorPoint(Vec2(0, 0));
 		setScale(scale);
 		setPosition(Vec2((minX + maxX - width * scale) / 2, y - kHeight * scale));
-		addChild(BattleUI::rect(0, kHeight / 2, width, kHeight, ccBLACK, 110));
+		auto scroll = BattleUI::sprite("battle_tower_scroll.png");
+		scroll->setPosition(Vec2(width / 2, kHeight / 2));
+		scroll->setScaleX(width / scroll->getContentSize().width);
+		addChild(scroll);
 
 		auto ownGroup = getGameLayer()->playerGroup;
-		float slotX = 0;
+		float slotX = kRod;
 		for (size_t i = 0; i < towers.size(); i++)
 		{
 			auto tower = towers[i];
+			// The seal stamp on the scroll separates the teams
 			if (i > 0 && towers[i - 1]->getGroup() != tower->getGroup())
-			{
-				addChild(BattleUI::rect(slotX + kGap / 2 - 0.5f, kHeight / 2, 1, kHeight - 10, BattleUI::kMuted));
 				slotX += kGap;
-			}
 
 			bool isBase = tower->getName() == TowerEnum::KonohaCenter || tower->getName() == TowerEnum::AkatsukiCenter;
 			auto color = tower->getGroup() == ownGroup ? BattleUI::kOwn : BattleUI::kEnemy;
@@ -49,12 +50,16 @@ public:
 			slot.icon->setColor(color);
 			addChild(slot.icon);
 
-			slot.percent = BattleUI::label("100", middle + 8, 20, 12, BattleUI::kText);
+			slot.percent = BattleUI::ink("100", middle + 8, 20, 13);
 			addChild(slot.percent);
 
-			addChild(BattleUI::rect(middle - kBarWidth / 2 - 1, 7, kBarWidth + 2, 6, ccBLACK));
-			slot.fill = BattleUI::rect(middle - kBarWidth / 2, 7, kBarWidth, 4, color);
-			slot.fullScale = slot.fill->getScaleX();
+			auto track = createStroke(middle);
+			track->setColor(BattleUI::kFadedInk);
+			track->setOpacity(90);
+			addChild(track);
+			slot.fill = createStroke(middle);
+			slot.fill->setColor(color);
+			slot.fullRect = slot.fill->getTextureRect();
 			addChild(slot.fill);
 
 			_slots.push_back(slot);
@@ -66,8 +71,9 @@ public:
 	}
 
 private:
-	static constexpr float kGap = 9;
-	static constexpr float kBarWidth = 36;
+	static constexpr float kGap = 17; // for the seal stamp
+	static constexpr float kRod = 8;
+	static constexpr float kBarWidth = 34;
 	static constexpr float kRefresh = 0.2f;
 	static constexpr float kAlert = 1.5f; // keeps blinking this long after a hit
 
@@ -78,13 +84,22 @@ private:
 		Sprite *icon = nullptr;
 		Sprite *fill = nullptr;
 		CCLabelBMFont *percent = nullptr;
-		float fullScale = 1;
+		CCRect fullRect;
 		float health = 1;
 		float alert = 0;
 		bool isLit = false;
 		bool isDestroyed = false;
 	};
 	vector<Slot> _slots;
+
+	static Sprite *createStroke(float middle)
+	{
+		auto sp = BattleUI::sprite("battle_health.png");
+		sp->setAnchorPoint(Vec2(0, 0.5f));
+		sp->setPosition(Vec2(middle - kBarWidth / 2, 8));
+		sp->setScaleX(kBarWidth / sp->getContentSize().width);
+		return sp;
+	}
 
 	void refresh(float dt)
 	{
@@ -110,13 +125,16 @@ private:
 
 			slot.alert = health < slot.health ? kAlert : slot.alert - dt;
 			slot.health = health;
-			slot.fill->setScaleX(slot.fullScale * MIN(health, 1.0f));
+			// Show less of the brush stroke instead of squeezing it
+			auto rect = slot.fullRect;
+			rect.size.width *= MIN(health, 1.0f);
+			slot.fill->setTextureRect(rect);
 			// Never show 0 for a tower that still stands
 			slot.percent->setString(to_cstr(MIN((int)ceilf(health * 100), 100)));
 
 			slot.isLit = slot.alert > 0 && !slot.isLit;
 			slot.icon->setColor(slot.isLit ? ccWHITE : slot.color);
-			slot.percent->setColor(health <= 0.3f ? BattleUI::kGold : BattleUI::kText);
+			slot.percent->setColor(health <= 0.3f ? BattleUI::kEnemy : BattleUI::kInk);
 		}
 	}
 
@@ -124,9 +142,9 @@ private:
 	{
 		slot.isDestroyed = true;
 		slot.icon->setDisplayFrame(getSpriteFrame("battle_ruin.png"));
-		slot.icon->setColor(ccc3(205, 198, 188));
+		slot.icon->setColor(BattleUI::kFadedInk);
 		slot.fill->setVisible(false);
 		slot.percent->setString("0");
-		slot.percent->setColor(BattleUI::kMuted);
+		slot.percent->setColor(BattleUI::kFadedInk);
 	}
 };

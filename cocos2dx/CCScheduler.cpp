@@ -227,6 +227,15 @@ void CCTimer::setInterval(float fInterval)
     m_fInterval = fInterval;
 }
 
+float CCTimer::getTimeLeft() const
+{
+    float wait = m_bUseDelay ? m_fDelay : m_fInterval;
+    // The elapsed time is -1 until the first update
+    if (m_fElapsed < 0)
+        return wait;
+    return wait > m_fElapsed ? wait - m_fElapsed : 0.0f;
+}
+
 SEL_SCHEDULE CCTimer::getSelector() const
 {
     return m_pfnSelector;
@@ -326,6 +335,25 @@ void CCScheduler::scheduleSelector(SEL_SCHEDULE pfnSelector, CCObject *pTarget, 
     pTimer->initWithTarget(pTarget, pfnSelector, fInterval, repeat, delay);
     ccArrayAppendObject(pElement->timers, pTimer);
     pTimer->release();    
+}
+
+float CCScheduler::getTimeLeft(SEL_SCHEDULE pfnSelector, CCObject *pTarget)
+{
+    tHashTimerEntry *pElement = NULL;
+    HASH_FIND_INT(m_pHashForTimers, &pTarget, pElement);
+
+    if (pElement && pElement->timers)
+    {
+        for (unsigned int i = 0; i < pElement->timers->num; ++i)
+        {
+            CCTimer *pTimer = (CCTimer*)(pElement->timers->arr[i]);
+            if (pfnSelector == pTimer->getSelector())
+            {
+                return pTimer->getTimeLeft();
+            }
+        }
+    }
+    return -1;
 }
 
 void CCScheduler::unscheduleSelector(SEL_SCHEDULE pfnSelector, CCObject *pTarget)

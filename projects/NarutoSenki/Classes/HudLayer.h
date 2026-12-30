@@ -66,8 +66,6 @@ public:
 	Sprite *reportSprite;
 	Sprite *reportSPCSprite;
 
-	int _buffCount = 0;
-
 	CCLabelBMFont *hpLabel;
 	CCLabelBMFont *expLabel;
 
@@ -110,20 +108,12 @@ public:
 	void gearButtonClick(Ref *sender);
 	void setReport(const string &slayer, const string &dead, uint32_t killNum);
 	void setReportCache();
-	void setBuffDisplay(const char *buffName, float buffStayTime);
 	void clearSPCReport();
-	void clearBuffDisplay(Sprite *bs);
-
-	void updateBuffDisplay(float dt);
-	void updateBuffDisplay2(float dt);
 	void stopSPCReport();
 	void updateSPCReprot(float dt);
 	void setTowerState(int charId);
 	void scoreButtonClick(Ref *sender);
 	void playGameOpeningAnimation();
-
-	CCLabelBMFont *bcdLabel1;
-	CCLabelBMFont *bcdLabel2;
 
 	void JoyStickRelease();
 	void JoyStickUpdate(Vec2 direction);
