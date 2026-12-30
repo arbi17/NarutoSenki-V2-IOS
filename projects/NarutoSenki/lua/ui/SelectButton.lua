@@ -39,11 +39,12 @@ function SelectButton:ctor()
     local function touchEvent(sender, event)
         if event == ns.TouchEventType.began then
             -- button:setTitleText('Touch Down')
-            self:click()
+            if not self._clickOnRelease then self:click() end
         elseif event == ns.TouchEventType.moved then
             -- button:setTitleText('Touch Move')
         elseif event == ns.TouchEventType.ended then
             -- button:setTitleText('Touch Up')
+            if self._clickOnRelease then self:click() end
         elseif event == ns.TouchEventType.canceled then
             -- button:setTitleText('Touch Cancelled')
         end
@@ -55,6 +56,8 @@ function SelectButton:ctor()
     self._isCanBuy2 = false
     self._isUnlock = false
     self._clickTime = 0
+    -- Set inside a scrolling list, where touching down may start a drag
+    self._clickOnRelease = false
     self._isAviable = true
     self._selectLayer = nil
     self._skillLayer = nil
@@ -121,12 +124,12 @@ function SelectButton:click()
 end
 
 function SelectButton:spriteToGrey()
-    -- local black = display.newSprite('#Black_select.png')
-    local black = ImageView:create()
-    black:loadTexture('Black_select.png', UI_TEX_TYPE_PLIST)
-    black:setAnchorPoint(CCPoint(0.5, 0.5))
-    black:setPosition(CCPoint(17, 32))
-    self:addChild(black)
+    self:setColor(ccc3(90, 90, 90))
+    local picked = ImageView:create()
+    picked:loadTexture('ui_picked.png', UI_TEX_TYPE_PLIST)
+    picked:setScale(1 / 3 / self:getScale())
+    picked:setPosition(CCPoint(35, 60))
+    self:addChild(picked)
 end
 
 function SelectButton:isSupportedCharacter()
