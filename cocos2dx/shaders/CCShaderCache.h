@@ -32,6 +32,7 @@ THE SOFTWARE.
 NS_CC_BEGIN
 
 class CCGLProgram;
+class CCTexture2D;
 
 /**
  * @addtogroup shaders
@@ -69,6 +70,14 @@ public:
     void reloadDefaultShaders();
 
 
+
+    /** While on, sprites that use the default shader are drawn with crisp enlarged pixels.
+     Turn it on around the visit of a pixel-art layer and off again after it. */
+    static void setSharpSprites(bool bSharp);
+
+    /** Binds the crisp shader for this texture if the mode is on and `current` is the default
+     sprite shader. Returns false, with nothing bound, when the node should use its own. */
+    bool useSharpProgram(CCGLProgram* current, CCTexture2D* texture);
 
     /** returns a GL program for a given key 
      *  @js getProgram
