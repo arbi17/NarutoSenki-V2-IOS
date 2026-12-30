@@ -12,19 +12,19 @@ public:
 	float _clickTime;
 	ProgressTimer *markSprite;
 	Sprite *ougismarkSprite;
-	Sprite *proressmarkSprite;
-	Sprite *proressblinkSprite;
-	Sprite *progressPointSprite;
-	Sprite *proressblinkMask;
+	ProgressTimer *chargeBar = nullptr;
+	ProgressTimer *readyBar = nullptr;
+	Sprite *readyGlow = nullptr;
 	const char *_cost;
-	ClippingNode *clipper;
 	bool _isLock;
 
 	bool _isColdChanged;
 
 	bool init(const string &szImage);
-	// Shows a UI.png picture, or its larger copy from SkillIcons.png if there is one
+	// Shows a UI.png picture and keeps the size and touch area of the button
 	void setIcon(const string &szImage);
+	// Adds the lacquered frame. Needs the button type.
+	void addFrame();
 	void draw();
 	bool isCanClick();
 	CCRect getRect();
@@ -75,7 +75,7 @@ protected:
 
 	CCLabelBMFont *costLabel = nullptr;
 	bool _isBlocked = false;
-	Sprite *_hdIcon = nullptr;
+	bool _isReplaced = false; // the frame is drawn instead of the UI.png picture
 
 	void onEnter();
 	void onExit();

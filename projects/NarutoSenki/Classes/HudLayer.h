@@ -89,8 +89,6 @@ public:
 	JoyStick *_joyStick;
 	StatsLayer *_statsLayer = nullptr;
 
-	Texture2D *texUI;
-	SpriteBatchNode *uiBatch;
 
 	void setHPLose(float percent);
 	void setCKRLose(bool isCRK2);
@@ -149,6 +147,7 @@ public:
 private:
 	void onEnter();
 	void onExit();
+	void setSharpPictures(bool isSharp);
 
 	bool _isInitPlayerHud = false;
 	vector<ReportData> _reportListArray;

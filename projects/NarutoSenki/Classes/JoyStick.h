@@ -12,6 +12,7 @@ public:
 	SafeArea _safeArea;
 
 	bool init();
+	void draw();
 	void onEnter();
 	void onExit();
 
