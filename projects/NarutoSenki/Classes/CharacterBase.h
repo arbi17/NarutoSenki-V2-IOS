@@ -404,6 +404,7 @@ public:
 	void				setSkillEffect(const string &type);
 	// void				setItemEffect(const string &type);
 	void				setDamgeEffect(const string &type);
+	void				setImpactEffect(bool isHeavy, bool isFromRight);
 	void				setMonAttack(int skillNum);
 	void				setTransform();
 	void				setOugis();
