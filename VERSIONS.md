@@ -17,6 +17,8 @@ Each IPA is named by version and commit, and the build stops if its files differ
 | #22 | `3466716` | Ramen button shows its countdown and price |
 | #23 | `8355397` | The upgrade button answers every press |
 
+The release branch also uses `CCSize` instead of `Size` in the upgrade button (#23), because `Size` does not exist in iPhone builds.
+
 **Tested by Arbi:** not yet.
 
 ## v0.4.0 (2026-12-30)
