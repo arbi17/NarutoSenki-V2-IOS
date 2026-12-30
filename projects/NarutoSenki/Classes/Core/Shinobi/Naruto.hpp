@@ -382,9 +382,7 @@ class Naruto : public Hero
 		if (_state != State::DEAD)
 		{
 			_state = State::WALK;
-			setKnockDownAction(createAnimation(skillSPC5Array, 10, false, true));
 			knockDown();
-			setKnockDownAction(createAnimation(knockDownArray, 10, false, true));
 		}
 		else if (hasTempAttackValue1())
 		{

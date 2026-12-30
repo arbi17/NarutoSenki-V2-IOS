@@ -82,6 +82,15 @@ public:
 	Menu *pauseNenu;
 	Menu *gearMenu;
 
+	// Upgrades bought with battle coins
+	Menu *upgradeMenu = nullptr;
+	MenuItemSprite *upgradeItem = nullptr;
+	CCLabelBMFont *upgradeLabel = nullptr;
+	bool isUpgradeReady = false;
+	void initUpgradeButton();
+	void updateUpgradeButton(float dt);
+	void upgradeButtonClick(Ref *sender);
+
 	Layer *miniLayer;
 	JoyStick *_joyStick;
 	StatsLayer *_statsLayer = nullptr;
