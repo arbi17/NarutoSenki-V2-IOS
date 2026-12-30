@@ -126,7 +126,9 @@ FiniteTimeAction *Effect::createEffectAnimation(const string &file, size_t frame
 	}
 	else
 	{
-		auto call = CallFunc::create(std::bind(&Effect::removeEffect, this));
+		// Keep the character alive until the effect ends, a clone may be removed first
+		RefPtr<CharacterBase> owner(at);
+		auto call = CallFunc::create([this, owner]() { removeEffect(); });
 		return newSequence(animAction, call);
 	}
 }

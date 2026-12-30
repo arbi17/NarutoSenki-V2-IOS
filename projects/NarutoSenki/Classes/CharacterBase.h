@@ -52,8 +52,8 @@ public:
 	PROP_UInt(_coin, Coin);
 
 
-	CharacterBase*			_slayer;
-	CharacterBase*			_sticker;
+	RefPtr<CharacterBase>	_slayer; // may be removed before we die (e.g. clones)
+	RefPtr<CharacterBase>	_sticker;
 	RefPtr<CharacterBase>	_mainTarget;
 
 	bool				isHurtingTower;
@@ -77,8 +77,8 @@ public:
 	Effect*				_powerBuffEffect;
 	Effect*				_skillBuffEffect;
 	Sprite*				_dehealBuffEffect;
-	Effect*				_healItemEffect;
-	Effect*				_speedItemEffect;
+	RefPtr<Effect>		_healItemEffect; // removes itself when its animation ends
+	RefPtr<Effect>		_speedItemEffect;
 	float				_buffStartTime;
 	float				_debuffStartTime;
 	VPROP(int, _knockLength, KnockLength);
@@ -154,9 +154,9 @@ public:
 	VPROP(Vec2, _spawnPoint, SpawnPoint);
 
 
-	VPROP(CharacterBase*, _master, Master);
+	VPROP_PTR(CharacterBase, _master, Master); // may be replaced while its clones are still here
 	VPROP(CharacterBase*, _controller, Controller);
-	VPROP(CharacterBase*, _secmaster, SecMaster);
+	VPROP_PTR(CharacterBase, _secmaster, SecMaster);
 
 	PROP_REF(string,_attackType,AttackType);
 	uint32_t		_attackValue;
@@ -367,6 +367,17 @@ public:
 
 
 	virtual void		dealloc();
+	// Called when we are removed, often in the middle of our own damage or attack code
+	void				cleanup() override
+	{
+		Sprite::cleanup();
+		// Stay alive until the end of the frame
+		retain();
+		autorelease();
+		// Two characters must not keep each other alive
+		_slayer = nullptr;
+		_sticker = nullptr;
+	}
 	virtual void		reborn(float dt);
 
 

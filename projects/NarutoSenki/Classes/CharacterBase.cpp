@@ -2754,7 +2754,7 @@ void CharacterBase::setBullet(const string &bulletName)
 	auto bullet = Bullet::create();
 	bullet->setID(bulletName, Role::Bullet, _group);
 	bullet->idle();
-	bullet->_master = _master ? _master : this;
+	bullet->_master = _master ? _master.get() : this;
 
 	if (_isFlipped)
 	{
