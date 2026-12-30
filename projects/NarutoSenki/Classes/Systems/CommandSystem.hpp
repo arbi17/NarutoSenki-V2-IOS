@@ -106,7 +106,10 @@ private:
 		   {
 			   if (thiz->_hpBar)
 			   {
-				   thiz->setHPValue(thiz->getMaxHP());
+				   uint32_t hp = thiz->getMaxHP();
+				   if (thiz->isGuardian())
+					   hp = MAX(thiz->getHP(), hp * CharacterBase::kGuardianBeastHPPercent / 100);
+				   thiz->setHPValue(hp);
 				   thiz->_hpBar->setPositionY(thiz->getHeight());
 			   }
 		   });
