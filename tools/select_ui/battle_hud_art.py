@@ -42,20 +42,82 @@ def rim(art, cx, cy, radius, alpha=255, where=None):
     disc(art, cx, cy, radius - 1, radius, INK, alpha, where)
 
 
-def ring(charge=False):
+def ring():
     art = Art(44, 44)
-    if not charge:
-        rim(art, 22, 22, 22)
-        return art.done()
-    # The right half is a groove. The game fills it with chakra from behind.
-    rim(art, 22, 22, 22, where=lambda x, y: x < 0)
-    groove = lambda x, y: x > 0
-    disc(art, 22, 22, 17, 18, INK, 255, groove)
-    disc(art, 22, 22, 18, 21, INK, 40, groove)
-    disc(art, 22, 22, 21, 22, (BRASS, BRASS_DARK), 255, groove)
-    for y in (0, 39):
-        art.box(20, y, 4, 5, INK)
-        art.box(21, y + 1, 2, 3, BRASS)
+    rim(art, 22, 22, 22)
+    return art.done()
+
+
+# The two special skills. 54 units wide, so the bar and the crest reach past the 44 unit button.
+SPECIAL, MID = 54, 27
+CHARGE, CHARGE_LIGHT = (44, 190, 255), (190, 244, 255)
+READY, READY_LIGHT = (255, 176, 32), (255, 240, 150)
+
+
+def crescent(art, grow, inner, colour, shift=4, light=None):
+    """The curved bar: thin at the ends, thick in the middle, on the right side."""
+    for y in range(SPECIAL):
+        for x in range(SPECIAL):
+            dx, dy = x + 0.5 - MID, y + 0.5 - MID
+            if dx * shift > 0 and math.hypot(dx, dy) >= inner and math.hypot(dx - shift, dy) < 22.5 + grow:
+                near = light and math.hypot(dx, dy) < inner + 1.5
+                art.im.putpixel((x, y), (*(light if near else colour), 255))
+
+
+def special_frame():
+    art = Art(SPECIAL, SPECIAL)
+    crescent(art, 0, 17, INK, -1.5)  # gold crest on the left
+    crescent(art, -1, 18, BRASS_DARK, -1.5)
+    crescent(art, -2, 18, BRASS, -1.5, BRASS_LIGHT)
+    for y in range(9, 46, 6):  # notches in the crest
+        x = int(MID - math.sqrt(max(0, 21.5 ** 2 - (y - MID) ** 2)))
+        art.box(x - 1, y, 3, 1, WOOD_DARK)
+    crescent(art, 0.5, 17, INK)  # empty bar
+    crescent(art, -0.5, 18, BRASS)
+    crescent(art, -1.5, 18, (66, 56, 72))
+    for y in (4, 45):  # clasps
+        art.box(MID - 3, y, 6, 6, INK)
+        art.box(MID - 2, y + 1, 4, 4, BRASS)
+        art.box(MID - 1, y + 2, 2, 2, SEAL)
+    art.box(2, MID - 3, 6, 6, INK)  # jewel
+    art.box(3, MID - 2, 4, 4, SEAL)
+    art.box(3, MID - 2, 2, 2, (244, 128, 100))
+    return art.done()
+
+
+def special_bar(colour, light):
+    art = Art(SPECIAL, SPECIAL)
+    crescent(art, -1.5, 18, colour, light=light)
+    for y in (4, 45):
+        art.box(MID, y, 3, 6, INK, 0)
+    return art.done()
+
+
+def special_marks(uses):
+    """Dark lines between the parts of the bar."""
+    art = Art(SPECIAL, SPECIAL)
+    for i in range(1, uses):
+        angle = math.pi * i / uses
+        for step in range(36, 56):
+            r = step / 2
+            x, y = MID + math.sin(angle) * r, MID + math.cos(angle) * r
+            if math.hypot(x - MID - 4, y - MID) < 21:
+                art.box(int(x), int(y), 1, 1, INK)
+                art.box(int(x), int(y) - 1, 1, 1, INK)
+    return art.done()
+
+
+def special_glow():
+    """Lights up the frame when the skill can be used."""
+    art = Art(SPECIAL, SPECIAL)
+    crescent(art, 1.5, 17, READY)
+    crescent(art, 0, 17, (0, 0, 0))
+    for y in range(SPECIAL):
+        for x in range(SPECIAL):
+            if art.im.getpixel((x, y))[:3] == (0, 0, 0):
+                art.im.putpixel((x, y), (0, 0, 0, 0))
+    crescent(art, 0, 17, READY, -1.5, READY_LIGHT)
+    disc(art, MID, MID, 16, 17.5, READY_LIGHT)
     return art.done()
 
 
@@ -301,7 +363,9 @@ def notice_end():
 
 
 def hud_images():
-    images = dict(ring=ring(), ring_charge=ring(True), plate=plate(), attack=attack(), stick_base=stick_base(),
+    images = dict(ring=ring(), special=special_frame(), special_charge=special_bar(CHARGE, CHARGE_LIGHT),
+                  special_ready=special_bar(READY, READY_LIGHT), special_marks2=special_marks(2),
+                  special_marks3=special_marks(3), special_glow=special_glow(), plate=plate(), attack=attack(), stick_base=stick_base(),
                   stick=stick(), gear=gear(False), gear_add=gear(True), panel_back=panel_back(),
                   panel_front=panel_front(), panel_health=half("health"), panel_exp=half("exp"),
                   panel_track=half("track"), minimap=minimap(), notice_end=notice_end())

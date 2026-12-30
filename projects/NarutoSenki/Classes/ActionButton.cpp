@@ -14,18 +14,12 @@ ActionButton::ActionButton()
 	_isMarkVisable = true;
 	_isLock = false;
 	_isColdChanged = false;
-	clipper = nullptr;
 	_cost = nullptr;
 	_gearType = GearType::None;
 	cdLabel = nullptr;
 	lockLabel1 = nullptr;
 	lockLabel2 = nullptr;
 
-	proressblinkSprite = nullptr;
-	proressmarkSprite = nullptr;
-	proressblinkSprite = nullptr;
-	progressPointSprite = nullptr;
-	proressblinkMask = nullptr;
 	gearSign = nullptr;
 }
 
@@ -67,7 +61,7 @@ void ActionButton::addFrame()
 	}
 	if (_abType == Item1 || _abType == GearItem)
 		add("battle_plate.png", -1);
-	add(_abType == OUGIS1 || _abType == OUGIS2 ? "battle_ring_charge.png" : "battle_ring.png", 1);
+	add(_abType == OUGIS1 || _abType == OUGIS2 ? "battle_special.png" : "battle_ring.png", 1);
 }
 
 void ActionButton::draw()
@@ -429,194 +423,53 @@ void ActionButton::setOugisMark()
 	_delegate->addChild(lockLabel1, 200);
 }
 
+// The curved bar on the right side of a special skill. Each full part pays for one use.
 void ActionButton::setProgressMark()
 {
-	clipper = ClippingNode::create();
-	auto stencil = Sprite::createWithSpriteFrameName("icon_bg1.png");
-	stencil->setAnchorPoint(Vec2(0, 0));
-	clipper->setStencil(stencil);
+	if (readyGlow)
+		return;
 
-	proressmarkSprite = Sprite::createWithSpriteFrameName("icon_bg2.png");
-
-	clipper->setPosition(getPosition());
-	clipper->addChild(proressmarkSprite);
-
-	proressmarkSprite->setPosition(Vec2(proressmarkSprite->getContentSize().width / 2, proressmarkSprite->getContentSize().height / 2));
-	// 50,120,180
-
-	_delegate->addChild(clipper, -50);
-
-	proressblinkSprite = Sprite::createWithSpriteFrameName("icon_bg3.png");
-	proressblinkSprite->setPosition(getPosition());
-	proressblinkSprite->setPosition(Vec2(proressmarkSprite->getContentSize().width / 2, proressmarkSprite->getContentSize().height / 2));
-
-	auto fd = FadeOut::create(0.2f);
-	proressblinkSprite->runAction(RepeatForever::create(fd));
-	clipper->addChild(proressblinkSprite, 50);
-
-#if !TOUCH_HUD
-	clipper->setScale(0.8f);
-#endif
-
-	if (_abType == OUGIS1)
+	auto center = Vec2(getContentSize().width / 2, getContentSize().height / 2);
+	auto addBar = [&](const char *name, int zOrder)
 	{
-		progressPointSprite = Sprite::createWithSpriteFrameName("icon_bg4.png");
-		proressmarkSprite->setRotation(-50);
-		proressblinkSprite->setRotation(-50);
-		progressPointSprite->setPosition(getPosition());
-	}
-	else
-	{
-		progressPointSprite = Sprite::createWithSpriteFrameName("icon_bg5.png");
-		proressmarkSprite->setRotation(-85);
-		proressblinkSprite->setRotation(-85);
-		progressPointSprite->setPosition(Vec2(getPositionX() + 1, getPositionY()));
-	}
+		auto bar = ProgressTimer::create(Sprite::createWithSpriteFrameName(name));
+		bar->setType(kCCProgressTimerTypeRadial);
+		bar->setReverseDirection(true);
+		bar->setScale(BattleUI::kScale);
+		bar->setPosition(center);
+		addChild(bar, zOrder);
+		return bar;
+	};
+	chargeBar = addBar("battle_special_charge.png", 2);
+	readyBar = addBar("battle_special_ready.png", 3);
 
-	progressPointSprite->setAnchorPoint(Vec2(0, 0));
-#if !TOUCH_HUD
-	progressPointSprite->setScale(0.8f);
-#endif
-	_delegate->addChild(progressPointSprite, -25);
+	auto marks = BattleUI::sprite(_abType == OUGIS1 ? "battle_special_marks3.png" : "battle_special_marks2.png");
+	marks->setPosition(center);
+	addChild(marks, 4);
 
-	auto fd2 = FadeOut::create(0.5f);
-	proressblinkMask = Sprite::createWithSpriteFrameName("icon_bg6.png");
-	proressblinkMask->setPosition(getPosition());
-	proressblinkMask->setAnchorPoint(Vec2(0, 0));
-#if !TOUCH_HUD
-	proressblinkMask->setScale(0.8f);
-#endif
-	proressblinkMask->runAction(RepeatForever::create(fd2));
+	readyGlow = BattleUI::sprite("battle_special_glow.png");
+	readyGlow->setPosition(center);
+	readyGlow->runAction(RepeatForever::create(newSequence(CCFadeTo::create(0.35f, 40), CCFadeTo::create(0.35f, 255))));
+	addChild(readyGlow, 5);
 
-	_delegate->addChild(proressblinkMask, 200);
-
-	if (_abType == OUGIS2)
-	{
-		if (_delegate->skill4Button)
-		{
-			if (_delegate->skill4Button->proressblinkMask && !_delegate->skill4Button->_isLock)
-			{
-				_delegate->skill4Button->proressblinkMask->stopAllActions();
-				auto fd3 = FadeOut::create(0.5f);
-				_delegate->skill4Button->proressblinkMask->runAction(RepeatForever::create(fd3));
-			}
-		}
-	}
+	updateProgressMark();
 }
 
 void ActionButton::updateProgressMark()
 {
-	// NOTE: Using uint32_t will get wrong results.
-	// uint32_t ckr = 100;
-	// float result = -1    * ckr; //=> 4294967196
-	// float result = -1.0f * ckr; //=> -100
-	int ckr = getGameLayer()->currentPlayer->getCKR();
-	int ckr2 = getGameLayer()->currentPlayer->getCKR2();
+	if (!readyGlow)
+		return;
 
-	if (_abType == OUGIS1)
-	{
-		if (ckr < 15000)
-		{
-			if (proressblinkSprite)
-				proressblinkSprite->setRotation(0);
+	auto player = getGameLayer()->currentPlayer;
+	bool isFirst = _abType == OUGIS1;
+	int uses = isFirst ? 3 : 2;
+	float charge = isFirst ? player->getCKR() / 15000.0f : player->getCKR2() / 25000.0f;
+	charge = MIN(charge, (float)uses);
 
-			if (proressmarkSprite)
-				proressmarkSprite->setRotation(-1.0f * ((ckr / 15000.0f) * 50));
-
-			if (proressblinkMask)
-				proressblinkMask->setVisible(false);
-		}
-		else if (ckr < 30000)
-		{
-			if (proressblinkSprite)
-				proressblinkSprite->setRotation(-50);
-
-			if (proressmarkSprite)
-				proressmarkSprite->setRotation(-1.0f * (((ckr - 15000) / 15000.0f) * 70 + 50));
-
-			if (proressblinkMask && !_isLock)
-			{
-				proressblinkMask->setVisible(true);
-				proressblinkMask->stopAllActions();
-				auto fd = FadeOut::create(0.5f);
-				proressblinkMask->runAction(RepeatForever::create(fd));
-
-				if (_delegate->skill5Button)
-				{
-					if (_delegate->skill5Button->proressblinkMask && !_delegate->skill5Button->_isLock)
-					{
-						_delegate->skill5Button->proressblinkMask->stopAllActions();
-						auto fd2 = FadeOut::create(0.5f);
-						_delegate->skill5Button->proressblinkMask->runAction(RepeatForever::create(fd2));
-					}
-				}
-			}
-		}
-		else if (ckr < 45000)
-		{
-			if (proressblinkSprite)
-				proressblinkSprite->setRotation(-120);
-
-			if (proressmarkSprite)
-				proressmarkSprite->setRotation(-1.0f * (((ckr - 30000) / 15000.0f) * 60 + 120));
-		}
-		else
-		{
-			if (proressblinkSprite)
-				proressmarkSprite->setRotation(-180);
-
-			if (proressblinkSprite)
-				proressblinkSprite->setRotation(-180);
-		}
-	}
-	else
-	{
-		if (ckr2 < 25000)
-		{
-			if (proressblinkSprite)
-				proressblinkSprite->setRotation(0);
-
-			if (proressmarkSprite)
-				proressmarkSprite->setRotation(-1.0f * ((ckr2 / 25000.0f) * 85));
-
-			if (proressblinkMask)
-				proressblinkMask->setVisible(false);
-		}
-		else if (ckr2 < 50000)
-		{
-			if (proressblinkSprite)
-				proressblinkSprite->setRotation(-85);
-
-			if (proressmarkSprite)
-				proressmarkSprite->setRotation(-1.0f * (((ckr2 - 25000) / 25000.0f) * 90 + 90));
-
-			if (proressblinkMask && !_isLock)
-			{
-				proressblinkMask->setVisible(true);
-				proressblinkMask->stopAllActions();
-				auto fd = FadeOut::create(0.5f);
-				proressblinkMask->runAction(RepeatForever::create(fd));
-
-				if (_delegate->skill4Button)
-				{
-					if (_delegate->skill4Button->proressblinkMask && !_delegate->skill4Button->_isLock)
-					{
-						_delegate->skill4Button->proressblinkMask->stopAllActions();
-						auto fd2 = FadeOut::create(0.5f);
-						_delegate->skill4Button->proressblinkMask->runAction(RepeatForever::create(fd2));
-					}
-				}
-			}
-		}
-		else
-		{
-			if (proressmarkSprite)
-				proressmarkSprite->setRotation(-180);
-
-			if (proressblinkSprite)
-				proressblinkSprite->setRotation(-180);
-		}
-	}
+	// The bar covers the right half: 50 is the bottom, 100 the top
+	chargeBar->setPercentage(50 + 50 * charge / uses);
+	readyBar->setPercentage(50 + 50 * floorf(charge) / uses);
+	readyGlow->setVisible(charge >= 1 && !_isLock);
 }
 
 void ActionButton::reset()
@@ -653,11 +506,8 @@ void ActionButton::setLock()
 		setMarkSprite("skill_freeze.png");
 	}
 
-	if (proressblinkMask)
-	{
-		proressblinkMask->setVisible(false);
-	}
 	_isLock = true;
+	updateProgressMark();
 }
 
 void ActionButton::unLock()
@@ -668,31 +518,8 @@ void ActionButton::unLock()
 		markSprite->setPercentage(0);
 	}
 
-	uint32_t ckr = getGameLayer()->currentPlayer->getCKR();
-	uint32_t ckr2 = getGameLayer()->currentPlayer->getCKR2();
-
-	if (_abType == OUGIS1)
-	{
-		if (ckr >= 15000)
-		{
-			if (proressblinkMask)
-			{
-				proressblinkMask->setVisible(true);
-			}
-		}
-	}
-	else if (_abType == OUGIS2)
-	{
-		if (ckr2 >= 25000)
-		{
-			if (proressblinkMask)
-			{
-				proressblinkMask->setVisible(false);
-			}
-		}
-	}
-
 	_isLock = false;
+	updateProgressMark();
 }
 
 void ActionButton::createFreezeAnimation()
@@ -728,18 +555,14 @@ void ActionButton::clearOugisMark()
 		ougismarkSprite->removeAllChildrenWithCleanup(true);
 	}
 
-	if (clipper)
+	for (Node *part : {(Node *)chargeBar, (Node *)readyBar, (Node *)readyGlow})
 	{
-		clipper->removeFromParent();
+		if (part)
+			part->removeFromParent();
 	}
-	if (progressPointSprite)
-	{
-		progressPointSprite->removeFromParent();
-	}
-	if (proressblinkMask)
-	{
-		proressblinkMask->removeFromParent();
-	}
+	chargeBar = nullptr;
+	readyBar = nullptr;
+	readyGlow = nullptr;
 }
 
 ActionButton *ActionButton::create(const string &szImage)
