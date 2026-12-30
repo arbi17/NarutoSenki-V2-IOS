@@ -417,7 +417,6 @@ void CharacterBase::updateHpBarPosition(float dt)
 
 void CharacterBase::acceptAttack(Ref *object)
 {
-	RefPtr<CharacterBase> self(this); // a clone that dies here is removed at once
 	auto attacker = (CharacterBase *)object;
 	bool isCannotMiss = false;
 
@@ -1283,7 +1282,7 @@ void CharacterBase::disableHpBar(float dt)
 void CharacterBase::setDamage(CharacterBase *attacker)
 {
 	// Tell the attacker that its normal attack, or the projectile it threw, has landed
-	auto source = attacker->_isFromNAttack ? attacker->_master : attacker;
+	auto source = attacker->_isFromNAttack ? attacker->_master.get() : attacker;
 	if (source->_state == State::NATTACK)
 		source->_cancelTime = kCancelWindow;
 
@@ -1292,7 +1291,6 @@ void CharacterBase::setDamage(CharacterBase *attacker)
 
 void CharacterBase::setDamage(CharacterBase *attacker, const string &effectType, int attackValue, bool isFlipped)
 {
-	RefPtr<CharacterBase> self(this); // a clone that dies here is removed at once
 	if (isTower())
 	{
 		if (_hpBar)
@@ -2807,7 +2805,7 @@ void CharacterBase::setBullet(const string &bulletName)
 	auto bullet = Bullet::create();
 	bullet->setID(bulletName, Role::Bullet, _group);
 	bullet->idle();
-	bullet->_master = _master ? _master : this;
+	bullet->_master = _master ? _master.get() : this;
 	bullet->_isFromNAttack = !_master && isCommitted();
 
 	if (_isFlipped)
