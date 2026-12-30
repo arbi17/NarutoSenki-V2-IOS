@@ -3770,12 +3770,14 @@ bool CharacterBase::isUpgradeEnabled()
 
 bool CharacterBase::canBuyUpgrade()
 {
-	if (!isUpgradeEnabled() || !hasUpgradeLeft() || _isControlled)
-		return false;
-	// Not during an attack, a hit, or while an ultimate has changed the hero
-	if ((_state != State::IDLE && _state != State::WALK) || _isOnlySkillLocked || _skillChangeBuffValue)
+	if (!isUpgradeEnabled() || !hasUpgradeLeft() || _isControlled || _state == State::DEAD)
 		return false;
 	auto next = getNextUpgrade();
+	// A new form has to wait for the end of an attack, a hit, or a skill that changes the hero.
+	// Mastery only raises numbers, so it can be bought at any moment.
+	if (!next.form.empty() &&
+		((_state != State::IDLE && _state != State::WALK) || _isOnlySkillLocked || _skillChangeBuffValue))
+		return false;
 	return getLV() >= next.level && getCoin() >= next.cost;
 }
 

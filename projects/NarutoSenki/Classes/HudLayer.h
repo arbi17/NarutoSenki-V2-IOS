@@ -6,6 +6,7 @@
 #define DESKTOP_UI_MASK_SCALE 0.8f + 0.04f
 
 class StatsLayer;
+class UpgradeButton;
 
 class MiniIcon : public Sprite
 {
@@ -81,13 +82,8 @@ public:
 	Menu *gearMenu;
 
 	// Upgrades bought with battle coins
-	Menu *upgradeMenu = nullptr;
-	MenuItemSprite *upgradeItem = nullptr;
-	CCLabelBMFont *upgradeLabel = nullptr;
-	bool isUpgradeReady = false;
+	UpgradeButton *_upgradeButton = nullptr;
 	void initUpgradeButton();
-	void updateUpgradeButton(float dt);
-	void upgradeButtonClick(Ref *sender);
 
 	Layer *miniLayer;
 	JoyStick *_joyStick;
