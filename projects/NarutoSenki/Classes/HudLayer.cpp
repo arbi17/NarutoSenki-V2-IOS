@@ -612,13 +612,14 @@ void HudLayer::initUpgradeButton()
 	upgradeItem = MenuItemSprite::create(Sprite::create("UI/upgrade_wait.png"), nullptr, nullptr, this, menu_selector(HudLayer::upgradeButtonClick));
 	upgradeItem->setAnchorPoint(Vec2(0, 0));
 	upgradeMenu = Menu::create(upgradeItem, nullptr);
-	upgradeMenu->setPosition(Vec2(124, winSize.height - 100));
+	float left = SafeArea::get().side;
+	upgradeMenu->setPosition(Vec2(left + 124, winSize.height - 100));
 	addChild(upgradeMenu, 5000);
 
 	upgradeLabel = CCLabelBMFont::create("", Fonts::Default);
 	upgradeLabel->setScale(0.35f);
 	upgradeLabel->setAnchorPoint(Vec2(0.5f, 1));
-	upgradeLabel->setPosition(Vec2(140, winSize.height - 101));
+	upgradeLabel->setPosition(Vec2(left + 140, winSize.height - 101));
 	addChild(upgradeLabel, 5000);
 
 	isUpgradeReady = false;
