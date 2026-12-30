@@ -820,6 +820,7 @@ void GameLayer::onGameOver(bool isWin)
 
 void GameLayer::onLeft()
 {
+	CCLOG("Leaving the battle: map %d, %d units", mapId, static_cast<int>(_CharacterArray.size()));
 	CCNotificationCenter::sharedNotificationCenter()->purgeNotificationCenter();
 
 	CCArray *childArray = getChildren();
@@ -855,6 +856,7 @@ void GameLayer::onLeft()
 
 	SimpleAudioEngine::sharedEngine()->end();
 
+	CCLOG("Battle resources unloaded");
 	lua_call_func(UiFlowKeys::kOnGameOver);
 }
 

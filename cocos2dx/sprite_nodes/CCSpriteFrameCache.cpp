@@ -360,6 +360,14 @@ void CCSpriteFrameCache::removeSpriteFramesFromFile(const char *plist)
     std::string fullPath = CCFileUtils::sharedFileUtils()->fullPathForFilename(plist);
     CCDictionary *dict = CCDictionary::createWithContentsOfFileThreadSafe(fullPath.c_str());
 
+    // A missing file has no frames to remove
+    if (!dict || !dict->objectForKey("frames"))
+    {
+        CCLOG("cocos2d: CCSpriteFrameCache: can not unload %s", plist);
+        CC_SAFE_RELEASE(dict);
+        return;
+    }
+
     removeSpriteFramesFromDictionary((CCDictionary *)dict);
 
     // remove it from the cache
