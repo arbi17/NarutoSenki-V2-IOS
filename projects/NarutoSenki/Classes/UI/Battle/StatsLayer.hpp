@@ -2,7 +2,6 @@
 #include "BattleUI.hpp"
 #include "Core/Hero.hpp"
 #include "GameLayer.h"
-#include "cocos-ext.h"
 #include <map>
 
 // Scoreboard with kills, deaths and assists. The match keeps running while it is open.
@@ -84,12 +83,7 @@ private:
 		float height = kHeader + rows * kRowHeight + 6;
 		_content->setPosition(Vec2((winSize.width - width) / 2, (winSize.height - height) / 2));
 
-		auto panel = extension::CCScale9Sprite::createWithSpriteFrameName("battle_panel.png");
-		panel->setContentSize(CCSizeMake(width / BattleUI::kScale, height / BattleUI::kScale));
-		panel->setScale(BattleUI::kScale);
-		panel->setAnchorPoint(Vec2(0, 0));
-		panel->setPosition(Vec2(0, 0));
-		_content->addChild(panel);
+		addScroll(width, height);
 
 		for (int side = 0; side < 2; side++)
 		{
@@ -97,11 +91,16 @@ private:
 			auto color = side == 0 ? BattleUI::kOwn : BattleUI::kEnemy;
 			auto &team = teams[side];
 
-			_content->addChild(BattleUI::label(side == 0 ? "Your team" : "Enemy team", x + 5, height - 14, 16, color, 0));
+			auto banner = BattleUI::sprite("battle_banner.png");
+			banner->setAnchorPoint(Vec2(0, 0.5f));
+			banner->setPosition(Vec2(x + 5, height - 15));
+			banner->setColor(color);
+			_content->addChild(banner);
+			_content->addChild(BattleUI::label(side == 0 ? "Your team" : "Enemy team", x + 11, height - 14, 16, BattleUI::kText, 0));
 			const char *titles[] = {"K", "D", "A"};
 			float columns[] = {kKills, kDeaths, kAssists};
 			for (int i = 0; i < 3; i++)
-				_content->addChild(BattleUI::label(titles[i], x + columns[i], height - 31, 12, BattleUI::kMuted));
+				_content->addChild(BattleUI::ink(titles[i], x + columns[i], height - 31, 13, BattleUI::kFadedInk));
 			_content->addChild(BattleUI::rect(x + 4, height - kHeader + 1, kColumnWidth - 8, 1, color));
 
 			for (size_t i = 0; i < team.size(); i++)
@@ -109,10 +108,31 @@ private:
 		}
 	}
 
+	// A hanging scroll. Its rods and border go around the given area.
+	void addScroll(float width, float height)
+	{
+		for (int half = 0; half < 2; half++)
+		{
+			auto add = [&](const char *name, float y, float stretchTo)
+			{
+				auto sp = BattleUI::sprite(name);
+				sp->setFlipX(half == 1);
+				sp->setAnchorPoint(Vec2(half == 0 ? 1 : 0, 0));
+				sp->setPosition(Vec2(width / 2, y));
+				if (stretchTo > 0)
+					sp->setScaleY(stretchTo / sp->getContentSize().height);
+				_content->addChild(sp);
+			};
+			add("battle_board_body.png", 0, height);
+			add("battle_board_top.png", height - 2, 0);
+			add("battle_board_bottom.png", -10, 0);
+		}
+	}
+
 	void addRow(Hero *hero, float x, float y, bool isPlayer)
 	{
 		if (isPlayer)
-			_content->addChild(BattleUI::rect(x + 2, y, kColumnWidth - 4, kRowHeight - 2, BattleUI::kGold, 50));
+			_content->addChild(BattleUI::rect(x + 2, y, kColumnWidth - 4, kRowHeight - 2, ccc3(214, 150, 40), 90));
 
 		auto name = hero->getName();
 		auto frame = SpriteFrameCache::sharedSpriteFrameCache()->spriteFrameByName((name + "_small.png").c_str());
@@ -126,16 +146,16 @@ private:
 			_content->addChild(portrait);
 		}
 
-		auto nameLabel = BattleUI::label(displayName(name), x + 37, y + 5, 13, isPlayer ? BattleUI::kGold : BattleUI::kText, 0);
+		auto nameLabel = BattleUI::ink(displayName(name), x + 37, y + 5, 13, BattleUI::kInk, 0);
 		float maxWidth = kKills - 10 - 37;
 		float nameWidth = nameLabel->getContentSize().width * nameLabel->getScale();
 		if (nameWidth > maxWidth)
 			nameLabel->setScale(nameLabel->getScale() * maxWidth / nameWidth);
 		_content->addChild(nameLabel);
-		_content->addChild(BattleUI::label(format("Level {}", hero->getLV()), x + 37, y - 6, 10, BattleUI::kMuted, 0));
+		_content->addChild(BattleUI::ink(format("Level {}", hero->getLV()), x + 37, y - 6, 10, BattleUI::kFadedInk, 0));
 
-		_content->addChild(BattleUI::label(to_cstr(hero->getKillNum()), x + kKills, y, 16, BattleUI::kText));
-		_content->addChild(BattleUI::label(to_cstr(hero->_deadNum), x + kDeaths, y, 16, BattleUI::kText));
-		_content->addChild(BattleUI::label(to_cstr(hero->_assistNum), x + kAssists, y, 16, BattleUI::kText));
+		_content->addChild(BattleUI::ink(to_cstr(hero->getKillNum()), x + kKills, y, 16, BattleUI::kInk));
+		_content->addChild(BattleUI::ink(to_cstr(hero->_deadNum), x + kDeaths, y, 16, BattleUI::kInk));
+		_content->addChild(BattleUI::ink(to_cstr(hero->_assistNum), x + kAssists, y, 16, BattleUI::kInk));
 	}
 };

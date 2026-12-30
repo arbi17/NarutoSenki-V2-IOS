@@ -499,6 +499,7 @@ void HudLayer::initHeroInterface()
 	item3Button->setMarkSprite("skill_freeze.png");
 	item4Button->setMarkSprite("skill_freeze.png");
 
+	addSprites("BattleUI.plist");
 	initUpgradeButton();
 
 	// init gear
@@ -564,7 +565,6 @@ void HudLayer::initHeroInterface()
 	addChild(miniLayer, 500);
 
 	// Tower health, in the middle of the space between the status panel and the minimap
-	addSprites("BattleUI.plist");
 	auto towerBar = TowerBar::create();
 	towerBar->setup(left + status_bar->getContentSize().width, right - 121, winHeight - 2);
 	addChild(towerBar, 400);
@@ -615,7 +615,8 @@ void HudLayer::initUpgradeButton()
 	if (!getGameLayer()->currentPlayer->isUpgradeEnabled())
 		return;
 
-	upgradeItem = MenuItemSprite::create(Sprite::create("UI/upgrade_wait.png"), nullptr, nullptr, this, menu_selector(HudLayer::upgradeButtonClick));
+	upgradeItem = MenuItemSprite::create(Sprite::createWithSpriteFrameName("battle_upgrade_wait.png"), nullptr, nullptr, this, menu_selector(HudLayer::upgradeButtonClick));
+	upgradeItem->setScale(BattleUI::kScale);
 	upgradeItem->setAnchorPoint(Vec2(0, 0));
 	upgradeMenu = Menu::create(upgradeItem, nullptr);
 	float left = SafeArea::get().side;
@@ -653,7 +654,7 @@ void HudLayer::updateUpgradeButton(float dt)
 	if (isReady != isUpgradeReady)
 	{
 		isUpgradeReady = isReady;
-		upgradeItem->setNormalImage(Sprite::create(isReady ? "UI/upgrade_ready.png" : "UI/upgrade_wait.png"));
+		upgradeItem->setNormalImage(Sprite::createWithSpriteFrameName(isReady ? "battle_upgrade_ready.png" : "battle_upgrade_wait.png"));
 	}
 }
 
