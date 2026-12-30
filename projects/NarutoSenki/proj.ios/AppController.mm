@@ -20,6 +20,9 @@ static void redirectLog()
         return;
     NSString *dir = [NSSearchPathForDirectoriesInDomains(NSDocumentDirectory, NSUserDomainMask, YES) firstObject];
     const char *path = [[dir stringByAppendingPathComponent:@"console.log"] fileSystemRepresentation];
+    // Keep the log of the previous run: after a crash, the game is often reopened before the log is read.
+    const char *previous = [[dir stringByAppendingPathComponent:@"console-previous.log"] fileSystemRepresentation];
+    rename(path, previous);
     freopen(path, "w", stdout);
     freopen(path, "a", stderr);
     setvbuf(stdout, NULL, _IOLBF, 0);

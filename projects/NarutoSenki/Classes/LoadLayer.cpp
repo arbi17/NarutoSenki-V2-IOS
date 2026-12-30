@@ -211,8 +211,9 @@ void LoadLayer::perloadCharIMG(const string &name)
 
 void LoadLayer::unloadCharIMG(CharacterBase *c)
 {
-	// Guardians have no sheet in Unit/Ninja; GameLayer::onLeft unloads theirs.
-	if (c == nullptr || c->isClone() || c->isSummon() || c->isGuardian())
+	// These have no sheet in Unit/Ninja: GameLayer::onLeft unloads guardians,
+	// and the fighter's own case below covers its summons.
+	if (c == nullptr || c->isClone() || c->isSummon() || c->isKugutsu() || c->isGuardian())
 	{
 		return;
 	}
