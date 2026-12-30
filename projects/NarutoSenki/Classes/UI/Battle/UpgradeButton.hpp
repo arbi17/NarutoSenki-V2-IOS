@@ -15,10 +15,10 @@ public:
 	void setup()
 	{
 		setAnchorPoint(Vec2(0, 0));
-		setContentSize(Size(kWidth, kHeight));
+		setContentSize(CCSize(kWidth, kHeight));
 
 		_item = MenuItem::create(this, menu_selector(UpgradeButton::onPress));
-		_item->setContentSize(Size(kWidth, kHeight));
+		_item->setContentSize(CCSize(kWidth, kHeight));
 		_item->setAnchorPoint(Vec2(0, 0));
 		_menu = Menu::create(_item, nullptr);
 		_menu->setPosition(Vec2(0, 0));
