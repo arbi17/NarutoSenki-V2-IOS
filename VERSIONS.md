@@ -3,10 +3,26 @@
 One entry per test build. The version is shown in the bottom right corner of the main menu.
 Each IPA is named by version and commit, and the build stops if its files differ from that commit.
 
+## v0.5.0 (2026-12-30)
+
+- **Branch:** `release/0.5.0`. The commit is the one in the IPA's name.
+- **Status:** waiting for the iPhone test.
+- **Base:** v0.4.0 (`aa0c8cf`)
+
+| Pull request | Commit | Change |
+|---|---|---|
+| #12 | `1060f5c` | Half-drawn select screen on repeat visits; low-memory warnings no longer break menus |
+| #20 | `3bff72e` | Active effects with seconds left, skill timing fixes, easier Guardian (50,000 health instead of 120,000, beast form heals to 70%) |
+| #21 | `a09fee3` | Japanese scroll look for the battle panels |
+| #22 | `3466716` | Ramen button shows its countdown and price |
+| #23 | `8355397` | The upgrade button answers every press |
+
+**Tested by Arbi:** not yet.
+
 ## v0.4.0 (2026-12-30)
 
-- **Branch:** `release/0.4.0`. The commit is the one in the IPA's name.
-- **Status:** waiting for the iPhone test.
+- **Branch:** `release/0.4.0`. Built from `aa0c8cf`, Actions run 52766200207.
+- **Status:** replaced by v0.5.0.
 - **Base:** v0.3.1 (`5d67e51`)
 
 | Pull request | Commit | Change |
@@ -16,7 +32,7 @@ Each IPA is named by version and commit, and the build stops if its files differ
 | #17 | `980e509` | Controls clear of the camera, tower bar, scoreboard with assists |
 | #18 | `4861c41` | Sharper skill pictures |
 
-**Tested by Arbi:** not yet.
+**Tested by Arbi:** yes, on iPhone. Problems found: the select screen came up half drawn after a match of about 15 minutes (fixed in v0.5.0, #12), the Guardian was too hard and caused stalemates (v0.5.0, #20), the upgrade button did nothing when pressed and its price was unclear (v0.5.0, #23). The other checklist items were not reported one by one.
 
 ## v0.3.1 (2026-12-30)
 
