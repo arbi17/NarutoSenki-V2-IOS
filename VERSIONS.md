@@ -28,7 +28,7 @@ Each IPA is named by version and commit, and the build stops if its files differ
 | #12 | `3447477` | New character select screen |
 | #14 | `0e8a3c2` | The game's own icon on the home screen |
 
-**Tested by Arbi:** yes, on iPhone. The game crashed after quitting a match early, when going back to the main menu.
+**Tested by Arbi:** yes, on iPhone. The game crashed after quitting a match early, when going back to the main menu. The Credits page works.
 
 **Known issue:** leaving a match while one of Kankuro's or Chiyo's puppets, or one of Kakuzu's masks, is alive crashes the game. It was in v0.1.0 and v0.2.0 too. Fixed in v0.3.1 (#16).
 
