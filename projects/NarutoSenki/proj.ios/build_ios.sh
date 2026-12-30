@@ -22,10 +22,15 @@ if [ ! -f "$LJ/src/libluajit.a" ]; then
     TARGET_SYS=iOS XCFLAGS="-DLUAJIT_DISABLE_JIT -DLUAJIT_ENABLE_GC64"
 fi
 
+# libwebp: only the arm64 part. Its position in the original file is not aligned the way Xcode 26 wants.
+WEBP="$WORK/libwebp-arm64.a"
+xcrun lipo "$HERE/../../../cocos2dx/platform/third_party/ios/libraries/libwebp.a" -thin arm64 -output "$WORK/libwebp-thin.a"
+xcrun libtool -static -o "$WEBP" "$WORK/libwebp-thin.a"
+
 # 2. Game
 cmake -S "$HERE" -B "$WORK/cmake" -G Ninja -DCMAKE_BUILD_TYPE=Release \
   -DCMAKE_SYSTEM_NAME=iOS -DCMAKE_OSX_ARCHITECTURES=arm64 -DCMAKE_OSX_SYSROOT=iphoneos \
-  -DCMAKE_OSX_DEPLOYMENT_TARGET=$MIN_IOS -DCMAKE_MACOSX_BUNDLE=OFF -DLUAJIT_DIR="$LJ"
+  -DCMAKE_OSX_DEPLOYMENT_TARGET=$MIN_IOS -DCMAKE_MACOSX_BUNDLE=OFF -DLUAJIT_DIR="$LJ" -DWEBP_LIB="$WEBP"
 cmake --build "$WORK/cmake" -- -k 0
 
 # 3. Audio: the iOS audio engine cannot read .ogg. Originals are left untouched.

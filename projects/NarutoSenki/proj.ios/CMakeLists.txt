@@ -264,5 +264,5 @@ foreach(fw UIKit Foundation CoreFoundation CoreGraphics CoreText QuartzCore Open
   target_link_libraries(NarutoSenki PRIVATE "-framework ${fw}")
 endforeach()
 target_link_libraries(NarutoSenki PRIVATE
-  ${LUAJIT_DIR}/src/libluajit.a ${ROOT}/cocos2dx/platform/third_party/ios/libraries/libwebp.a
+  ${LUAJIT_DIR}/src/libluajit.a ${WEBP_LIB}
   -lz -lsqlite3 -liconv -lxml2)
