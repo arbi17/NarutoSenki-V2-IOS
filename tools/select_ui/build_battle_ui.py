@@ -361,6 +361,8 @@ def main():
     images["battle_banner.png"] = stroke(100, 16, 16)
     images["battle_upgrade_ready.png"] = upgrade_tag(True)
     images["battle_upgrade_wait.png"] = upgrade_tag(False)
+    from battle_hud_art import hud_images
+    images.update(hud_images())
     sheet, places = pack(images, 1024, gap=2)
     sheet.save(RES / "BattleUI.png", optimize=True)
     (RES / "BattleUI.plist").write_text(plist_frames(places, sheet.size, "BattleUI"), encoding="utf-8")

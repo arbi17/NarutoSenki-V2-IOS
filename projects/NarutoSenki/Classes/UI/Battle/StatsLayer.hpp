@@ -46,19 +46,6 @@ private:
 		return true;
 	}
 
-	// "SageNaruto" is shown as "Sage Naruto"
-	static string displayName(const string &name)
-	{
-		string text;
-		for (char c : name)
-		{
-			if (!text.empty() && isupper(c))
-				text += ' ';
-			text += c;
-		}
-		return text;
-	}
-
 	void refresh(float dt)
 	{
 		if (!isVisible())
@@ -146,7 +133,7 @@ private:
 			_content->addChild(portrait);
 		}
 
-		auto nameLabel = BattleUI::ink(displayName(name), x + 37, y + 5, 13, BattleUI::kInk, 0);
+		auto nameLabel = BattleUI::ink(BattleUI::displayName(name), x + 37, y + 5, 13, BattleUI::kInk, 0);
 		float maxWidth = kKills - 10 - 37;
 		float nameWidth = nameLabel->getContentSize().width * nameLabel->getScale();
 		if (nameWidth > maxWidth)

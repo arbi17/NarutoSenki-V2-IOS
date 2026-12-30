@@ -51,4 +51,17 @@ namespace BattleUI
 		lb->setColor(color);
 		return lb;
 	}
+
+	// "SageNaruto" is shown as "Sage Naruto"
+	inline string displayName(const string &name)
+	{
+		string text;
+		for (char c : name)
+		{
+			if (!text.empty() && isupper(c))
+				text += ' ';
+			text += c;
+		}
+		return text;
+	}
 } // namespace BattleUI
