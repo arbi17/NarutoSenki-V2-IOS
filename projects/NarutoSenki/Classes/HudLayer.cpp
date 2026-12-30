@@ -155,6 +155,8 @@ bool HudLayer::init()
 	// TODO: Remove batch node when upgrading to cocos2d-x V4
 	uiBatch = SpriteBatchNode::createWithTexture(texUI);
 	addChild(uiBatch);
+	// Larger button pictures. They are outside the batch, which only takes UI.png
+	addSprites("SkillIcons.plist");
 
 	return true;
 }
@@ -339,34 +341,34 @@ void HudLayer::initHeroInterface()
 	nAttackButton = ActionButton::create("n_attack.png");
 	nAttackButton->setDelegate(this);
 	nAttackButton->setABType(NAttack);
-	uiBatch->addChild(nAttackButton);
+	addChild(nAttackButton);
 
 	// init SKIll Button
 
 	skill1Button = ActionButton::create(currCharName + "_skill1.png");
 	skill1Button->setDelegate(this);
 	skill1Button->setABType(SKILL1);
-	uiBatch->addChild(skill1Button);
+	addChild(skill1Button);
 
 	skill2Button = ActionButton::create(currCharName + "_skill2.png");
 	skill2Button->setDelegate(this);
 	skill2Button->setABType(SKILL2);
-	uiBatch->addChild(skill2Button);
+	addChild(skill2Button);
 
 	skill3Button = ActionButton::create(currCharName + "_skill3.png");
 	skill3Button->setDelegate(this);
 	skill3Button->setABType(SKILL3);
-	uiBatch->addChild(skill3Button);
+	addChild(skill3Button);
 
 	skill4Button = ActionButton::create(currCharName + "_skill4.png");
 	skill4Button->setDelegate(this);
 	skill4Button->setABType(OUGIS1);
-	uiBatch->addChild(skill4Button);
+	addChild(skill4Button);
 
 	skill5Button = ActionButton::create(currCharName + "_skill5.png");
 	skill5Button->setDelegate(this);
 	skill5Button->setABType(OUGIS2);
-	uiBatch->addChild(skill5Button);
+	addChild(skill5Button);
 
 	// init Item
 	item1Button = ActionButton::create("item1.png");
@@ -382,7 +384,7 @@ void HudLayer::initHeroInterface()
 	item1Button->setDelegate(this);
 	item1Button->setABType(Item1);
 	item1Button->_cost = "50";
-	uiBatch->addChild(item1Button);
+	addChild(item1Button);
 
 	// init Item
 	item2Button = ActionButton::create("item2.png");
@@ -391,7 +393,7 @@ void HudLayer::initHeroInterface()
 	item2Button->setABType(GearItem);
 	item2Button->_gearType = GearType::None;
 	item2Button->_isLock = true;
-	uiBatch->addChild(item2Button);
+	addChild(item2Button);
 	item2Button->setVisible(false);
 
 	item3Button = ActionButton::create("item3.png");
@@ -400,7 +402,7 @@ void HudLayer::initHeroInterface()
 	item3Button->setABType(GearItem);
 	item3Button->_gearType = GearType::None;
 	item3Button->_isLock = true;
-	uiBatch->addChild(item3Button);
+	addChild(item3Button);
 	item3Button->setVisible(false);
 
 	item4Button = ActionButton::create("item4.png");
@@ -409,7 +411,7 @@ void HudLayer::initHeroInterface()
 	item4Button->setABType(GearItem);
 	item4Button->_gearType = GearType::None;
 	item4Button->_isLock = true;
-	uiBatch->addChild(item4Button);
+	addChild(item4Button);
 	item4Button->setVisible(false);
 
 #if (CC_TARGET_PLATFORM == CC_PLATFORM_ANDROID) || (CC_TARGET_PLATFORM == CC_PLATFORM_IOS)
@@ -1371,25 +1373,18 @@ void HudLayer::updateSkillButtons()
 	if (avator)
 		gearMenuSprite->setNormalImage(avator);
 
-	auto cache = SpriteFrameCache::sharedSpriteFrameCache();
-	SpriteFrame *frame;
-
 #define updateButtonInfo(index)                                                    \
-	frame = cache->spriteFrameByName((charName + "_skill" #index ".png").c_str()); \
 	if (skill##index##Button)                                                      \
 	{                                                                              \
-		if (frame != nullptr)                                                      \
-			skill##index##Button->setDisplayFrame(frame);                          \
+		skill##index##Button->setIcon(charName + "_skill" #index ".png");          \
 		skill##index##Button->setCD(player->_sAttackCD##index * 1000);             \
 		skill##index##Button->_isColdChanged = true;                               \
 	}
 
 #define updateOugiButtonInfo(index)                                                \
-	frame = cache->spriteFrameByName((charName + "_skill" #index ".png").c_str()); \
 	if (skill##index##Button)                                                      \
 	{                                                                              \
-		if (frame != nullptr)                                                      \
-			skill##index##Button->setDisplayFrame(frame);                          \
+		skill##index##Button->setIcon(charName + "_skill" #index ".png");          \
 		skill##index##Button->_isColdChanged = true;                               \
 	}
 
