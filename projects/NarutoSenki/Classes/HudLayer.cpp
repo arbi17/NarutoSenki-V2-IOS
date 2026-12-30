@@ -2,6 +2,8 @@
 #include "GameLayer.h"
 #include "HudLayer.h"
 #include "MyUtils/CCShake.h"
+#include "UI/Battle/StatsLayer.hpp"
+#include "UI/Battle/TowerBar.hpp"
 
 MiniIcon::MiniIcon()
 {
@@ -182,7 +184,7 @@ void HudLayer::initGearButton(const string &charName)
 		gearMenu->removeFromParent();
 	gearMenuSprite->setAnchorPoint(Vec2(0, 0));
 	gearMenu = Menu::create(gearMenuSprite, nullptr);
-	gearMenu->setPosition(Vec2(0, winSize.height - gearMenuSprite->getContentSize().height));
+	gearMenu->setPosition(Vec2(SafeArea::get().side, winSize.height - gearMenuSprite->getContentSize().height));
 	gearMenu->setTouchPriority(10);
 	addChild(gearMenu, 100);
 }
@@ -211,16 +213,21 @@ void HudLayer::initHeroInterface()
 {
 	auto winWidth = winSize.width;
 	auto winHeight = winSize.height;
+	// Everything the player reads or taps stays between left and right, and above bottom
+	auto safeArea = SafeArea::get();
+	float left = safeArea.side;
+	float right = winWidth - safeArea.side;
+	float bottom = safeArea.bottom;
 	float mScaleX = 1.0f;
 	float mScaleY = 1.0f;
 
-#if DEBUG || CC_TARGET_PLATFORM == CC_PLATFORM_ANDROID || CC_TARGET_PLATFORM == CC_PLATFORM_IOS
+#if DEBUG || TOUCH_HUD
 	mScaleX = winWidth / 570;
 	mScaleY = winHeight / 320;
 	// init the joyStick
 	_joyStick = JoyStick::create();
 	// set relative position in large screen and small screen
-	_joyStick->setPosition(Vec2(mScaleX * 28, mScaleY * 16));
+	_joyStick->setPosition(Vec2(left + mScaleX * 28, bottom + mScaleY * 16));
 	_joyStick->setDelegate(this);
 	uiBatch->addChild(_joyStick);
 #endif
@@ -228,16 +235,26 @@ void HudLayer::initHeroInterface()
 	// produce status bar
 	status_bar = Sprite::createWithSpriteFrameName("status_bar_bg.png");
 	status_bar->setAnchorPoint(Vec2(0, 0));
-	status_bar->setPosition(Vec2(0, winHeight - status_bar->getContentSize().height));
+	status_bar->setPosition(Vec2(left, winHeight - status_bar->getContentSize().height));
 	uiBatch->addChild(status_bar);
 
+	if (left > 0)
+	{
+		// The panel art is cut straight at the screen edge, so mirror it into the free space beside it
+		auto edge = Sprite::createWithSpriteFrameName("status_bar_bg.png");
+		edge->setAnchorPoint(Vec2(1, 0));
+		edge->setFlipX(true);
+		edge->setPosition(status_bar->getPosition());
+		uiBatch->addChild(edge);
+	}
+
 	status_hpbar = Sprite::createWithSpriteFrameName("status_hpbar.png");
-	status_hpbar->setPosition(Vec2(53, winHeight - 54));
+	status_hpbar->setPosition(Vec2(left + 53, winHeight - 54));
 	addChild(status_hpbar, 40);
 
 	status_hpMark = Sprite::createWithSpriteFrameName("status_hpMark.png");
 	status_hpMark->setAnchorPoint(Vec2(0, 0));
-	status_hpMark->setPosition(Vec2(54, winHeight - 105));
+	status_hpMark->setPosition(Vec2(left + 54, winHeight - 105));
 	addChild(status_hpMark, 45);
 
 	Sprite *tmpSprite = Sprite::createWithSpriteFrameName("status_ckrbar.png");
@@ -245,17 +262,27 @@ void HudLayer::initHeroInterface()
 	status_expbar->setType(kCCProgressTimerTypeRadial);
 	status_expbar->setPercentage(0);
 	status_expbar->setReverseDirection(true);
-	status_expbar->setPosition(Vec2(54, winHeight - 54));
+	status_expbar->setPosition(Vec2(left + 54, winHeight - 54));
 	addChild(status_expbar, 50);
-	MenuItem *menu_button = MenuItemSprite::create(Sprite::createWithSpriteFrameName("minimap_bg.png"), nullptr, nullptr, this, menu_selector(HudLayer::pauseButtonClick));
+	auto minimapBg = Sprite::createWithSpriteFrameName("minimap_bg.png");
+	float minimapTrim = 0;
+	if (left > 0)
+	{
+		// Away from the screen edge only the frame is shown, without the backing beside it
+		minimapTrim = 6;
+		auto rect = minimapBg->getTextureRect();
+		rect.size.width -= minimapTrim;
+		minimapBg->setTextureRect(rect);
+	}
+	MenuItem *menu_button = MenuItemSprite::create(minimapBg, nullptr, nullptr, this, menu_selector(HudLayer::pauseButtonClick));
 	menu_button->setAnchorPoint(Vec2(1, 1));
 	pauseNenu = Menu::create(menu_button, nullptr);
-	pauseNenu->setPosition(Vec2(winWidth, winHeight));
+	pauseNenu->setPosition(Vec2(right - minimapTrim, winHeight));
 	addChild(pauseNenu);
 
 	Sprite *killIcon = Sprite::createWithSpriteFrameName("kill_icon.png");
 	killIcon->setAnchorPoint(Vec2(0, 1));
-	killIcon->setPosition(Vec2(winWidth - 114, winHeight - 46));
+	killIcon->setPosition(Vec2(right - 114, winHeight - 46));
 	addChild(killIcon, 5000);
 
 	killLabel = CCLabelBMFont::create("0", Fonts::Default);
@@ -266,7 +293,7 @@ void HudLayer::initHeroInterface()
 
 	Sprite *deadIcon = Sprite::createWithSpriteFrameName("dead_icon.png");
 	deadIcon->setAnchorPoint(Vec2(0, 1));
-	deadIcon->setPosition(Vec2(winWidth - 114 + 26, winHeight - 47));
+	deadIcon->setPosition(Vec2(right - 114 + 26, winHeight - 47));
 	addChild(deadIcon, 5000);
 
 	deadLabel = CCLabelBMFont::create("0", Fonts::Default);
@@ -285,15 +312,15 @@ void HudLayer::initHeroInterface()
 	{
 		KonoLabel->setAnchorPoint(Vec2(1, 1));
 		AkaLabel->setAnchorPoint(Vec2(0, 1));
-		KonoLabel->setPosition(Vec2(winWidth - 42, winHeight - 46));
-		AkaLabel->setPosition(Vec2(winWidth - 32, winHeight - 46));
+		KonoLabel->setPosition(Vec2(right - 42, winHeight - 46));
+		AkaLabel->setPosition(Vec2(right - 32, winHeight - 46));
 	}
 	else
 	{
 		AkaLabel->setAnchorPoint(Vec2(1, 1));
 		KonoLabel->setAnchorPoint(Vec2(0, 1));
-		AkaLabel->setPosition(Vec2(winWidth - 42, winHeight - 46));
-		KonoLabel->setPosition(Vec2(winWidth - 32, winHeight - 46));
+		AkaLabel->setPosition(Vec2(right - 42, winHeight - 46));
+		KonoLabel->setPosition(Vec2(right - 32, winHeight - 46));
 	}
 
 	addChild(KonoLabel, 5000);
@@ -301,7 +328,7 @@ void HudLayer::initHeroInterface()
 	auto hengLabel = CCLabelBMFont::create(":", Fonts::Default);
 	hengLabel->setScale(0.5f);
 	hengLabel->setAnchorPoint(Vec2(0.5f, 1));
-	hengLabel->setPosition(Vec2(winWidth - 37, KonoLabel->getPositionY() + 2));
+	hengLabel->setPosition(Vec2(right - 37, KonoLabel->getPositionY() + 2));
 	addChild(hengLabel, 5000);
 
 	auto currentPlayer = getGameLayer()->currentPlayer;
@@ -310,7 +337,7 @@ void HudLayer::initHeroInterface()
 
 	hpLabel = CCLabelBMFont::create(currentPlayer->getHP_Value().asString().c_str(), Fonts::Default);
 	hpLabel->setScale(0.35f);
-	hpLabel->setPosition(Vec2(0, winHeight - 54));
+	hpLabel->setPosition(Vec2(left, winHeight - 54));
 	hpLabel->setAnchorPoint(Vec2(0, 0));
 
 	addChild(hpLabel, 5000);
@@ -318,7 +345,7 @@ void HudLayer::initHeroInterface()
 	int exp = currentPlayer->getEXP() - ((currentPlayer->getLV() - 1) * 500) / 500;
 	expLabel = CCLabelBMFont::create(format("{}%", exp).c_str(), Fonts::Default);
 	expLabel->setScale(0.35f);
-	expLabel->setPosition(Vec2(94, winHeight - 54));
+	expLabel->setPosition(Vec2(left + 94, winHeight - 54));
 	expLabel->setAnchorPoint(Vec2(0.5f, 0));
 
 	addChild(expLabel, 5000);
@@ -326,12 +353,12 @@ void HudLayer::initHeroInterface()
 	gameClock = CCLabelBMFont::create("00:00", Fonts::Default);
 	gameClock->setAnchorPoint(Vec2(0.5f, 0));
 	gameClock->setScale(0.4f);
-	gameClock->setPosition(Vec2(mScaleX * 25, 0));
+	gameClock->setPosition(Vec2(left + mScaleX * 25, bottom));
 	addChild(gameClock, 5000);
 
 	coinLabel = CCLabelBMFont::create(currentPlayer->getCoin_Value().asString().c_str(), Fonts::Arial);
 	coinLabel->setAnchorPoint(Vec2(0, 0));
-	coinLabel->setPosition(Vec2(121, winHeight - 61));
+	coinLabel->setPosition(Vec2(left + 121, winHeight - 61));
 
 	addChild(coinLabel, 5000);
 
@@ -412,22 +439,22 @@ void HudLayer::initHeroInterface()
 	uiBatch->addChild(item4Button);
 	item4Button->setVisible(false);
 
-#if (CC_TARGET_PLATFORM == CC_PLATFORM_ANDROID) || (CC_TARGET_PLATFORM == CC_PLATFORM_IOS)
-	nAttackButton->setPosition(Vec2(winWidth - 60, 8));
-	skill1Button->setPosition(Vec2(winWidth - skill1Button->getContentSize().width - 64, 2));
-	skill2Button->setPosition(Vec2(winWidth - 95, 50));
-	skill3Button->setPosition(Vec2(winWidth - 44, 8 + nAttackButton->getContentSize().height + 8));
-	skill4Button->setPosition(Vec2(skill1Button->getPositionX() - skill4Button->getContentSize().width - 8, 2));
-	skill5Button->setPosition(Vec2(skill4Button->getPositionX() - skill5Button->getContentSize().width - 8, 2));
+#if TOUCH_HUD
+	nAttackButton->setPosition(Vec2(right - 60, bottom + 8));
+	skill1Button->setPosition(Vec2(right - skill1Button->getContentSize().width - 64, bottom + 2));
+	skill2Button->setPosition(Vec2(right - 95, bottom + 50));
+	skill3Button->setPosition(Vec2(right - 44, bottom + 8 + nAttackButton->getContentSize().height + 8));
+	skill4Button->setPosition(Vec2(skill1Button->getPositionX() - skill4Button->getContentSize().width - 8, bottom + 2));
+	skill5Button->setPosition(Vec2(skill4Button->getPositionX() - skill5Button->getContentSize().width - 8, bottom + 2));
 
-	item1Button->setPosition(Vec2(8, skill3Button->getPositionY() + skill3Button->getContentSize().height));
-	item2Button->setPosition(Vec2(winWidth - 44, skill3Button->getPositionY() + skill3Button->getContentSize().height + 8));
+	item1Button->setPosition(Vec2(left + 8, skill3Button->getPositionY() + skill3Button->getContentSize().height));
+	item2Button->setPosition(Vec2(right - 44, skill3Button->getPositionY() + skill3Button->getContentSize().height + 8));
 	if (skill5Button)
-		item3Button->setPosition(Vec2(skill5Button->getPositionX() - skill5Button->getContentSize().width - 8, 2));
+		item3Button->setPosition(Vec2(skill5Button->getPositionX() - skill5Button->getContentSize().width - 8, bottom + 2));
 	else if (skill4Button)
-		item3Button->setPosition(Vec2(skill4Button->getPositionX() - skill4Button->getContentSize().width - 8, 2));
+		item3Button->setPosition(Vec2(skill4Button->getPositionX() - skill4Button->getContentSize().width - 8, bottom + 2));
 	else
-		item3Button->setPosition(Vec2(skill1Button->getPositionX() - skill1Button->getContentSize().width - 8, 2));
+		item3Button->setPosition(Vec2(skill1Button->getPositionX() - skill1Button->getContentSize().width - 8, bottom + 2));
 	item4Button->setPosition(Vec2(skill2Button->getPositionX() - skill2Button->getContentSize().width - 8, skill2Button->getPositionY()));
 #else
 	float width = skill1Button->getContentSize().width;
@@ -476,7 +503,7 @@ void HudLayer::initHeroInterface()
 	updateGears();
 	miniLayer = Layer::create();
 	miniLayer->setAnchorPoint(Vec2(0, 0));
-	miniLayer->setPosition(Vec2(winWidth - 112, winHeight - 38));
+	miniLayer->setPosition(Vec2(right - 112, winHeight - 38));
 
 	for (auto tower : getGameLayer()->_TowerArray)
 	{
@@ -533,6 +560,24 @@ void HudLayer::initHeroInterface()
 	}
 
 	addChild(miniLayer, 500);
+
+	// Tower health, in the middle of the space between the status panel and the minimap
+	addSprites("BattleUI.plist");
+	auto towerBar = TowerBar::create();
+	towerBar->setup(left + status_bar->getContentSize().width, right - 121, winHeight - 2);
+	addChild(towerBar, 400);
+
+	auto scoreButton = MenuItemSprite::create(Sprite::createWithSpriteFrameName("battle_score.png"), nullptr, nullptr, this, menu_selector(HudLayer::scoreButtonClick));
+	scoreButton->setScale(BattleUI::kScale);
+	scoreButton->setAnchorPoint(Vec2(1, 1));
+	auto scoreMenu = Menu::create(scoreButton, nullptr);
+	scoreMenu->setPosition(Vec2(right - 4, winHeight - 72));
+	addChild(scoreMenu, 5000);
+
+	_statsLayer = StatsLayer::create();
+	_statsLayer->setup();
+	addChild(_statsLayer, 5500);
+
 	// Call after all addChild functions
 	// thats can make ActionButton::setLock -> setMask work
 	updateSpecialSkillButtons();
@@ -561,8 +606,9 @@ void HudLayer::updateGears()
 {
 	if (!gear1Button && !gear2Button && !gear3Button)
 	{
+		float left = SafeArea::get().side;
 		gear1Button = ActionButton::create("gearbg.png");
-		gear1Button->setPosition(Vec2(0, winSize.height - 92));
+		gear1Button->setPosition(Vec2(left, winSize.height - 92));
 		gear1Button->setDelegate(this);
 		gear1Button->setCD(15000);
 		gear1Button->setABType(GearBtn);
@@ -572,7 +618,7 @@ void HudLayer::updateGears()
 		addChild(gear1Button, 200);
 
 		gear2Button = ActionButton::create("gearbg.png");
-		gear2Button->setPosition(Vec2(35, winSize.height - 112));
+		gear2Button->setPosition(Vec2(left + 35, winSize.height - 112));
 		gear2Button->setDelegate(this);
 		gear2Button->setCD(15000);
 		gear2Button->_gearType = GearType::None;
@@ -582,7 +628,7 @@ void HudLayer::updateGears()
 		addChild(gear2Button, 200);
 
 		gear3Button = ActionButton::create("gearbg.png");
-		gear3Button->setPosition(Vec2(70, winSize.height - 92));
+		gear3Button->setPosition(Vec2(left + 70, winSize.height - 92));
 		gear3Button->setCD(15000);
 		gear3Button->setDelegate(this);
 		gear3Button->_gearType = GearType::None;
@@ -857,7 +903,7 @@ void HudLayer::setBuffDisplay(const char *buffName, float buffStayTime)
 	// TODO: Display buff sprite
 	return;
 
-#if (CC_TARGET_PLATFORM == CC_PLATFORM_ANDROID || CC_TARGET_PLATFORM == CC_PLATFORM_IOS)
+#if TOUCH_HUD
 	float scale = 0.35f;
 #else
 	float scale = 0.40f;
@@ -1130,6 +1176,11 @@ void HudLayer::attackButtonRelease()
 void HudLayer::pauseButtonClick(Ref *sender)
 {
 	getGameLayer()->onPause();
+}
+
+void HudLayer::scoreButtonClick(Ref *sender)
+{
+	_statsLayer->toggle();
 }
 
 void HudLayer::gearButtonClick(Ref *sender)

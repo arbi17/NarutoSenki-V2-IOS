@@ -246,7 +246,7 @@ void ActionButton::beganAnimation(bool isLock)
 		{
 			cdLabel = CCLabelBMFont::create(to_cstr(getCD() / 1000), Fonts::Default);
 
-#if (CC_TARGET_PLATFORM == CC_PLATFORM_LINUX || CC_TARGET_PLATFORM == CC_PLATFORM_WIN32 || CC_TARGET_PLATFORM == CC_PLATFORM_MAC)
+#if !TOUCH_HUD
 			cdLabel->setScale(0.3f);
 			cdLabel->setPosition(Vec2(getPositionX() + getContentSize().width * getScale() / 2,
 									  getPositionY() + getContentSize().height * getScale() / 2));
@@ -315,7 +315,7 @@ void ActionButton::setMarkSprite(const char *mark)
 	markSprite->setReverseDirection(true);
 	markSprite->setPosition(getPosition());
 	markSprite->setAnchorPoint(Vec2(0, 0));
-#if (CC_TARGET_PLATFORM == CC_PLATFORM_ANDROID || CC_TARGET_PLATFORM == CC_PLATFORM_IOS)
+#if TOUCH_HUD
 #else
 	markSprite->setScale(DESKTOP_UI_MASK_SCALE);
 #endif
@@ -347,7 +347,7 @@ void ActionButton::setOugisMark()
 		lockLabel1 = CCLabelBMFont::create("LV4", Fonts::Default);
 	}
 
-#if (CC_TARGET_PLATFORM == CC_PLATFORM_LINUX || CC_TARGET_PLATFORM == CC_PLATFORM_WIN32 || CC_TARGET_PLATFORM == CC_PLATFORM_MAC)
+#if !TOUCH_HUD
 	ougismarkSprite->setScale(DESKTOP_UI_SCALE);
 
 	lockLabel1->setScale(0.3f);
@@ -386,7 +386,7 @@ void ActionButton::setProgressMark()
 	proressblinkSprite->runAction(RepeatForever::create(fd));
 	clipper->addChild(proressblinkSprite, 50);
 
-#if (CC_TARGET_PLATFORM == CC_PLATFORM_LINUX || CC_TARGET_PLATFORM == CC_PLATFORM_WIN32 || CC_TARGET_PLATFORM == CC_PLATFORM_MAC)
+#if !TOUCH_HUD
 	clipper->setScale(0.8f);
 #endif
 
@@ -406,7 +406,7 @@ void ActionButton::setProgressMark()
 	}
 
 	progressPointSprite->setAnchorPoint(Vec2(0, 0));
-#if (CC_TARGET_PLATFORM == CC_PLATFORM_LINUX || CC_TARGET_PLATFORM == CC_PLATFORM_WIN32 || CC_TARGET_PLATFORM == CC_PLATFORM_MAC)
+#if !TOUCH_HUD
 	progressPointSprite->setScale(0.8f);
 #endif
 	_delegate->addChild(progressPointSprite, -25);
@@ -415,7 +415,7 @@ void ActionButton::setProgressMark()
 	proressblinkMask = Sprite::createWithSpriteFrameName("icon_bg6.png");
 	proressblinkMask->setPosition(getPosition());
 	proressblinkMask->setAnchorPoint(Vec2(0, 0));
-#if (CC_TARGET_PLATFORM == CC_PLATFORM_LINUX || CC_TARGET_PLATFORM == CC_PLATFORM_WIN32 || CC_TARGET_PLATFORM == CC_PLATFORM_MAC)
+#if !TOUCH_HUD
 	proressblinkMask->setScale(0.8f);
 #endif
 	proressblinkMask->runAction(RepeatForever::create(fd2));
