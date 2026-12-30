@@ -2,6 +2,8 @@ name: iOS IPA
 on:
   push:
     branches: [ios-port]
+  pull_request:
+    branches: [ios-port]
   workflow_dispatch:
 permissions:
   contents: read
@@ -9,7 +11,14 @@ concurrency:
   group: ios-${{ github.ref }}
   cancel-in-progress: true
 jobs:
+  assets:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check assets
+        run: python3 tools/validate_assets.py
   build:
+    needs: assets
     # Two runner types, because GitHub is sometimes out of one of them.
     strategy:
       fail-fast: false
