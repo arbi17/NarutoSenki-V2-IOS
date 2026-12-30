@@ -466,6 +466,10 @@ void ActionButton::updateProgressMark()
 	float charge = isFirst ? player->getCKR() / 15000.0f : player->getCKR2() / 25000.0f;
 	charge = MIN(charge, (float)uses);
 
+	// A sliver of a new part would look like a stray pixel next to the line
+	if (charge - floorf(charge) < 0.08f)
+		charge = floorf(charge);
+
 	// The bar covers the right half: 50 is the bottom, 100 the top
 	chargeBar->setPercentage(50 + 50 * charge / uses);
 	readyBar->setPercentage(50 + 50 * floorf(charge) / uses);
