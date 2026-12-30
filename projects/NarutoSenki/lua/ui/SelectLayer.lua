@@ -28,6 +28,17 @@ local ROLE_COLORS = {
 local RANDOM = 'Random'
 local RANGE_LEVEL = {Close = 1, Mid = 2, Long = 3}
 
+-- Every field this screen sets on itself, cleared again by init()
+local SCREEN_FIELDS = {
+    '_guideHidden', '_guideLayer', '_guideMenuItems', '_guideWidth',
+    '_guideX', '_heroHalfImage', '_heroName', '_infoLayer', '_markedButton',
+    '_portraitWindow', '_prompt', '_promptX', '_randomButton', '_scroll',
+    '_scrollThumb', '_scrollTotal', '_scrollTrack', '_selectImg',
+    '_slotFrame', '_teamLayer', 'activeSlot', 'enableCustomSelect',
+    'filterButtons', 'gridRight', 'gridX', 'infoX', 'mode', 'picks',
+    'selectButtons', 'selectHero', 'selectNameList', 'teamSize', 'teamSlots'
+}
+
 -- A fighter missing from the data file still works, just without role details.
 local function roleOf(name)
     return roles.fighters[name] or {tags = {}, blurb = ''}
@@ -80,6 +91,10 @@ end
 
 function SelectLayer:init()
     log('Initial SelectLayer...')
+
+    -- A new screen can get the memory address of an old one, and Lua then
+    -- still finds the old one's fields. Never start from those.
+    for _, field in ipairs(SCREEN_FIELDS) do self[field] = nil end
 
     self.mode = _G.mode
     self.enableCustomSelect = _G.enableCustomSelect
