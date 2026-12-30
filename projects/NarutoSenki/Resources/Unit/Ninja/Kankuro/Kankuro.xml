@@ -19,7 +19,7 @@
 
 	<action name="Walk">
 		<frame>
-			<f>Kankuro_Walk_01</f>
+			<f>Kankuro_Walk_0</f>
 			<f>Kankuro_Walk_02</f>
 			<f>Kankuro_Walk_03</f>
 			<f>Kankuro_Walk_04</f>

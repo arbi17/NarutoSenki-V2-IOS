@@ -156,6 +156,14 @@ bool GameLayer::init()
 	return Layer::init();
 }
 
+// Everything in the battle is pixel art, so draw it crisp. The HUD is a separate layer and is not affected.
+void GameLayer::visit()
+{
+	CCShaderCache::setSharpSprites(true);
+	Layer::visit();
+	CCShaderCache::setSharpSprites(false);
+}
+
 void GameLayer::onEnter()
 {
 	if (_isExiting)

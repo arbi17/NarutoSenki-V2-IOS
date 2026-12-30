@@ -553,7 +553,11 @@ void CCSprite::draw(void)
 
     CCAssert(!m_pobBatchNode, "If CCSprite is being rendered by CCSpriteBatchNode, CCSprite#draw SHOULD NOT be called");
 
-    CC_NODE_DRAW_SETUP();
+    ccGLEnable(m_eGLServerState);
+    if (!CCShaderCache::sharedShaderCache()->useSharpProgram(getShaderProgram(), m_pobTexture))
+    {
+        CC_NODE_DRAW_SETUP();
+    }
 
     ccGLBlendFunc(m_sBlendFunc.src, m_sBlendFunc.dst);
 
