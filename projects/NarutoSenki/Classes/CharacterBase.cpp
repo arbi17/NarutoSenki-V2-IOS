@@ -1279,6 +1279,38 @@ void CharacterBase::disableHpBar(float dt)
 		_hpBar->setVisible(false);
 }
 
+void CharacterBase::recordDamage(CharacterBase *attacker)
+{
+	if (!isPlayerOrCom() || _isControlled)
+		return;
+
+	// Projectiles, clones and summons count for the fighter behind them
+	CharacterBase *owner = attacker;
+	if (attacker->getSecMaster())
+		owner = attacker->getSecMaster();
+	else if (attacker->getMaster())
+		owner = attacker->getMaster();
+	if (owner->getController())
+		owner = owner->getController();
+
+	if (owner->isPlayerOrCom() && owner->getGroup() != getGroup())
+		_lastDamageTimes[owner->getCharId()] = getGameLayer()->getTotalTime();
+}
+
+void CharacterBase::giveAssists(CharacterBase *killer)
+{
+	uint32_t now = getGameLayer()->getTotalTime();
+	for (auto hero : getGameLayer()->_CharacterArray)
+	{
+		if (hero == killer || !hero->isPlayerOrCom() || hero->isGuardian())
+			continue;
+		auto hit = _lastDamageTimes.find(hero->getCharId());
+		if (hit != _lastDamageTimes.end() && now - hit->second <= kAssistWindow)
+			hero->_assistNum++;
+	}
+	_lastDamageTimes.clear();
+}
+
 void CharacterBase::setDamage(CharacterBase *attacker)
 {
 	// Tell the attacker that its normal attack, or the projectile it threw, has landed
@@ -1377,6 +1409,8 @@ void CharacterBase::setDamage(CharacterBase *attacker, const string &effectType,
 #if COCOS2D_DEBUG
 	Debug::PrintDamgeInfo(this, attacker, currentAttacker, attackValue, realValue, effectType);
 #endif
+	if (realValue > 0)
+		recordDamage(attacker);
 	setHPValue(getHP() <= realValue ? 0 : getHP() - realValue);
 
 	if (isClone() && _master && !_master->_isControlled)

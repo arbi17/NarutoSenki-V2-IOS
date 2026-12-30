@@ -5,6 +5,8 @@
 #define DESKTOP_UI_SCALE 0.8f
 #define DESKTOP_UI_MASK_SCALE 0.8f + 0.04f
 
+class StatsLayer;
+
 class MiniIcon : public Sprite
 {
 public:
@@ -82,6 +84,7 @@ public:
 
 	Layer *miniLayer;
 	JoyStick *_joyStick;
+	StatsLayer *_statsLayer = nullptr;
 
 	Texture2D *texUI;
 	SpriteBatchNode *uiBatch;
@@ -107,6 +110,7 @@ public:
 	void stopSPCReport();
 	void updateSPCReprot(float dt);
 	void setTowerState(int charId);
+	void scoreButtonClick(Ref *sender);
 	void playGameOpeningAnimation();
 
 	CCLabelBMFont *bcdLabel1;

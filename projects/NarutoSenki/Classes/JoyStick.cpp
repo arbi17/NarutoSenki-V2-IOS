@@ -8,6 +8,8 @@ bool JoyStick::init()
 	initWithSpriteFrameName("JoyStickBg.png");
 	setAnchorPoint(Vec2(0, 0));
 
+	_safeArea = SafeArea::get();
+
 	_joyStickControl = Sprite::createWithSpriteFrameName("JoyStick.png");
 	_joyStickControl->setAnchorPoint(Vec2(0, 0));
 
@@ -62,8 +64,8 @@ void JoyStick::ccTouchEnded(Touch *touch, Event *event)
 
 void JoyStick::updateDirectionForTouchLocation(Touch *touch)
 {
-	Vec2 startPoint = Vec2(32 + getContentSize().width / 2,
-						   32 + getContentSize().height / 2);
+	Vec2 startPoint = Vec2(_safeArea.side + 32 + getContentSize().width / 2,
+						   _safeArea.bottom + 32 + getContentSize().height / 2);
 	Vec2 curPoint = touch->getLocation();
 	Vec2 sp = curPoint - startPoint;
 	float distance = sp.getLength();
