@@ -215,15 +215,9 @@ void GameModeLayer::selectMode(GameMode mode)
 		CCLOG("Selected %s mode", data.title.c_str());
 
 		s_GameMode = mode;
-		bool enableCustomSelect = false;
-		if (Cheats < kMaxCheats && (mode == GameMode::FourVsFour || mode == GameMode::HardCore_4Vs4))
-		{
-			enableCustomSelect = false;
-		}
-		else if (mode != GameMode::RandomDeathmatch && mode != GameMode::Clone)
-		{
-			enableCustomSelect = Cheats >= kMaxCheats;
-		}
+		// Teammates can be picked wherever there are any. Clone mode fills the
+		// team with copies of the player's own fighter.
+		bool enableCustomSelect = mode != GameMode::OneVsOne && mode != GameMode::Clone;
 
 		// call lua global function StartMenu.enterSelectLayer
 		auto pStack = get_luastack;

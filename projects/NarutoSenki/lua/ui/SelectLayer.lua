@@ -25,6 +25,7 @@ local ROLE_COLORS = {
     Controller = ccc3(64, 190, 170),
     Support = ccc3(112, 200, 84)
 }
+local RANDOM = 'Random'
 local RANGE_LEVEL = {Close = 1, Mid = 2, Long = 3}
 
 -- A fighter missing from the data file still works, just without role details.
@@ -82,26 +83,20 @@ function SelectLayer:init()
 
     self.mode = _G.mode
     self.enableCustomSelect = _G.enableCustomSelect
-    if self.mode == GameMode.Clone or self.mode == GameMode.OneVsOne then
-        self.enableCustomSelect = false
-        self.is3v3Mode = false
-        self.is4v4Mode = false
-    else
-        self.is3v3Mode = self.mode == GameMode.Classic or self.mode ==
-                             GameMode.RandomDeathmatch
-        self.is4v4Mode = self.mode == GameMode.FourVsFour or self.mode ==
-                             GameMode.HardCore_4Vs4
+    -- You plus the teammates you can choose
+    self.teamSize = 1
+    if self.enableCustomSelect then
+        local isFour = self.mode == GameMode.FourVsFour or self.mode ==
+                           GameMode.HardCore_4Vs4
+        self.teamSize = isFour and 4 or 3
     end
-    self.enableHardCore = false
-
-    self._com1Select = nil
-    self._com2Select = nil
-    self._com3Select = nil
+    -- Per slot: nil is still open, RANDOM, or a fighter's name
+    self.picks = {}
+    self.activeSlot = 1
 
     self._heroName = nil
     self._heroHalfImage = nil
 
-    self._playerSelect = nil
     self.selectHero = nil
 
     tools.addSprites('Record.plist', 'Record2.plist', 'Select.plist',
@@ -157,6 +152,7 @@ function SelectLayer:init()
                                  select_title:getContentSize().height - 2)
     self:addChild(select_title, 3)
 
+    self._promptX = (safe + 82 + width - safe - 78) / 2
     self:initInfoPanel()
     self:initFilters()
     self:initGrid()
@@ -171,7 +167,7 @@ function SelectLayer:init()
     local start_btn = ui.newImageMenuItem({
         image = '#start_btn.png',
         -- call c++ layer function
-        listener = function() self:onGameStart() end
+        listener = function() self:startGame() end
     })
     start_btn:setScale(0.85)
     local menu = ui.newMenu({start_btn})
@@ -330,7 +326,7 @@ function SelectLayer:setFilter(role)
         if name == role then item:selected() else item:unselected() end
     end
 
-    local shown = {}
+    local shown = {self._randomButton}
     for _, field in ipairs({'primary', 'secondary'}) do
         for _, btn in ipairs(self.selectButtons) do
             local all = role == 'All' and field == 'primary'
@@ -408,6 +404,23 @@ function SelectLayer:initGrid()
     end
     self:setSelectList(table.toCCArray(self.selectNameList))
 
+    -- Leaves the current slot to chance. Always the first tile.
+    local random = Button:create()
+    random:loadTextures('ui_random.png', 'ui_random.png', nil,
+                        UI_TEX_TYPE_PLIST)
+    random:setPressedActionEnabled(false)
+    random:setAnchorPoint(CCPoint(0, 0))
+    random:setScale(TILE_SCALE)
+    random:addTouchEventListener(function(_, event)
+        if event ~= ns.TouchEventType.ended or not self.activeSlot then
+            return
+        end
+        audio.playSound('Audio/Menu/confirm2.ogg')
+        self:fillSlot(RANDOM)
+    end)
+    scroll:addChild(random)
+    self._randomButton = random
+
     local marker = ImageView:create()
     marker:loadTexture('1p.png', UI_TEX_TYPE_PLIST)
     marker:setScale(1.3)
@@ -461,13 +474,6 @@ function SelectLayer:moveMarker(btn)
     end
 end
 
-function SelectLayer:removeMarker()
-    if self._selectImg then
-        self._selectImg:removeFromParent()
-        self._selectImg = nil
-    end
-end
-
 --
 -- Team bar. The role overview is a guide only: it never limits a pick.
 --
@@ -479,28 +485,45 @@ function SelectLayer:initTeamBar()
 
     self.teamSlots = {}
     local top = TEAM_Y + TEAM_H
-    if not (self.enableCustomSelect and (self.is3v3Mode or self.is4v4Mode)) then
+    local names = {'You', 'Ally 1', 'Ally 2', 'Ally 3'}
+    for i = 1, self.teamSize do
+        local slotX = x + 22 + (i - 1) * 36
+        local item = ui.newImageMenuItem({
+            image = '#ui_slot.png',
+            x = slotX,
+            y = top - 18,
+            listener = function() self:onSlotClick(i) end
+        })
+        item:setScale(UNIT)
+        self.teamSlots[i] = {x = slotX, y = top - 18, item = item}
+        self._teamLayer:addChild(newText(names[i], 11, COLOR_SOFT, slotX,
+                                         top - 31, 0.5))
+    end
+    local items = {}
+    for i, slot in ipairs(self.teamSlots) do items[i] = slot.item end
+    local slotMenu = ui.newMenu(items)
+    slotMenu:setPosition(0, 0)
+    self._teamLayer:addChild(slotMenu)
+
+    self._slotFrame = newImage('ui_slot_frame.png', 0, 0)
+    self._slotFrame:runAction(CCRepeatForever:create(
+                                  transition.sequence({
+            CCFadeTo:create(0.5, 90), CCFadeTo:create(0.5, 255)
+        })))
+    self._teamLayer:addChild(self._slotFrame, 3)
+    self:updateTeam()
+
+    if self.teamSize == 1 then
         for i, line in ipairs(wrapText('Tap a fighter to preview, tap again to pick. ' ..
                                            'Start without a pick for a random fighter.',
-                                       12, self.gridRight - x - 126 - 16)) do
-            self._teamLayer:addChild(newText(line, 12, COLOR_TEXT, x + 8,
-                                             top - 4 - (i - 1) * 13))
+                                       11, self.gridRight - x - 126 - 54)) do
+            self._teamLayer:addChild(newText(line, 11, COLOR_TEXT, x + 46,
+                                             top - 4 - (i - 1) * 12))
         end
         return
     end
 
-    local names = {'You', 'Ally 1', 'Ally 2'}
-    if self.is4v4Mode then names[4] = 'Ally 3' end
-    for i, name in ipairs(names) do
-        local slotX = x + 22 + (i - 1) * 36
-        local empty = newImage('ui_slot.png', slotX, top - 18)
-        self._teamLayer:addChild(empty)
-        self._teamLayer:addChild(newText(name, 11, COLOR_SOFT, slotX, top - 31,
-                                         0.5))
-        self.teamSlots[i] = {x = slotX, y = top - 18, empty = empty}
-    end
-
-    local guideX = x + 10 + #names * 36
+    local guideX = x + 10 + self.teamSize * 36
     self._guideLayer = display.newLayer()
     self:addChild(self._guideLayer, 5)
     self._guideX = guideX
@@ -530,18 +553,82 @@ function SelectLayer:initTeamBar()
     self:updateTeamGuide()
 end
 
-function SelectLayer:setTeamSlot(index, name, confirmed)
+-- Show a fighter in a slot: a preview is see-through, a pick is solid.
+function SelectLayer:showInSlot(index, name, isPreview)
     local slot = self.teamSlots[index]
-    if not slot then return end
-    slot.empty:setVisible(false)
-    if not slot.sprite then
+    if slot.sprite then
+        slot.sprite:removeFromParent()
+        slot.sprite = nil
+    end
+    if not name then return end
+    if name == RANDOM then
+        slot.sprite = newImage('ui_slot_random.png', slot.x, slot.y)
+    else
         slot.sprite = display.newSprite('#' .. name .. '_small.png', slot.x,
                                         slot.y)
-        self._teamLayer:addChild(slot.sprite, 1)
-    else
-        slot.sprite:setDisplayFrame(display.newSpriteFrame(name .. '_small.png'))
     end
-    slot.sprite:setOpacity(confirmed and 255 or 120)
+    slot.sprite:setOpacity(isPreview and 150 or 255)
+    self._teamLayer:addChild(slot.sprite, 1)
+end
+
+function SelectLayer:updateTeam()
+    for i = 1, self.teamSize do self:showInSlot(i, self.picks[i]) end
+
+    local slot = self.teamSlots[self.activeSlot]
+    self._slotFrame:setVisible(slot ~= nil)
+    if slot then self._slotFrame:setPosition(slot.x, slot.y) end
+
+    local prompt = 'Ready! Tap Start, or a slot to change it'
+    if self.activeSlot == 1 then
+        prompt = 'Pick your fighter'
+    elseif self.activeSlot then
+        prompt = 'Pick teammate ' .. (self.activeSlot - 1) .. ' of ' ..
+                     (self.teamSize - 1)
+    end
+    if self._prompt then self._prompt:removeFromParent() end
+    self._prompt = newText(prompt, 16, COLOR_HINT, self._promptX,
+                           display.height - 7, 0.5)
+    self:addChild(self._prompt, 4)
+    self:updateTeamGuide()
+end
+
+-- Put a pick in the current slot and go on to the next open one.
+function SelectLayer:fillSlot(name)
+    self.picks[self.activeSlot] = name
+    self.activeSlot = nil
+    for i = 1, self.teamSize do
+        if not self.picks[i] then
+            self.activeSlot = i
+            break
+        end
+    end
+    self:updateTeam()
+end
+
+-- Tapping a slot opens it again, so a pick can be changed.
+function SelectLayer:onSlotClick(index)
+    audio.playSound(ns.menu.SELECT_SOUND)
+    local name = self.picks[index]
+    for _, btn in ipairs(self.selectButtons) do
+        btn._clickTime = 0
+        if btn._charName == name then btn:setPicked(false) end
+    end
+    self.picks[index] = nil
+    self.activeSlot = index
+    self:updateTeam()
+end
+
+-- Open and random slots stay unset; the game fills those itself.
+function SelectLayer:startGame()
+    local setters = {
+        self.setSelectHero, self.setCom1Select, self.setCom2Select,
+        self.setCom3Select
+    }
+    for i = 1, self.teamSize do
+        local name = self.picks[i]
+        if name and name ~= RANDOM then setters[i](self, name) end
+    end
+    self:onGameStart()
 end
 
 function SelectLayer:updateTeamGuide()
@@ -553,11 +640,9 @@ function SelectLayer:updateTeamGuide()
     if self._guideHidden then return end
 
     local covered, picks = {}, 0
-    for _, name in pairs({
-        self._playerSelect or false, self._com1Select or false,
-        self._com2Select or false, self._com3Select or false
-    }) do
-        if name then
+    for i = 1, self.teamSize do
+        local name = self.picks[i]
+        if name and name ~= RANDOM then
             local info = roleOf(name)
             picks = picks + 1
             if info.primary then covered[info.primary] = true end
@@ -596,55 +681,15 @@ function SelectLayer:onSkillMenuButtonClick()
 end
 
 -- First tap previews a fighter, second tap picks it.
-function SelectLayer:setSelected(btn)
+function SelectLayer:setSelected(btn, isPick)
     self:moveMarker(btn)
+    self.selectHero = btn._charName
+    self:showFighter(btn._charName)
 
-    if not self.enableCustomSelect and self._playerSelect then return end
-
-    local name = btn._charName
-    local confirmed = btn._clickTime >= 2
-    self.selectHero = name
-    self:showFighter(name)
-
-    if not self._playerSelect then
-        self:setTeamSlot(1, name, confirmed)
-        if confirmed then
-            self:setSelectHero(name)
-            self._playerSelect = name
-        end
-    elseif not self._com1Select then
-        self:setTeamSlot(2, name, confirmed)
-        if confirmed then
-            self:setCom1Select(name)
-            self._com1Select = name
-        end
-    elseif not self._com2Select then
-        self:setTeamSlot(3, name, confirmed)
-        if confirmed then
-            self:setCom2Select(name)
-            self._com2Select = name
-        end
-    elseif not self._com3Select then
-        self:setTeamSlot(4, name, confirmed)
-        if confirmed then
-            self:setCom3Select(name)
-            self._com3Select = name
-        end
-    end
-
-    if confirmed then
-        self:updateTeamGuide()
-        if self:noComSelect() then self:removeMarker() end
-    end
-end
-
-function SelectLayer:noComSelect()
-    if self.is4v4Mode then
-        return self._com3Select
-    elseif self.is3v3Mode then
-        return self._com2Select
-    else
-        return self._playerSelect
+    if isPick then
+        self:fillSlot(btn._charName)
+    elseif self.activeSlot then
+        self:showInSlot(self.activeSlot, btn._charName, true)
     end
 end
 
