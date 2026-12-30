@@ -185,6 +185,13 @@ protected:
 		addHero(name, role, Group::Akatsuki, lv);
 	}
 
+	inline bool isPickedTeammate(const char *name)
+	{
+		return (selectLayer->_com1Select && is_same(selectLayer->_com1Select, name)) ||
+			   (selectLayer->_com2Select && is_same(selectLayer->_com2Select, name)) ||
+			   (selectLayer->_com3Select && is_same(selectLayer->_com3Select, name));
+	}
+
 	inline void initHeros(uint32_t playerCount, uint32_t enemyCount)
 	{
 		initHeros(playerCount, enemyCount, nullptr, kDefaultGroup);
@@ -233,10 +240,10 @@ protected:
 			tmpChar = ((CCString *)selcetList->objectAtIndex(index))->m_sString;
 			do
 			{
-				setRand();
+				// Seeding again here would repeat the same number until the clock moves
 				index = random(count);
 				tmpChar = ((CCString *)selcetList->objectAtIndex(index))->m_sString;
-			} while (tmpChar == "None");
+			} while (tmpChar == "None" || isPickedTeammate(tmpChar.c_str()));
 
 			selectLayer->_playerSelect = tmpChar.c_str();
 			gd.isRandomChar = true;

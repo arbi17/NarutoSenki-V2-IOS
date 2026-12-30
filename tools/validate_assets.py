@@ -30,14 +30,14 @@ HERO_ACTION_COUNT = 13  # Hero::setID reads indexes 0-12 unconditionally
 
 # Sheets loaded by the menus, which stay loaded during battle.
 MENU_SHEETS = ["Menu", "Result", "NamePlate", "Record", "Record2", "Select",
-               "UI", "Report", "Ougis", "Ougis2", "Map", "Gears"]
+               "UI", "Report", "Ougis", "Ougis2", "Map", "Gears", "SelectUI"]
 BATTLE_SHEETS = ["Effects/SkillEffect", "Effects/DamageEffect", "Effects/Shadows",
                  "UI/hpBar/hpBar", "UI/hpBar/flogBar"]
 
 # Images built from a character's name in lua/ui/*.lua, HudLayer.cpp, GameOver.cpp.
 BATTLE_IMAGES = ["half", "small", "rp", "rpf", "CutIn"]
 SKILL_IMAGES = ["avator"] + ["skill%d" % i for i in range(1, 6)]
-SELECT_IMAGES = ["select", "font"]
+SELECT_IMAGES = ["select", "font", "tile"]
 RECORD_IMAGES = ["full"] + ["label%d" % i for i in range(1, 6)]
 
 # Named only in StartMenu's old hard-core menu. No button opens it, so the images are not needed.
