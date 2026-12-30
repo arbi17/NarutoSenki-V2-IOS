@@ -2,6 +2,7 @@
 #include "GameLayer.h"
 #include "HudLayer.h"
 #include "MyUtils/CCShake.h"
+#include "UI/Battle/BuffBar.hpp"
 #include "UI/Battle/StatsLayer.hpp"
 #include "UI/Battle/TowerBar.hpp"
 
@@ -125,9 +126,6 @@ HudLayer::HudLayer()
 	item3Button = nullptr;
 	item4Button = nullptr;
 	openingSprite = nullptr;
-
-	bcdLabel1 = nullptr;
-	bcdLabel2 = nullptr;
 }
 
 void HudLayer::onEnter()
@@ -571,6 +569,12 @@ void HudLayer::initHeroInterface()
 	towerBar->setup(left + status_bar->getContentSize().width, right - 121, winHeight - 2);
 	addChild(towerBar, 400);
 
+	// Active effects, between the status panel and the ramen button
+	auto buffBar = BuffBar::create();
+	buffBar->setPosition(Vec2(left + 4, winHeight - 129));
+	buffBar->setup();
+	addChild(buffBar, 400);
+
 	auto scoreButton = MenuItemSprite::create(Sprite::createWithSpriteFrameName("battle_score.png"), nullptr, nullptr, this, menu_selector(HudLayer::scoreButtonClick));
 	scoreButton->setScale(BattleUI::kScale);
 	scoreButton->setAnchorPoint(Vec2(1, 1));
@@ -955,109 +959,6 @@ void HudLayer::setReportCache()
 	}
 
 	_reportListArray.clear();
-}
-
-void HudLayer::setBuffDisplay(const char *buffName, float buffStayTime)
-{
-	// TODO: Display buff sprite
-	return;
-
-#if TOUCH_HUD
-	float scale = 0.35f;
-#else
-	float scale = 0.40f;
-#endif
-
-	auto buffSprite = Sprite::createWithSpriteFrameName(format("{}_{}.png", getGameLayer()->currentPlayer->getName(), buffName).c_str());
-	if (buffSprite == nullptr)
-		return;
-	buffSprite->setAnchorPoint(Vec2(0, 0));
-	buffSprite->setPosition(Vec2(8, item1Button->getPositionY() + 76 - 28 * _buffCount));
-	if (buffStayTime != 0)
-	{
-		if (_buffCount == 0)
-		{
-			bcdLabel1 = CCLabelBMFont::create(to_cstr(buffStayTime), Fonts::Default);
-			bcdLabel1->setScale(scale);
-			bcdLabel1->setPosition(Vec2(5, 5));
-			bcdLabel1->setAnchorPoint(Vec2(0.5, 0.5));
-			buffSprite->addChild(bcdLabel1);
-			schedule(schedule_selector(HudLayer::updateBuffDisplay), 1.0f);
-		}
-		else
-		{
-			bcdLabel2 = CCLabelBMFont::create(to_cstr(buffStayTime), Fonts::Default);
-			bcdLabel2->setScale(scale);
-			bcdLabel2->setPosition(Vec2(5, 5));
-			bcdLabel2->setAnchorPoint(Vec2(0.5, 0.5));
-			buffSprite->addChild(bcdLabel2);
-			schedule(schedule_selector(HudLayer::updateBuffDisplay2), 1.0f);
-		}
-	}
-
-	auto delay = DelayTime::create(buffStayTime - 3);
-	auto call = CallFunc::create(std::bind(&HudLayer::clearBuffDisplay, this, buffSprite));
-	auto seq = newSequence(delay, call);
-	buffSprite->runAction(seq);
-	buffSprite->setTag(0);
-
-	addChild(buffSprite, 500);
-	_buffCount++;
-}
-
-void HudLayer::updateBuffDisplay(float dt)
-{
-	if (bcdLabel1)
-	{
-		int bcdValue1 = to_int(bcdLabel1->getString());
-		if (bcdValue1 > 0)
-		{
-			bcdLabel1->setString(to_cstr(bcdValue1 - 1));
-		}
-		else
-		{
-			bcdLabel1->removeFromParent();
-			bcdLabel1 = nullptr;
-			_buffCount--;
-		}
-	}
-}
-
-void HudLayer::updateBuffDisplay2(float dt)
-{
-	if (bcdLabel2)
-	{
-		int bcdValue2 = to_int(bcdLabel2->getString());
-		if (bcdValue2 > 0)
-		{
-			bcdLabel2->setString(to_cstr(bcdValue2 - 1));
-		}
-		else
-		{
-			bcdLabel2->removeFromParent();
-			bcdLabel2 = nullptr;
-			_buffCount--;
-		}
-	}
-}
-
-void HudLayer::clearBuffDisplay(Sprite *bs)
-{
-	if (bs->getTag() == 0)
-	{
-		auto call = CallFunc::create(std::bind(&HudLayer::clearBuffDisplay, this, bs));
-		auto delay = DelayTime::create(4.0f);
-		bs->setTag(1);
-		auto fade = FadeOut::create(0.5f);
-		auto fadeseq = RepeatForever::create(newSequence(fade, fade->reverse()));
-		auto seq = newSequence(delay, call);
-		bs->runAction(seq);
-		bs->runAction(fadeseq);
-	}
-	else
-	{
-		bs->removeFromParent();
-	}
 }
 
 void HudLayer::clearSPCReport()
