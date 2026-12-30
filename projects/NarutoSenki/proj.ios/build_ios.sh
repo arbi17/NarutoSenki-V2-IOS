@@ -54,6 +54,8 @@ rm -rf "$WORK/Payload"; mkdir -p "$APP/res" "$APP/lua"
 cp "$WORK/cmake/NarutoSenki" "$APP/"
 xcrun --sdk iphoneos strip -x "$APP/NarutoSenki"
 cp "$HERE/Info.plist" "$APP/Info.plist"
+# Records which code this build came from; tools/check_ipa.py compares it.
+plutil -insert SourceCommit -string "$(git -C "$HERE" rev-parse HEAD)" "$APP/Info.plist"
 plutil -convert binary1 "$APP/Info.plist"
 printf 'APPL????' > "$APP/PkgInfo"
 cp "$HERE"/Icon-*.png "$APP/"
