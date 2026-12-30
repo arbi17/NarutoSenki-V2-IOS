@@ -1,6 +1,82 @@
 --
 -- SelectLayer
 --
+local roles = require 'data.fighter_roles'
+
+local FONT = 'Fonts/pixel.fnt'
+local FONT_SIZE = 36
+local UNIT = 1 / 3 -- SelectUI.png holds 3 pixels per screen unit
+local TILE_SCALE = 0.65
+local TILE_W, TILE_H = 70 * TILE_SCALE, 130 * TILE_SCALE
+local ROW_GAP = 6
+local INFO_W, INFO_H = 164, 104
+local GRID_BOTTOM, GRID_TOP = 69, 252
+local TEAM_Y, TEAM_H = 20, 46
+
+local COLOR_TEXT = ccc3(244, 234, 212)
+local COLOR_SOFT = ccc3(214, 206, 190)
+local COLOR_HINT = ccc3(244, 214, 130)
+local ROLE_COLORS = {
+    Frontliner = ccc3(92, 158, 222),
+    Bruiser = ccc3(232, 130, 62),
+    Assassin = ccc3(222, 74, 84),
+    Ranged = ccc3(236, 190, 66),
+    Summoner = ccc3(160, 124, 224),
+    Controller = ccc3(64, 190, 170),
+    Support = ccc3(112, 200, 84)
+}
+local RANGE_LEVEL = {Close = 1, Mid = 2, Long = 3}
+
+-- A fighter missing from the data file still works, just without role details.
+local function roleOf(name)
+    return roles.fighters[name] or {tags = {}, blurb = ''}
+end
+
+local function newText(str, size, color, x, y, anchorX)
+    local label = CCLabelBMFont:create(str, FONT)
+    label:setScale(size / FONT_SIZE)
+    label:setAnchorPoint(CCPoint(anchorX or 0, 1))
+    label:setPosition(x, y)
+    label:setColor(color or COLOR_TEXT)
+    return label
+end
+
+local function newImage(frame, x, y, scale)
+    local sprite = display.newSprite('#' .. frame, x, y)
+    sprite:setScale(scale or UNIT)
+    return sprite
+end
+
+local function newPanel(x, y, width, height)
+    local frame = display.newSpriteFrame('ui_panel.png')
+    local panel = CCScale9Sprite:createWithSpriteFrame(frame,
+                                                       CCRect(15, 15, 18, 18))
+    panel:setPreferredSize(CCSize(width / UNIT, height / UNIT))
+    panel:setScale(UNIT)
+    panel:setAnchorPoint(CCPoint(0, 0))
+    panel:setPosition(x, y)
+    return panel
+end
+
+-- Split a sentence into lines that fit the given width.
+local function wrapText(str, size, width)
+    local probe = CCLabelBMFont:create('', FONT)
+    local lines, line = {}, ''
+    for word in string.gmatch(str, '%S+') do
+        local try = line == '' and word or line .. ' ' .. word
+        probe:setString(try)
+        if line ~= '' and probe:getContentSize().width * size / FONT_SIZE >
+            width then
+            lines[#lines + 1] = line
+            line = word
+        else
+            line = try
+        end
+    end
+    if line ~= '' then lines[#lines + 1] = line end
+    return lines
+end
+
 function SelectLayer:init()
     log('Initial SelectLayer...')
 
@@ -18,11 +94,6 @@ function SelectLayer:init()
     end
     self.enableHardCore = false
 
-    self.pageNum = 3
-
-    self._comLabel1 = nil
-    self._comLabel2 = nil
-    self._comLabel3 = nil
     self._com1Select = nil
     self._com2Select = nil
     self._com3Select = nil
@@ -30,15 +101,12 @@ function SelectLayer:init()
     self._heroName = nil
     self._heroHalfImage = nil
 
-    self.pageLayers = {}
-    self.pageButtons = {}
-
     self._playerSelect = nil
     self.selectHero = nil
 
     tools.addSprites('Record.plist', 'Record2.plist', 'Select.plist',
                      'UI.plist', 'Report.plist', 'Ougis.plist', 'Ougis2.plist',
-                     'Map.plist', 'Gears.plist')
+                     'Map.plist', 'Gears.plist', 'SelectUI.plist')
 
     -- if CC_TARGET_PLATFORM == CC_PLATFORM_ANDROID then
     -- if not KTools:checkMD5() then
@@ -56,45 +124,20 @@ function SelectLayer:init()
     bgSprite:fullScreen()
     self:addChild(bgSprite, -5)
 
-    -- produce groud
-    local gold_left = display.newSprite('#gold_left.png', 0, 20)
+    -- Wide phones have a notch or a camera cutout at the sides.
+    local safe = width / height > 2 and 48 or 8
+    self.infoX = safe
+    self.gridX = safe + INFO_W + 8
+    self.gridRight = width - safe
+
+    local gold_left = display.newSprite('#gold_left.png', safe - 20, 80)
     gold_left:setAnchorPoint(0, 0)
     self:addChild(gold_left, 1)
 
-    local gold_right = display.newSprite('#gold_right.png')
-    gold_right:setAnchorPoint(0, 1)
-    gold_right:setPosition(width - gold_right:getContentSize().width - 20,
-                           height - 20)
+    local gold_right = display.newSprite('#gold_right.png', width, 45)
+    gold_right:setAnchorPoint(1, 0)
+    gold_right:setOpacity(140)
     self:addChild(gold_right, 1)
-
-    -- produce the cloud
-    local cloud_left = display.newSprite('#cloud.png', 0, 15)
-    cloud_left:setAnchorPoint(0, 0)
-    cloud_left:setFlipX(true)
-    cloud_left:setFlipY(true)
-    self:addChild(cloud_left, 2)
-
-    local cmv1 = CCMoveBy:create(1, CCPoint(-15, 0))
-    local cseq1 = CCRepeatForever:create(
-                      transition.sequence({cmv1, cmv1:reverse()}))
-    cloud_left:runAction(cseq1)
-
-    local cloud_right = display.newSprite('#cloud.png')
-    cloud_right:setAnchorPoint(0, 0)
-    cloud_right:setPosition(width - cloud_right:getContentSize().width, 15)
-    cloud_right:setFlipY(true)
-    self:addChild(cloud_right, 2)
-
-    local cmv2 = CCMoveBy:create(1, CCPoint(15, 0))
-    local cseq2 = CCRepeatForever:create(
-                      transition.sequence({cmv2, cmv2:reverse()}))
-    cloud_right:runAction(cseq2)
-
-    local cloud_top = display.newSprite('#cloud_top.png')
-    cloud_top:setAnchorPoint(0.5, 0)
-    cloud_top:setPosition(width / 2,
-                          height - (cloud_top:getContentSize().height + 12))
-    self:addChild(cloud_top, 1)
 
     -- produce the menu_bar
     local menu_bar_b = display.newSprite('menu_bar2.png')
@@ -110,133 +153,29 @@ function SelectLayer:init()
 
     local select_title = display.newSprite('#hcmode_title.png')
     select_title:setAnchorPoint(0, 0)
-    select_title:setPosition(2,
-                             height - select_title:getContentSize().height - 2)
+    select_title:setPosition(safe, height -
+                                 select_title:getContentSize().height - 2)
     self:addChild(select_title, 3)
 
-    local selectNameList = {}
-    local selectButtons = {}
+    self:initInfoPanel()
+    self:initFilters()
+    self:initGrid()
+    self:initTeamBar()
 
-    for i = 1, self.pageNum do
-        -- initial page list
-        local index = i
-        local pageLayer = TouchGroup:create() -- display.newLayer()
-        local page_btn = ui.newImageMenuItem({
-            image = '#page' .. tostring(i) .. '_off.png',
-            imageSelected = '#page' .. tostring(i) .. '_on.png',
-            listener = function()
-                return self:onPageButtonClick(index)
-            end
-        })
-
-        self:addChild(pageLayer, 5)
-        if i == 1 then
-            pageLayer:show()
-            page_btn:selected()
-        else
-            pageLayer:hide()
-            pageLayer:setPositionY(2000)
-        end
-
-        table.insert(self.pageLayers, pageLayer)
-        table.insert(self.pageButtons, page_btn)
-    end
-
-    local charactersList = ns.CharactersLayout
-    local pageNum = #self.pageLayers
-
-    for i = 1, #charactersList do
-        local charName = charactersList[i]
-
-        selectNameList[#selectNameList + 1] = charName
-
-        local idx = i - 1
-        local Column = idx % 7
-        local Row = toint(idx / 7)
-        local Page = toint(idx / 21)
-        -- log(
-        --     ' -> load character %s\t[ Column: %d Row: %d Page: %d ] [ pos: %f, %f ]',
-        --     charName, Column, Row, Page,
-        --     width / 2 - 36 + (Column - 1) * 27 + Column / 4 * 10,
-        --     height - 112 - (72 * (Row - 3 * Page)))
-
-        local select_btn = SelectButton:create(charName .. '_select.png')
-        select_btn._selectLayer = self
-        select_btn._charName = charName
-        --           -- LAYOUT --
-        -- --- LEFT ---        --- RIGHT ---
-        -- 1, 2, 3, 4, padding 5, 6, 7
-        local groupPadding = toint(Column / 4) * 10
-        select_btn:setPosition(CCPoint(width / 2 - 36 + (Column - 1) * 27 +
-                                           groupPadding,
-                                       height - 112 - (72 * (Row - 3 * Page))))
-
-        if Page + 1 > pageNum then
-            log('Select page index out of range')
-            break
-        end
-        self.pageLayers[Page + 1]:addWidget(select_btn)
-
-        selectButtons[#selectButtons + 1] = select_btn
-    end
-
-    local page_menu = ui.newMenu(self.pageButtons)
-    page_menu:alignItemsHorizontallyWithPadding(20)
-    page_menu:setPosition(width / 2 + 48, 42)
-    self:addChild(page_menu, 10)
-
-    self.selectButtons = selectButtons
-    self.selectNameList = selectNameList
-    self:setSelectList(table.toCCArray(selectNameList))
-
-    local hero = selectNameList[1]
-    if hero then
-        local heroHalfImage = display.newSprite('#' .. hero .. '_half.png', 10,
-                                                10)
-        heroHalfImage:setAnchorPoint(0, 0)
-        self:addChild(heroHalfImage, 1)
-
-        local heroName = display.newSprite('#' .. hero .. '_font.png', 100, 20)
-        heroName:setAnchorPoint(0.5, 0)
-        self:addChild(heroName, 5)
-
-        self._heroName = heroName
-        self._heroHalfImage = heroHalfImage
-    end
-
-    local selectBtn = selectButtons[1]
-    local selectImg = display.newSprite('#1p.png', selectBtn:getPositionX() - 2,
-                                        selectBtn:getPositionY() - 2)
-    selectImg:setAnchorPoint(0, 0)
-    self:addChild(selectImg, 500)
-    local blink = CCBlink:create(0.6, 1)
-    selectImg:runAction(CCRepeatForever:create(blink))
-    self._selectImg = selectImg
-    self.selectHero = selectBtn._charName
-
-    if self.enableCustomSelect then
-        if self.is3v3Mode or self.is4v4Mode then
-            self:initCustomSelectMode()
-        end
-    end
-
-    local ranking_btn = ui.newImageMenuItem({
-        image = '#ranking_btn.png',
-        listener = handler(self, SelectLayer.onRankingButtonClick)
-    })
-    ranking_btn:setAnchorPoint(1, 0.5)
-    local menu3 = ui.newMenu({ranking_btn})
-    menu3:setPosition(width - 15, height - 34)
-    self:addChild(menu3, 5)
+    self:setFilter('All')
+    local first = self.selectButtons[1]
+    self.selectHero = first._charName
+    self:showFighter(first._charName)
+    self:moveMarker(first)
 
     local start_btn = ui.newImageMenuItem({
         image = '#start_btn.png',
         -- call c++ layer function
         listener = function() self:onGameStart() end
     })
+    start_btn:setScale(0.85)
     local menu = ui.newMenu({start_btn})
-    menu:setAnchorPoint(0, 0)
-    menu:setPosition(width - 40, 36)
+    menu:setPosition(self.gridRight - 30, 48)
     self:addChild(menu, 5)
 
     local skill_btn = ui.newImageMenuItem({
@@ -244,112 +183,408 @@ function SelectLayer:init()
         listener = handler(self, SelectLayer.onSkillMenuButtonClick)
     })
     local menu2 = ui.newMenu({skill_btn})
-    menu2:setAnchorPoint(0, 0)
-    menu2:setPosition(width - 35, 96)
+    menu2:setPosition(self.gridRight - 92, 43)
     self:addChild(menu2, 5)
 
-    -- Desktop return button
-    if _G.platform == 'desktop' then
-        local skill_btn = ui.newImageMenuItem({
-            image = '#return_btn.png',
-            listener = backToStartMenu
-        })
-        local menu3 = ui.newMenu({skill_btn})
-        menu3:setAnchorPoint(0, 0)
-        menu3:setPosition(width - 35, 135)
-        self:addChild(menu3, 5)
-    end
+    -- Phones without a back key need this button too
+    local return_btn = ui.newImageMenuItem({
+        image = '#return_btn.png',
+        listener = backToStartMenu
+    })
+    local menu3 = ui.newMenu({return_btn})
+    menu3:setPosition(width - safe - 38, height - 13)
+    self:addChild(menu3, 5)
 
     if save.isBGM() then audio.playMusic(ns.music.SELECT_MUSIC, true) end
 end
 
-function SelectLayer:initCustomSelectMode()
-    log('Initial Custom Select Mode...')
-    local teamSelector = display.newLayer()
-    -- local uiLayer = TouchGroup:create()
-    -- teamSelector:addChild(uiLayer, 5)
+--
+-- Fighter details on the left
+--
+function SelectLayer:initInfoPanel()
+    -- Wide portraits are cut off at the panel edge instead of covering the grid.
+    local group = TouchGroup:create()
+    self:addChild(group, 2)
+    local window = Layout:create()
+    window:setSize(CCSize(INFO_W, 180))
+    window:setPosition(CCPoint(self.infoX, 116))
+    window:setClippingType(LAYOUT_CLIPPING_SCISSOR)
+    window:setClippingEnabled(true)
+    group:addWidget(window)
+    self._portraitWindow = window
 
-    -- local hardcore_switch_btn = CheckBox:create()
-    -- hardcore_switch_btn:loadTextures( -- load textures
-    -- "check_bg.png", "check_bg.png", "check.png", "", "", ns.UITexType.Local)
-    -- -- "", -- backGround
-    -- -- "", -- backGroundSelected
-    -- -- "", -- cross
-    -- -- "", -- backGroundDisabled
-    -- -- "", -- frontCrossDisabled
-    -- -- ns.UITexType.Plist)
-    -- hardcore_switch_btn:setPosition(
-    --     CCPoint(text:getContentSize().width + 5, 260))
-    -- hardcore_switch_btn:setScale(0.4)
-    -- hardcore_switch_btn:addEventListenerCheckBox(
-    --     function(_, event)
-    --         self.enableHardCore = event == ns.CheckBoxEventType.selected
-    --         -- log('Is enable hardcore [ %s ]', tostring(self.enableHardCore))
-    --     end)
-    -- uiLayer:addWidget(hardcore_switch_btn)
+    self:addChild(newPanel(self.infoX, TEAM_Y + 2, INFO_W, INFO_H), 4)
+    self._infoLayer = display.newLayer()
+    self:addChild(self._infoLayer, 5)
+end
 
-    local teamBg = display.newSprite('#team_bg.png', 0, 185)
-    teamBg:setAnchorPoint(0, 0)
-    teamSelector:addChild(teamBg)
+function SelectLayer:showFighter(name)
+    local info = roleOf(name)
 
-    -- init com selector 1
-    local comSelector1 = display.newSprite('#unknow_select.png', 2, 194)
-    comSelector1:setAnchorPoint(0, 0)
-    teamSelector:addChild(comSelector1)
-    self._comSelector1 = comSelector1
+    if self._heroHalfImage then self._heroHalfImage:removeFromParent() end
+    local half = ImageView:create()
+    half:loadTexture(name .. '_half.png', UI_TEX_TYPE_PLIST)
+    half:setAnchorPoint(CCPoint(0.5, 1))
+    half:setPosition(CCPoint(INFO_W / 2, 180))
+    self._portraitWindow:addChild(half)
+    self._heroHalfImage = half
 
-    self._comLabel1 = display.newSprite('#com_label.png')
-    self._comLabel1:setPosition(comSelector1:getPositionX() +
-                                    comSelector1:getContentSize().width + 2 + 18,
-                                comSelector1:getPositionY() +
-                                    comSelector1:getContentSize().height / 2)
-    teamSelector:addChild(self._comLabel1)
+    self._infoLayer:removeAllChildrenWithCleanup(true)
+    local layer = self._infoLayer
+    local left, top = self.infoX, TEAM_Y + 2 + INFO_H
+    local right = left + INFO_W
 
-    -- init com selector 2
-    local comSelector2 = display.newSprite('#unknow_select.png')
-    comSelector2:setAnchorPoint(0, 0)
-    comSelector2:setPosition(comSelector1:getPositionX() +
-                                 comSelector1:getContentSize().width + 40,
-                             comSelector1:getPositionY())
-    teamSelector:addChild(comSelector2)
+    local font = display.newSprite('#' .. name .. '_font.png', left + 2,
+                                   top + 2)
+    font:setAnchorPoint(CCPoint(0, 0))
+    font:setScale(font:getContentSize().width > 150 and 0.8 or 0.9)
+    layer:addChild(font)
+    self._heroName = font
 
-    self._comLabel2 = display.newSprite('#com_label.png')
-    self._comLabel2:setPosition(comSelector2:getPositionX() +
-                                    comSelector2:getContentSize().width + 2 + 18,
-                                comSelector2:getPositionY() +
-                                    comSelector2:getContentSize().height / 2)
-    teamSelector:addChild(self._comLabel2)
-    self._comSelector2 = comSelector2
+    if not info.primary then return end
 
-    -- init com selector 3
-    if self.is4v4Mode then
-        local comSelector3 = display.newSprite('#unknow_select.png')
-        comSelector3:setAnchorPoint(0, 0)
-        comSelector3:setPosition(comSelector2:getPositionX() +
-                                     comSelector2:getContentSize().width + 40,
-                                 comSelector2:getPositionY())
-        teamSelector:addChild(comSelector3)
-
-        self._comLabel3 = display.newSprite('#com_label.png')
-        self._comLabel3:setPosition(comSelector3:getPositionX() +
-                                        comSelector3:getContentSize().width + 3 +
-                                        18, comSelector3:getPositionY() +
-                                        comSelector3:getContentSize().height / 3)
-        teamSelector:addChild(self._comLabel3)
-        self._comSelector3 = comSelector3
+    layer:addChild(newImage('role_' .. info.primary .. '.png', left + 12,
+                            top - 14))
+    layer:addChild(newText(info.primary, 16, ROLE_COLORS[info.primary],
+                           left + 22, top - 5))
+    if info.secondary then
+        layer:addChild(newImage('role_' .. info.secondary .. '.png', left + 12,
+                                top - 31))
+        layer:addChild(newText(info.secondary, 13, COLOR_SOFT, left + 22,
+                               top - 23))
     end
 
-    self:addChild(teamSelector, 50)
+    layer:addChild(newText(info.range .. ' range', 12, COLOR_TEXT, right - 7,
+                           top - 6, 1))
+    for i = 1, 3 do
+        local dot = newImage('ui_dot.png', right - 34 + (i - 1) * 11, top - 26)
+        dot:setScaleX(9 / 12)
+        dot:setScaleY(5 / 12)
+        dot:setColor(i <= RANGE_LEVEL[info.range] and COLOR_HINT or
+                         ccc3(74, 68, 70))
+        layer:addChild(dot)
+    end
+
+    -- Specialties, shrunk a little when three long ones share the line.
+    local size, texts, total = 11, {}, 0
+    for i, tag in ipairs(info.tags) do
+        texts[i] = newText(tag, size, COLOR_TEXT, 0, top - 41)
+        total = total + texts[i]:getContentSize().width * size / FONT_SIZE
+    end
+    local room = INFO_W - 14 - #texts * 5 - (#texts - 1) * 3
+    local shrink = math.min(1, room / math.max(total, 1))
+    local x = left + 7
+    for _, text in ipairs(texts) do
+        local w = text:getContentSize().width * size / FONT_SIZE * shrink + 5
+        local back = newImage('ui_dot.png', x + w / 2, top - 47)
+        back:setScaleX(w / 12)
+        back:setScaleY(13 / 12)
+        back:setColor(ccc3(66, 56, 60))
+        layer:addChild(back)
+        text:setScale(size / FONT_SIZE * shrink)
+        text:setAnchorPoint(CCPoint(0, 0.5))
+        text:setPosition(x + 3, top - 47)
+        layer:addChild(text, 1)
+        x = x + w + 3
+    end
+
+    for i, line in ipairs(wrapText(info.blurb, 12, INFO_W - 14)) do
+        layer:addChild(newText(line, 12, COLOR_TEXT, left + 7,
+                               top - 57 - (i - 1) * 13))
+    end
 end
 
-function SelectLayer:onQuestBtn()
-    -- not support
-    self:setTip('ComingSoon')
+--
+-- Role filters
+--
+function SelectLayer:initFilters()
+    local names = {'All'}
+    for _, role in ipairs(roles.order) do names[#names + 1] = role end
+
+    self.filterButtons = {}
+    local items = {}
+    local step = (self.gridRight - self.gridX) / #names
+    for i, name in ipairs(names) do
+        local item = ui.newImageMenuItem({
+            image = '#filter_' .. name .. '_off.png',
+            imageSelected = '#filter_' .. name .. '_on.png',
+            x = self.gridX + (i - 0.5) * step,
+            y = 273.5,
+            listener = function()
+                audio.playSound(ns.menu.SELECT_SOUND)
+                self:setFilter(name)
+            end
+        })
+        item:setScale(UNIT)
+        self.filterButtons[name] = item
+        items[i] = item
+    end
+    local menu = ui.newMenu(items)
+    menu:setPosition(0, 0)
+    self:addChild(menu, 10)
 end
 
-function SelectLayer:onRankingButtonClick()
-    -- not support
-    self:setTip('ComingSoon')
+-- Main role first, then fighters who have it as their second role.
+function SelectLayer:setFilter(role)
+    for name, item in pairs(self.filterButtons) do
+        if name == role then item:selected() else item:unselected() end
+    end
+
+    local shown = {}
+    for _, field in ipairs({'primary', 'secondary'}) do
+        for _, btn in ipairs(self.selectButtons) do
+            local all = role == 'All' and field == 'primary'
+            if all or roleOf(btn._charName)[field] == role then
+                shown[#shown + 1] = btn
+            end
+        end
+    end
+
+    local width = self._scroll:getSize().width
+    local columns = math.floor((width - 6 + 2) / (TILE_W + 2))
+    local gap = (width - 6 - columns * TILE_W) / (columns - 1)
+    local rows = math.ceil(#shown / columns)
+    local viewHeight = GRID_TOP - GRID_BOTTOM
+    local total = math.max(rows * (TILE_H + ROW_GAP) + 6, viewHeight)
+    self._scroll:setInnerContainerSize(CCSize(width, total))
+
+    for _, btn in ipairs(self.selectButtons) do
+        btn:setVisible(false)
+        btn:setTouchEnabled(false)
+    end
+    for i, btn in ipairs(shown) do
+        local column = (i - 1) % columns
+        local row = math.floor((i - 1) / columns)
+        btn:setPosition(CCPoint(column * (TILE_W + gap),
+                                total - 3 - TILE_H - row * (TILE_H + ROW_GAP)))
+        btn:setVisible(true)
+        btn:setTouchEnabled(true)
+    end
+
+    self._scroll:jumpToTop()
+    self._scrollTotal = total
+    self:moveMarker(self._markedButton)
+    self:updateScrollBar()
+end
+
+--
+-- Fighter grid
+--
+function SelectLayer:initGrid()
+    local group = TouchGroup:create()
+    self:addChild(group, 5)
+
+    local scroll = ScrollView:create()
+    scroll:setDirection(SCROLLVIEW_DIR_VERTICAL)
+    scroll:setSize(CCSize(self.gridRight - self.gridX, GRID_TOP - GRID_BOTTOM))
+    scroll:setPosition(CCPoint(self.gridX, GRID_BOTTOM))
+    scroll:setClippingType(LAYOUT_CLIPPING_SCISSOR)
+    scroll:setTouchEnabled(true)
+    scroll:setBounceEnabled(true)
+    group:addWidget(scroll)
+    self._scroll = scroll
+
+    self.selectButtons = {}
+    self.selectNameList = {}
+    for i, name in ipairs(ns.CharactersLayout) do
+        local btn = SelectButton:create(name .. '_tile.png')
+        btn._selectLayer = self
+        btn._charName = name
+        btn._clickOnRelease = true
+        btn:setScale(TILE_SCALE)
+
+        local role = roleOf(name).primary
+        if role then
+            local badge = ImageView:create()
+            badge:loadTexture('badge_' .. role .. '.png', UI_TEX_TYPE_PLIST)
+            badge:setScale(UNIT / TILE_SCALE)
+            badge:setPosition(CCPoint(11, 117))
+            btn:addChild(badge)
+        end
+
+        scroll:addChild(btn)
+        self.selectButtons[i] = btn
+        self.selectNameList[i] = name
+    end
+    self:setSelectList(table.toCCArray(self.selectNameList))
+
+    local marker = ImageView:create()
+    marker:loadTexture('1p.png', UI_TEX_TYPE_PLIST)
+    marker:setScale(1.3)
+    marker:setTouchEnabled(false)
+    marker:runAction(CCRepeatForever:create(CCBlink:create(0.6, 1)))
+    scroll:addChild(marker, 500)
+    self._selectImg = marker
+
+    local barX = self.gridRight - 1.5
+    local track = newImage('ui_dot.png', barX, GRID_TOP)
+    track:setAnchorPoint(CCPoint(0.5, 1))
+    track:setScaleX(3 / 12)
+    track:setScaleY((GRID_TOP - GRID_BOTTOM) / 12)
+    track:setColor(ccc3(20, 16, 20))
+    self:addChild(track, 6)
+    local thumb = newImage('ui_dot.png', barX, GRID_TOP)
+    thumb:setAnchorPoint(CCPoint(0.5, 1))
+    thumb:setScaleX(3 / 12)
+    thumb:setColor(ccc3(236, 190, 66))
+    self:addChild(thumb, 7)
+    self._scrollTrack, self._scrollThumb = track, thumb
+
+    self:scheduleUpdateWithPriorityLua(function() self:updateScrollBar() end, 0)
+end
+
+function SelectLayer:updateScrollBar()
+    local view = GRID_TOP - GRID_BOTTOM
+    local total = self._scrollTotal
+    local needed = total > view + 1
+    self._scrollTrack:setVisible(needed)
+    self._scrollThumb:setVisible(needed)
+    if not needed then return end
+
+    -- 0 at the top of the list, 1 at the bottom, also while it bounces.
+    local offset = -self._scroll:getInnerContainer():getPositionY()
+    local progress = 1 - math.min(1, math.max(0, offset / (total - view)))
+    local size = view * view / total
+    self._scrollThumb:setScaleY(size / 12)
+    self._scrollThumb:setPositionY(GRID_TOP - progress * (view - size))
+end
+
+function SelectLayer:moveMarker(btn)
+    self._markedButton = btn
+    if not self._selectImg or not btn then return end
+    if btn:isVisible() then
+        self._selectImg:setPosition(CCPoint(
+                                        btn:getPositionX() + TILE_W / 2,
+                                        btn:getPositionY() + TILE_H / 2))
+    else
+        self._selectImg:setPosition(CCPoint(-1000, -1000))
+    end
+end
+
+function SelectLayer:removeMarker()
+    if self._selectImg then
+        self._selectImg:removeFromParent()
+        self._selectImg = nil
+    end
+end
+
+--
+-- Team bar. The role overview is a guide only: it never limits a pick.
+--
+function SelectLayer:initTeamBar()
+    local x = self.gridX
+    self:addChild(newPanel(x, TEAM_Y, self.gridRight - x - 126, TEAM_H), 4)
+    self._teamLayer = display.newLayer()
+    self:addChild(self._teamLayer, 5)
+
+    self.teamSlots = {}
+    local top = TEAM_Y + TEAM_H
+    if not (self.enableCustomSelect and (self.is3v3Mode or self.is4v4Mode)) then
+        for i, line in ipairs(wrapText('Tap a fighter to preview, tap again to pick. ' ..
+                                           'Start without a pick for a random fighter.',
+                                       12, self.gridRight - x - 126 - 16)) do
+            self._teamLayer:addChild(newText(line, 12, COLOR_TEXT, x + 8,
+                                             top - 4 - (i - 1) * 13))
+        end
+        return
+    end
+
+    local names = {'You', 'Ally 1', 'Ally 2'}
+    if self.is4v4Mode then names[4] = 'Ally 3' end
+    for i, name in ipairs(names) do
+        local slotX = x + 22 + (i - 1) * 36
+        local empty = newImage('ui_slot.png', slotX, top - 18)
+        self._teamLayer:addChild(empty)
+        self._teamLayer:addChild(newText(name, 11, COLOR_SOFT, slotX, top - 31,
+                                         0.5))
+        self.teamSlots[i] = {x = slotX, y = top - 18, empty = empty}
+    end
+
+    local guideX = x + 10 + #names * 36
+    self._guideLayer = display.newLayer()
+    self:addChild(self._guideLayer, 5)
+    self._guideX = guideX
+    self._guideWidth = self.gridRight - 126 - guideX - 6
+    self._guideHidden = save.getBool('hideTeamGuide')
+
+    self._guideMenuItems = {}
+    for _, hide in ipairs({true, false}) do
+        local item = ui.newImageMenuItem({
+            image = hide and '#ui_hide.png' or '#ui_show.png',
+            listener = function()
+                audio.playSound(ns.menu.SELECT_SOUND)
+                self._guideHidden = hide
+                save.bool('hideTeamGuide', hide)
+                save.flush()
+                self:updateTeamGuide()
+            end
+        })
+        item:setScale(UNIT)
+        self._guideMenuItems[hide] = item
+    end
+    local menu = ui.newMenu({
+        self._guideMenuItems[true], self._guideMenuItems[false]
+    })
+    menu:setPosition(self.gridRight - 126 - 20, TEAM_Y + TEAM_H - 12)
+    self:addChild(menu, 6)
+    self:updateTeamGuide()
+end
+
+function SelectLayer:setTeamSlot(index, name, confirmed)
+    local slot = self.teamSlots[index]
+    if not slot then return end
+    slot.empty:setVisible(false)
+    if not slot.sprite then
+        slot.sprite = display.newSprite('#' .. name .. '_small.png', slot.x,
+                                        slot.y)
+        self._teamLayer:addChild(slot.sprite, 1)
+    else
+        slot.sprite:setDisplayFrame(display.newSpriteFrame(name .. '_small.png'))
+    end
+    slot.sprite:setOpacity(confirmed and 255 or 120)
+end
+
+function SelectLayer:updateTeamGuide()
+    local layer = self._guideLayer
+    if not layer then return end
+    layer:removeAllChildrenWithCleanup(true)
+    self._guideMenuItems[true]:setVisible(not self._guideHidden)
+    self._guideMenuItems[false]:setVisible(self._guideHidden)
+    if self._guideHidden then return end
+
+    local covered, picks = {}, 0
+    for _, name in pairs({
+        self._playerSelect or false, self._com1Select or false,
+        self._com2Select or false, self._com3Select or false
+    }) do
+        if name then
+            local info = roleOf(name)
+            picks = picks + 1
+            if info.primary then covered[info.primary] = true end
+            if info.secondary then covered[info.secondary] = true end
+        end
+    end
+
+    local x, top = self._guideX, TEAM_Y + TEAM_H
+    -- Four slots on a narrow phone leave less room beside the Hide button.
+    local title = self._guideWidth > 145 and 'Roles covered (optional)' or
+                      'Optional'
+    layer:addChild(newText(title, 11, COLOR_SOFT, x, top - 5))
+    local step = math.min(16, self._guideWidth / #roles.order)
+    for i, role in ipairs(roles.order) do
+        local icon = 'role_' .. role
+        if not covered[role] then icon = icon .. '_off' end
+        layer:addChild(newImage(icon .. '.png', x + 5.5 + (i - 1) * step,
+                                top - 26))
+    end
+
+    local hint = 'Any team works'
+    if picks > 0 and not covered.Frontliner then
+        hint = 'No frontliner yet'
+    elseif picks > 0 and not covered.Support then
+        hint = 'No team support yet'
+    end
+    layer:addChild(newText(hint, 11, COLOR_HINT, x, top - 33))
 end
 
 function SelectLayer:onSkillMenuButtonClick()
@@ -360,108 +595,46 @@ function SelectLayer:onSkillMenuButtonClick()
     director.pushScene(scene)
 end
 
-function SelectLayer:onPageButtonClick(index)
-    audio.playSound(ns.menu.SELECT_SOUND)
-
-    for i, pageBtn in pairs(self.pageButtons) do
-        if i == index then
-            pageBtn:selected()
-        else
-            pageBtn:unselected()
-        end
-    end
-    for i, pageLayer in pairs(self.pageLayers) do
-        if i == index then
-            pageLayer:show()
-            pageLayer:setPositionY(0)
-        else
-            pageLayer:hide()
-            pageLayer:setPositionY(10000)
-        end
-    end
-end
-
+-- First tap previews a fighter, second tap picks it.
 function SelectLayer:setSelected(btn)
-    if self._selectImg then
-        self._selectImg:setPosition(CCPoint(btn:getPositionX() - 2,
-                                            btn:getPositionY() - 2))
-    end
+    self:moveMarker(btn)
 
     if not self.enableCustomSelect and self._playerSelect then return end
 
-    self.selectHero = btn._charName
-
-    local fd = CCFadeOut:create(1.0)
-    local seq = CCRepeatForever:create(transition.sequence({fd, fd:reverse()}))
+    local name = btn._charName
+    local confirmed = btn._clickTime >= 2
+    self.selectHero = name
+    self:showFighter(name)
 
     if not self._playerSelect then
-        if btn._clickTime >= 2 then
-            self:setSelectHero(btn._charName)
-            self._playerSelect = self.selectHero
-
-            if not self.enableCustomSelect then
-                self._selectImg:removeFromParent()
-                self._selectImg = nil
-            else
-                if self._comLabel1 then
-                    self._comLabel1:runAction(seq)
-                end
-            end
+        self:setTeamSlot(1, name, confirmed)
+        if confirmed then
+            self:setSelectHero(name)
+            self._playerSelect = name
         end
-
-        self._heroHalfImage:removeFromParent()
-        local charName = '#' .. btn._charName
-
-        self._heroHalfImage = display.newSprite(charName .. '_half.png', 10, 10)
-        self._heroHalfImage:setAnchorPoint(CCPoint(0, 0))
-        self:addChild(self._heroHalfImage, 1)
-
-        self._heroName:removeFromParent()
-        self._heroName = display.newSprite(charName .. '_font.png', 100, 20)
-        self._heroName:setAnchorPoint(CCPoint(0.5, 0))
-        self:addChild(self._heroName, 5)
     elseif not self._com1Select then
-        self._comSelector1:setDisplayFrame(
-            display.newSpriteFrame(self.selectHero .. '_small.png'))
-
-        if btn._clickTime >= 2 then
-            self._com1Select = self.selectHero
-            self:setCom1Select(self._com1Select)
-
-            self._comLabel1:stopAllActions()
-            self._comLabel1:setOpacity(255)
-            self._comLabel1:setDisplayFrame(
-                display.newSpriteFrame('com_label2.png'))
+        self:setTeamSlot(2, name, confirmed)
+        if confirmed then
+            self:setCom1Select(name)
+            self._com1Select = name
         end
     elseif not self._com2Select then
-        self._comSelector2:setDisplayFrame(
-            display.newSpriteFrame(self.selectHero .. '_small.png'))
-
-        if btn._clickTime >= 2 then
-            self._com2Select = self.selectHero
-            self:setCom2Select(self._com2Select)
-
-            self._comLabel2:stopAllActions()
-            self._comLabel2:setOpacity(255)
-            self._comLabel2:setDisplayFrame(
-                display.newSpriteFrame('com_label2.png'))
+        self:setTeamSlot(3, name, confirmed)
+        if confirmed then
+            self:setCom2Select(name)
+            self._com2Select = name
         end
     elseif not self._com3Select then
-        self._comSelector3:setDisplayFrame(
-            display.newSpriteFrame(self.selectHero .. '_small.png'))
-
-        if btn._clickTime >= 2 then
-            self._com3Select = self.selectHero
-            self:setCom3Select(self._com3Select)
-
-            self._comLabel3:stopAllActions()
-            self._comLabel3:setOpacity(255)
-            self._comLabel3:setDisplayFrame(
-                display.newSpriteFrame('com_label2.png'))
-
-            self._selectImg:removeFromParent()
-            self._selectImg = nil
+        self:setTeamSlot(4, name, confirmed)
+        if confirmed then
+            self:setCom3Select(name)
+            self._com3Select = name
         end
+    end
+
+    if confirmed then
+        self:updateTeamGuide()
+        if self:noComSelect() then self:removeMarker() end
     end
 end
 

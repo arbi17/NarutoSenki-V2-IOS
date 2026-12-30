@@ -500,6 +500,19 @@ string KTools::encodeData(string data)
 	return dataMD5;
 }
 
+static const char *kBotDifficultyKey = "botDifficulty";
+
+BotDifficulty KTools::getBotDifficulty()
+{
+	return toBotDifficulty(UserDefault::sharedUserDefault()->getIntegerForKey(kBotDifficultyKey, static_cast<int>(BotDifficulty::Normal)));
+}
+
+void KTools::setBotDifficulty(BotDifficulty level)
+{
+	UserDefault::sharedUserDefault()->setIntegerForKey(kBotDifficultyKey, static_cast<int>(level));
+	UserDefault::sharedUserDefault()->flush();
+}
+
 bool CCTips::init(const char *tips)
 {
 	RETURN_FALSE_IF(!Sprite::init());

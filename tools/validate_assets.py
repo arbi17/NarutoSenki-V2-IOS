@@ -30,14 +30,14 @@ HERO_ACTION_COUNT = 13  # Hero::setID reads indexes 0-12 unconditionally
 
 # Sheets loaded by the menus, which stay loaded during battle.
 MENU_SHEETS = ["Menu", "Result", "NamePlate", "Record", "Record2", "Select",
-               "UI", "Report", "Ougis", "Ougis2", "Map", "Gears"]
+               "UI", "Report", "Ougis", "Ougis2", "Map", "Gears", "SelectUI"]
 BATTLE_SHEETS = ["Effects/SkillEffect", "Effects/DamageEffect", "Effects/Shadows",
                  "UI/hpBar/hpBar", "UI/hpBar/flogBar"]
 
 # Images built from a character's name in lua/ui/*.lua, HudLayer.cpp, GameOver.cpp.
 BATTLE_IMAGES = ["half", "small", "rp", "rpf", "CutIn"]
 SKILL_IMAGES = ["avator"] + ["skill%d" % i for i in range(1, 6)]
-SELECT_IMAGES = ["select", "font"]
+SELECT_IMAGES = ["select", "font", "tile"]
 RECORD_IMAGES = ["full"] + ["label%d" % i for i in range(1, 6)]
 
 # Named only in StartMenu's old hard-core menu. No button opens it, so the images are not needed.
@@ -372,6 +372,38 @@ class Validator:
                 self.need_file(need, "ERROR", "map", tmx)
         self.stats["maps"] = len(maps)
 
+    def check_credits(self):
+        """Config/credits.txt, shown by CreditsLayer.cpp."""
+        path = "Config/credits.txt"
+        if not self.need_file(path, "ERROR", "credits", "CreditsLayer.cpp"):
+            return
+        section, names = None, 0
+        try:
+            text = self.resource(path).decode("utf-8-sig")
+        except UnicodeDecodeError:
+            self.add("ERROR", "credits", path, "must be saved as UTF-8")
+            return
+        for number, line in enumerate(text.splitlines(), 1):
+            line = line.strip()
+            if not line or line.startswith("#"):
+                continue
+            where = "%s line %d" % (path, number)
+            if line.startswith("[") and line.endswith("]"):
+                section = line[1:-1].strip()
+                if not section:
+                    self.add("ERROR", "credits", where, "the section has no name")
+                continue
+            if section is None:
+                self.add("ERROR", "credits", where, "comes before the first [Section], so it is not shown")
+            fields = line.split("|")
+            if not any(f.strip() for f in fields):
+                self.add("ERROR", "credits", where, "is empty, so it is not shown")
+            elif len(fields) > 3:
+                self.add("ERROR", "credits", where, "has more than name | work | link")
+            elif fields[0].strip():
+                names += 1
+        self.stats["credited names"] = names
+
     def run(self):
         self.check_sheets()
         self.load_units()
@@ -382,6 +414,7 @@ class Validator:
         self.check_sounds()
         self.check_code_literals()
         self.check_fonts_and_maps()
+        self.check_credits()
 
 
 def main():

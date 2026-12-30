@@ -1142,7 +1142,9 @@ void HudLayer::gearButtonClick(Ref *sender)
 
 bool HudLayer::getSkillFinish()
 {
-	return getGameLayer()->getSkillFinish();
+	// Buttons are usable when no action is running, or when a normal attack can be canceled
+	auto player = getGameLayer()->currentPlayer;
+	return getGameLayer()->getSkillFinish() || (player && player->canCancelNAttack());
 }
 
 bool HudLayer::getOugisEnable(bool isCKR2)

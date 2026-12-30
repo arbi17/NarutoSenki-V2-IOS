@@ -27,6 +27,7 @@ public:
 	CCRect getRect();
 
 	void click();
+	void retryClick(float dt);
 	void setMarkSprite(const char *mark);
 	void setOugisMark();
 	void setProgressMark();
@@ -61,6 +62,10 @@ public:
 	static ActionButton *create(const string &szImage);
 
 protected:
+	// An early tap on a skill is kept for this long
+	static constexpr float kInputBuffer = 0.2f;
+	float _bufferTime = 0;
+
 	void onEnter();
 	void onExit();
 	bool ccTouchBegan(Touch *touch, Event *event);
