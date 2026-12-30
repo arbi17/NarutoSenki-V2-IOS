@@ -452,7 +452,9 @@ void CCDirector::purgeCachedData(void)
     CCLabelBMFont::purgeCachedData();
     if (s_SharedDirector->getOpenGLView())
     {
-        CCSpriteFrameCache::sharedSpriteFrameCache()->purgeSharedSpriteFrameCache();
+        // Leave the sprite frame cache alone. Screens create sprites by frame name
+        // long after loading, and Lua keeps the cache object for the life of the app,
+        // so dropping either here crashes the game or stops its scripts.
         CCTextureCache::sharedTextureCache()->removeUnusedTextures();
 #if defined(COCOS2D_DEBUG) && (COCOS2D_DEBUG > 0)
         CCTextureCache::sharedTextureCache()->dumpCachedTextureInfo();
