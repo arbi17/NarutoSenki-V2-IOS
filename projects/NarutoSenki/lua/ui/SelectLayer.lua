@@ -186,16 +186,14 @@ function SelectLayer:init()
     menu2:setPosition(self.gridRight - 92, 43)
     self:addChild(menu2, 5)
 
-    -- Desktop return button
-    if _G.platform == 'desktop' then
-        local return_btn = ui.newImageMenuItem({
-            image = '#return_btn.png',
-            listener = backToStartMenu
-        })
-        local menu3 = ui.newMenu({return_btn})
-        menu3:setPosition(width - safe - 38, height - 13)
-        self:addChild(menu3, 5)
-    end
+    -- Phones without a back key need this button too
+    local return_btn = ui.newImageMenuItem({
+        image = '#return_btn.png',
+        listener = backToStartMenu
+    })
+    local menu3 = ui.newMenu({return_btn})
+    menu3:setPosition(width - safe - 38, height - 13)
+    self:addChild(menu3, 5)
 
     if save.isBGM() then audio.playMusic(ns.music.SELECT_MUSIC, true) end
 end
