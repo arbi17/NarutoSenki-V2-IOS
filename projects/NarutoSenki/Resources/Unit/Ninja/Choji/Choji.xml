@@ -15,6 +15,9 @@
 			<f>Choji_Idle_02</f>
 			<e type="setDelay">10</e>
 			<f>Choji_Idle_03</f>
+			<e type="setDelay">10</e>
+			<f>Choji_Idle_02</f>
+			<e type="setDelay">10</e>
 		</frame>
 	</action>
 
