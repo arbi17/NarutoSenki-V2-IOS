@@ -5,7 +5,6 @@
 #
 # Sections and names appear in this order. A section with no names stays hidden.
 # Lines that start with # are notes and never show in the game.
-# Ask each person how they want to be credited before adding them.
 #
 # Example:
 #   Their Name | Sprites for a fighter | example.com/their-page

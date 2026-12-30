@@ -22,7 +22,7 @@ static string trim(const string &text)
 // Text is drawn at three times its size and scaled down, so it stays sharp on a phone.
 static CCLabelTTF *createText(const string &text, float size, const ccColor3B &color)
 {
-	auto label = CCLabelTTF::create(text.c_str(), FONT_NAME, size * 3, Size((kListWidth - 30) * 3, 0), kCCTextAlignmentCenter);
+	auto label = CCLabelTTF::create(text.c_str(), FONT_NAME, size * 3, CCSize((kListWidth - 30) * 3, 0), kCCTextAlignmentCenter);
 	label->setScale(1 / 3.0f);
 	label->setColor(color);
 	return label;
@@ -69,7 +69,7 @@ vector<CreditsLayer::Section> CreditsLayer::loadSections()
 
 void CreditsLayer::addList()
 {
-	const Size view(kListWidth, winSize.height - kListBottom - kListTopMargin);
+	const CCSize view(kListWidth, winSize.height - kListBottom - kListTopMargin);
 	const Vec2 origin((winSize.width - kListWidth) / 2, kListBottom);
 
 	// Every line of the list from top to bottom, with the gap above it.
@@ -103,7 +103,7 @@ void CreditsLayer::addList()
 	height = max(height, view.height);
 
 	auto content = Layer::create();
-	content->setContentSize(Size(view.width, height));
+	content->setContentSize(CCSize(view.width, height));
 	float y = height;
 	for (const auto &row : rows)
 	{
