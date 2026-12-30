@@ -42,20 +42,86 @@ def rim(art, cx, cy, radius, alpha=255, where=None):
     disc(art, cx, cy, radius - 1, radius, INK, alpha, where)
 
 
-def ring(charge=False):
+def ring():
     art = Art(44, 44)
-    if not charge:
-        rim(art, 22, 22, 22)
-        return art.done()
-    # The right half is a groove. The game fills it with chakra from behind.
-    rim(art, 22, 22, 22, where=lambda x, y: x < 0)
-    groove = lambda x, y: x > 0
-    disc(art, 22, 22, 17, 18, INK, 255, groove)
-    disc(art, 22, 22, 18, 21, INK, 40, groove)
-    disc(art, 22, 22, 21, 22, (BRASS, BRASS_DARK), 255, groove)
-    for y in (0, 39):
-        art.box(20, y, 4, 5, INK)
-        art.box(21, y + 1, 2, 3, BRASS)
+    rim(art, 22, 22, 22)
+    return art.done()
+
+
+# The two special skills. 54 units wide, so the bar and the crest reach past the 44 unit button.
+SPECIAL, MID = 54, 27
+CHARGE, CHARGE_LIGHT = (44, 190, 255), (190, 244, 255)
+TRACK = (66, 56, 72)
+READY, READY_LIGHT = (255, 176, 32), (255, 240, 150)
+
+
+def crescent(art, grow, inner, colour, shift=4, light=None):
+    """The curved bar: thin at the ends, thick in the middle, on the right side."""
+    for y in range(SPECIAL):
+        for x in range(SPECIAL):
+            dx, dy = x + 0.5 - MID, y + 0.5 - MID
+            if dx * shift > 0 and math.hypot(dx, dy) >= inner and math.hypot(dx - shift, dy) < 22.5 + grow:
+                near = light and math.hypot(dx, dy) < inner + 1.5
+                art.im.putpixel((x, y), (*(light if near else colour), 255))
+
+
+def special_frame():
+    art = Art(SPECIAL, SPECIAL)
+    crescent(art, 0, 17, INK, -1.5)  # gold crest on the left
+    crescent(art, -1, 18, BRASS, -1.5, BRASS_LIGHT)
+    crescent(art, 0.5, 17, INK)  # empty bar
+    crescent(art, -0.5, 18, BRASS)
+    crescent(art, -2, 18, TRACK)
+    for y in (4, 45):  # clasps
+        art.box(MID - 3, y, 6, 6, INK)
+        art.box(MID - 2, y + 1, 4, 4, BRASS)
+        art.box(MID - 1, y + 2, 2, 2, SEAL)
+    art.box(2, MID - 3, 6, 6, INK)  # jewel
+    art.box(3, MID - 2, 4, 4, SEAL)
+    art.box(3, MID - 2, 2, 2, (244, 128, 100))
+    return art.done()
+
+
+def special_bar(colour, light):
+    art = Art(SPECIAL, SPECIAL)
+    crescent(art, -1, 17, colour)  # runs under the frame, which special_marks draws on top
+    crescent(art, -2, 18, colour, light=light)
+    return art.done()
+
+
+def special_marks(uses):
+    """The frame without the empty bar, and dark lines between the parts, two pixels wide without gaps."""
+    art, bar = Art(SPECIAL, SPECIAL), Art(SPECIAL, SPECIAL)
+    art.im = special_frame().resize((SPECIAL, SPECIAL), 0)
+    crescent(bar, -2, 18, TRACK)
+    for y in range(SPECIAL):
+        for x in range(SPECIAL):
+            if art.im.getpixel((x, y))[:3] == TRACK:
+                art.im.putpixel((x, y), (*TRACK, 0))
+    for i in range(1, uses):
+        angle = math.pi * i / uses
+        for y in range(SPECIAL):
+            for x in range(SPECIAL):
+                dx, dy = x + 0.5 - MID, y + 0.5 - MID
+                if bar.im.getpixel((x, y))[3] and abs(dx * math.cos(angle) - dy * math.sin(angle)) <= 1:
+                    art.im.putpixel((x, y), (*INK, 255))
+    return art.done()
+
+
+def special_glow():
+    """The frame itself in solid gold, for the blink. It uses the frame's own pixels, so nothing dark
+    shows between the two. Only the outer outline and the bar stay as they are."""
+    art, frame = Art(SPECIAL, SPECIAL), Art(SPECIAL, SPECIAL)
+    frame.im = special_frame().resize((SPECIAL, SPECIAL), 0)
+    solid = lambda x, y: 0 <= x < SPECIAL and 0 <= y < SPECIAL and frame.im.getpixel((x, y))[3] > 0
+    for y in range(SPECIAL):
+        for x in range(SPECIAL):
+            radius = math.hypot(x + 0.5 - MID, y + 0.5 - MID)
+            if not solid(x, y) or frame.im.getpixel((x, y))[:3] == TRACK:
+                continue
+            is_outline = radius > 19 and not all(solid(x + i, y + j) for i, j in ((1, 0), (-1, 0), (0, 1), (0, -1)))
+            if not is_outline:
+                art.box(x, y, 1, 1, READY_LIGHT if radius < 19.5 else READY)
     return art.done()
 
 
@@ -301,7 +367,9 @@ def notice_end():
 
 
 def hud_images():
-    images = dict(ring=ring(), ring_charge=ring(True), plate=plate(), attack=attack(), stick_base=stick_base(),
+    images = dict(ring=ring(), special=special_frame(), special_charge=special_bar(CHARGE, CHARGE_LIGHT),
+                  special_ready=special_bar(READY, READY_LIGHT), special_marks2=special_marks(2),
+                  special_marks3=special_marks(3), special_glow=special_glow(), plate=plate(), attack=attack(), stick_base=stick_base(),
                   stick=stick(), gear=gear(False), gear_add=gear(True), panel_back=panel_back(),
                   panel_front=panel_front(), panel_health=half("health"), panel_exp=half("exp"),
                   panel_track=half("track"), minimap=minimap(), notice_end=notice_end())

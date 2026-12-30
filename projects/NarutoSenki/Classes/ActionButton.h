@@ -12,12 +12,10 @@ public:
 	float _clickTime;
 	ProgressTimer *markSprite;
 	Sprite *ougismarkSprite;
-	Sprite *proressmarkSprite;
-	Sprite *proressblinkSprite;
-	Sprite *progressPointSprite;
-	Sprite *proressblinkMask;
+	ProgressTimer *chargeBar = nullptr;
+	ProgressTimer *readyBar = nullptr;
+	Sprite *readyGlow = nullptr;
 	const char *_cost;
-	ClippingNode *clipper;
 	bool _isLock;
 
 	bool _isColdChanged;
