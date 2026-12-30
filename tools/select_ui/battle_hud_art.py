@@ -51,6 +51,7 @@ def ring():
 # The two special skills. 54 units wide, so the bar and the crest reach past the 44 unit button.
 SPECIAL, MID = 54, 27
 CHARGE, CHARGE_LIGHT = (44, 190, 255), (190, 244, 255)
+TRACK = (66, 56, 72)
 READY, READY_LIGHT = (255, 176, 32), (255, 240, 150)
 
 
@@ -67,14 +68,10 @@ def crescent(art, grow, inner, colour, shift=4, light=None):
 def special_frame():
     art = Art(SPECIAL, SPECIAL)
     crescent(art, 0, 17, INK, -1.5)  # gold crest on the left
-    crescent(art, -1, 18, BRASS_DARK, -1.5)
-    crescent(art, -2, 18, BRASS, -1.5, BRASS_LIGHT)
-    for y in range(9, 46, 6):  # notches in the crest
-        x = int(MID - math.sqrt(max(0, 21.5 ** 2 - (y - MID) ** 2)))
-        art.box(x - 1, y, 3, 1, WOOD_DARK)
+    crescent(art, -1, 18, BRASS, -1.5, BRASS_LIGHT)
     crescent(art, 0.5, 17, INK)  # empty bar
     crescent(art, -0.5, 18, BRASS)
-    crescent(art, -1.5, 18, (66, 56, 72))
+    crescent(art, -2, 18, TRACK)
     for y in (4, 45):  # clasps
         art.box(MID - 3, y, 6, 6, INK)
         art.box(MID - 2, y + 1, 4, 4, BRASS)
@@ -87,37 +84,44 @@ def special_frame():
 
 def special_bar(colour, light):
     art = Art(SPECIAL, SPECIAL)
-    crescent(art, -1.5, 18, colour, light=light)
-    for y in (4, 45):
-        art.box(MID, y, 3, 6, INK, 0)
+    crescent(art, -1, 17, colour)  # runs under the frame, which special_marks draws on top
+    crescent(art, -2, 18, colour, light=light)
     return art.done()
 
 
 def special_marks(uses):
-    """Dark lines between the parts of the bar."""
-    art = Art(SPECIAL, SPECIAL)
+    """The frame without the empty bar, and dark lines between the parts, two pixels wide without gaps."""
+    art, bar = Art(SPECIAL, SPECIAL), Art(SPECIAL, SPECIAL)
+    art.im = special_frame().resize((SPECIAL, SPECIAL), 0)
+    crescent(bar, -2, 18, TRACK)
+    for y in range(SPECIAL):
+        for x in range(SPECIAL):
+            if art.im.getpixel((x, y))[:3] == TRACK:
+                art.im.putpixel((x, y), (*TRACK, 0))
     for i in range(1, uses):
         angle = math.pi * i / uses
-        for step in range(36, 56):
-            r = step / 2
-            x, y = MID + math.sin(angle) * r, MID + math.cos(angle) * r
-            if math.hypot(x - MID - 4, y - MID) < 21:
-                art.box(int(x), int(y), 1, 1, INK)
-                art.box(int(x), int(y) - 1, 1, 1, INK)
+        for y in range(SPECIAL):
+            for x in range(SPECIAL):
+                dx, dy = x + 0.5 - MID, y + 0.5 - MID
+                if bar.im.getpixel((x, y))[3] and abs(dx * math.cos(angle) - dy * math.sin(angle)) <= 1:
+                    art.im.putpixel((x, y), (*INK, 255))
     return art.done()
 
 
 def special_glow():
-    """Lights up the frame when the skill can be used."""
-    art = Art(SPECIAL, SPECIAL)
-    crescent(art, 1.5, 17, READY)
-    crescent(art, 0, 17, (0, 0, 0))
+    """The frame itself in solid gold, for the blink. It uses the frame's own pixels, so nothing dark
+    shows between the two. Only the outer outline and the bar stay as they are."""
+    art, frame = Art(SPECIAL, SPECIAL), Art(SPECIAL, SPECIAL)
+    frame.im = special_frame().resize((SPECIAL, SPECIAL), 0)
+    solid = lambda x, y: 0 <= x < SPECIAL and 0 <= y < SPECIAL and frame.im.getpixel((x, y))[3] > 0
     for y in range(SPECIAL):
         for x in range(SPECIAL):
-            if art.im.getpixel((x, y))[:3] == (0, 0, 0):
-                art.im.putpixel((x, y), (0, 0, 0, 0))
-    crescent(art, 0, 17, READY, -1.5, READY_LIGHT)
-    disc(art, MID, MID, 16, 17.5, READY_LIGHT)
+            radius = math.hypot(x + 0.5 - MID, y + 0.5 - MID)
+            if not solid(x, y) or frame.im.getpixel((x, y))[:3] == TRACK:
+                continue
+            is_outline = radius > 19 and not all(solid(x + i, y + j) for i, j in ((1, 0), (-1, 0), (0, 1), (0, -1)))
+            if not is_outline:
+                art.box(x, y, 1, 1, READY_LIGHT if radius < 19.5 else READY)
     return art.done()
 
 
