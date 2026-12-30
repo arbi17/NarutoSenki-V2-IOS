@@ -61,7 +61,7 @@ vector<CreditsLayer::Section> CreditsLayer::loadSections()
 		getline(fields, entry.work, '|');
 		getline(fields, entry.link);
 		entry = {trim(entry.name), trim(entry.work), trim(entry.link)};
-		if (!entry.name.empty())
+		if (!entry.name.empty() || !entry.work.empty() || !entry.link.empty())
 			sections.back().entries.push_back(entry);
 	}
 	return sections;
@@ -84,19 +84,14 @@ void CreditsLayer::addList()
 		rows.push_back({line, 3});
 		for (const auto &entry : section.entries)
 		{
-			rows.push_back({createText(entry.name, 15, ccc3(255, 255, 255)), 9});
+			if (!entry.name.empty())
+				rows.push_back({createText(entry.name, 15, ccc3(255, 255, 255)), 9});
 			if (!entry.work.empty())
-				rows.push_back({createText(entry.work, 12, ccc3(214, 224, 236)), 1});
+				rows.push_back({createText(entry.work, 12, ccc3(214, 224, 236)), entry.name.empty() ? 9 : 1});
 			if (!entry.link.empty())
 				rows.push_back({createText(entry.link, 11, ccc3(130, 205, 255)), 1});
 		}
 	}
-	const bool hasList = !rows.empty();
-	if (hasList)
-		rows.push_back({createText("Original game", 17, ccc3(255, 196, 70)), 24});
-	rows.push_back({Sprite::createWithSpriteFrameName("credits02.png"), 8});
-	rows.push_back({Sprite::createWithSpriteFrameName("credits01.png"), 12});
-
 	float height = 10;
 	for (const auto &row : rows)
 		height += row.second + row.first->getContentSize().height * row.first->getScaleY();
@@ -114,12 +109,9 @@ void CreditsLayer::addList()
 		y -= row.first->getContentSize().height * row.first->getScaleY();
 	}
 
-	if (hasList)
-	{
-		auto panel = LayerColor::create(ccc4(8, 20, 44, 150), view.width, view.height);
-		panel->setPosition(origin);
-		addChild(panel);
-	}
+	auto panel = LayerColor::create(ccc4(8, 20, 44, 150), view.width, view.height);
+	panel->setPosition(origin);
+	addChild(panel);
 
 	auto list = CCScrollView::create(view, content);
 	list->setDirection(kCCScrollViewDirectionVertical);

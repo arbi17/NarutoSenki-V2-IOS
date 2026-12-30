@@ -4,6 +4,7 @@
 # Name | what they made (optional) | link (optional)
 #
 # Sections and names appear in this order. A section with no names stays hidden.
+# Leave the name out to show a plain line of text: | Some text
 # Lines that start with # are notes and never show in the game.
 #
 # Example:
@@ -12,3 +13,14 @@
 [Sprite artists]
 
 [Contributors]
+
+[Original game]
+BlackIsle | Development | www.zakume.net
+
+[Special thanks]
+Neimad, Zoso, benhazard, 曾黎晟 | and the others
+
+[Notice]
+| Naruto Senki was made for non-commercial use. The images, audio and other material in it belong to Namco Bandai and the original online creators.
+| If you have any problems or suggestions, please contact us.
+| All rights reserved Namco Bandai

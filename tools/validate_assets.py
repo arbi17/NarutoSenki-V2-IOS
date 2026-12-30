@@ -396,11 +396,11 @@ class Validator:
             if section is None:
                 self.add("ERROR", "credits", where, "comes before the first [Section], so it is not shown")
             fields = line.split("|")
-            if not fields[0].strip():
-                self.add("ERROR", "credits", where, "has no name, so it is not shown")
+            if not any(f.strip() for f in fields):
+                self.add("ERROR", "credits", where, "is empty, so it is not shown")
             elif len(fields) > 3:
                 self.add("ERROR", "credits", where, "has more than name | work | link")
-            else:
+            elif fields[0].strip():
                 names += 1
         self.stats["credited names"] = names
 
