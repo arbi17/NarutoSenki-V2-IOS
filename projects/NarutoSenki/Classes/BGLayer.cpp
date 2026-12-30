@@ -7,3 +7,10 @@ void BGLayer::initBg(int mapId)
 	bgMap->setPosition(Vec2(0, 192));
 	addChild(bgMap);
 }
+
+void BGLayer::visit()
+{
+	CCShaderCache::setSharpSprites(true);
+	Layer::visit();
+	CCShaderCache::setSharpSprites(false);
+}

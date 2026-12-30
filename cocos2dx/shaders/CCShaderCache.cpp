@@ -28,6 +28,11 @@ THE SOFTWARE.
 #include "CCGLProgram.h"
 #include "ccMacros.h"
 #include "ccShaders.h"
+#include "CCDirector.h"
+#include "CCEGLView.h"
+#include "textures/CCTexture2D.h"
+#include "kazmath/GL/matrix.h"
+#include <math.h>
 
 
 NS_CC_BEGIN
@@ -42,6 +47,7 @@ enum {
     kCCShaderType_Position_uColor,
     kCCShaderType_PositionLengthTexureColor,
     kCCShaderType_ControlSwitch,
+    kCCShaderType_PositionTextureColorSharp,
     
     kCCShaderType_MAX,
 };
@@ -164,6 +170,13 @@ void CCShaderCache::loadDefaultShaders()
     
     m_pPrograms->setObject(p, kCCShader_ControlSwitch);
     p->release();
+
+    // Position Texture Color, crisp enlarged pixels
+    p = new CCGLProgram();
+    loadDefaultShader(p, kCCShaderType_PositionTextureColorSharp);
+
+    m_pPrograms->setObject(p, kCCShader_PositionTextureColorSharp);
+    p->release();
 }
 
 
@@ -223,6 +236,10 @@ void CCShaderCache::reloadDefaultShaders()
     p = programForKey(kCCShader_PositionLengthTexureColor);
     p->reset();
     loadDefaultShader(p, kCCShaderType_PositionLengthTexureColor);
+
+    p = programForKey(kCCShader_PositionTextureColorSharp);
+    p->reset();
+    loadDefaultShader(p, kCCShaderType_PositionTextureColorSharp);
 }
 
 
@@ -300,6 +317,15 @@ void CCShaderCache::loadDefaultShader(CCGLProgram *p, int type)
 
             break;
 
+        case kCCShaderType_PositionTextureColorSharp:
+            p->initWithVertexShaderByteArray(ccPositionTextureColorSharp_vert, ccPositionTextureColorSharp_frag);
+
+            p->addAttribute(kCCAttributeNamePosition, kCCVertexAttrib_Position);
+            p->addAttribute(kCCAttributeNameColor, kCCVertexAttrib_Color);
+            p->addAttribute(kCCAttributeNameTexCoord, kCCVertexAttrib_TexCoords);
+
+            break;
+
         default:
             CCLOG("cocos2d: %s:%d, error shader type", __FUNCTION__, __LINE__);
             return;
@@ -309,6 +335,39 @@ void CCShaderCache::loadDefaultShader(CCGLProgram *p, int type)
     p->updateUniforms();
     
     CHECK_GL_ERROR_DEBUG();
+}
+
+static bool s_bSharpSprites = false;
+
+void CCShaderCache::setSharpSprites(bool bSharp)
+{
+    s_bSharpSprites = bSharp;
+}
+
+bool CCShaderCache::useSharpProgram(CCGLProgram* current, CCTexture2D* texture)
+{
+    // Nodes with a shader of their own keep it.
+    if (!s_bSharpSprites || !texture || current != programForKey(kCCShader_PositionTextureColor))
+        return false;
+
+    CCGLProgram *p = programForKey(kCCShader_PositionTextureColorSharp);
+    GLint location = p ? glGetUniformLocation(p->getProgram(), "CC_SharpTexture") : -1;
+    if (location == -1)
+        return false;
+
+    // Screen pixels per texel: node scale (from the matrix) times the design-to-screen scale.
+    kmMat4 m;
+    kmGLGetMatrix(KM_GL_MODELVIEW, &m);
+    CCEGLView *view = CCDirector::sharedDirector()->getOpenGLView();
+    float sx = sqrtf(m.mat[0] * m.mat[0] + m.mat[1] * m.mat[1]) * (view ? view->getScaleX() : 1.0f);
+    float sy = sqrtf(m.mat[4] * m.mat[4] + m.mat[5] * m.mat[5]) * (view ? view->getScaleY() : 1.0f);
+
+    p->use();
+    p->setUniformsForBuiltins();
+    // Below 1 the sprite is being shrunk; 1 is plain smooth filtering.
+    p->setUniformLocationWith4f(location, (GLfloat)texture->getPixelsWide(), (GLfloat)texture->getPixelsHigh(),
+                                MAX(sx, 1.0f), MAX(sy, 1.0f));
+    return true;
 }
 
 CCGLProgram* CCShaderCache::programForKey(const char* key)
