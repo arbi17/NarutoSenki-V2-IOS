@@ -1,0 +1,292 @@
+{
+  "Asuma": {
+    "1": ["strike", ["Asuma_Skill01_004", 41, 39]],
+    "2": ["dash", ["Asuma_Skill02_006", 84, 20]],
+    "3": ["strike", ["Asuma_Skill03_008", 41, 56]],
+    "4": ["area", ["Asuma_Skill04_008", 65, 67]],
+    "5": ["area", ["Asuma_Skill05_011", 100, 60, {"box": [62, 0, 220, 142]}], ["Asuma_Skill05_011", 31, 72, {"box": [0, 55, 60, 142]}]]
+  },
+  "Chiyo": {
+    "1": ["summon", ["Kugutsu/Parents:Parents_Idle_01", 36, 22, {"box": [0, 0, 40, 78]}], ["Kugutsu/Parents:Parents_Idle_01", 59, 22, {"box": [46, 0, 85, 78]}]],
+    "2": ["area", ["Chiyo_Skill02_03", 38, 19]],
+    "3": ["trap", ["Chiyo_Skill03_02", 31, 22]],
+    "4": ["heal", ["Chiyo_Skill04_004", 26, 20]],
+    "5": ["area", ["Chiyo_Skill05_030", 98, 62, {"half": true, "box": [56, 0, 230, 112]}]]
+  },
+  "Choji": {
+    "1": ["power", ["Choji_Skill01_02", 30, 21]],
+    "2": ["dash", ["Choji_Skill02_08", 68, 36, {"half": true}]],
+    "3": ["area", ["Choji_Skill03_03", 42, 24]],
+    "4": ["strike", ["Choji_Skill04_07", 40, 44, {"half": true}]],
+    "5": ["power", ["dcBuff_Effect_05", 35, 74], ["Choji_Skill05_01", 30, 21]]
+  },
+  "Deidara": {
+    "1": ["shot", ["Deidara_Skill01_002", 33, 21], ["ClayBird_Move_002", -3, 11]],
+    "2": ["summon", ["Kuchiyose/Centipede:Centipede_Walk_01", 88, 42, {"half": true}]],
+    "3": ["area", ["Deidara_Skill03_00", 28, 19], ["bom_02", 5, 50]],
+    "4": ["dash", ["Deidara_Skill04_01", 23, 20], ["ClayBird_Move_003", 19, -4]],
+    "5": ["area", ["Deidara_Skill05_25", 22, 15]]
+  },
+  "Gaara": {
+    "1": ["trap", ["Gaara_Skill01_03", 48, 22]],
+    "2": ["area", ["Gaara_Skill03_02", 31, 19], ["SandHand_Move_004", 45, 36]],
+    "3": ["trap", ["Gaara_Skill02_001", 41, 19], ["SandBall_Move_05", 34, 40]],
+    "4": ["area", ["Sabaku_Move_08", 12, 30, {"box": [0, 0, 60, 75]}], ["Gaara_Skill06_08", 27, 21]],
+    "5": ["power", ["SandWave_Move_004", 92, 32], ["Gaara_Skill06_07", 22, 21]]
+  },
+  "Hidan": {
+    "1": ["trap", ["CircleMark_Move_04", 40, 6], ["Hidan_Skill01_002", 28, 32]],
+    "2": ["strike", ["Hidan_Skill02_002", 98, 42, {"half": true, "box": [76, 0, 140, 90]}]],
+    "3": ["area", ["Hidan_Skill03_001", 78, 56, {"half": true}]],
+    "4": ["area", ["Hidan_Skill04_007", 52, 26, {"box": [30, 0, 85, 62]}], ["Hidan_Skill04_007", 27, 32, {"box": [0, 15, 30, 62]}]],
+    "5": ["power", ["Hidan_Skill05_006", 31, 21]]
+  },
+  "Hinata": {
+    "1": ["power", ["Hinata_Skill01_004", 27, 28]],
+    "2": ["strike", ["Hinata_Skill02_08", 37, 44]],
+    "3": ["trap", ["Hinata_Skill03_09", 40, 14]],
+    "4": ["area", ["Tenmu_Move_04", 99, 81], ["Hinata_Skill04_06", 33, 17]],
+    "5": ["strike", ["Hinata_Skill05_015", 21, 18]]
+  },
+  "Hiruzen": {
+    "1": ["area", ["DotonPillar_Move_004", 45, 16], ["Hiruzen_Skill01_001", 27, 18]],
+    "2": ["shot", ["HugeSRK_Move_001", 44, 46, {"half": true}]],
+    "3": ["summon", ["Hiruzen_Skill03_005", 25, 102]],
+    "4": ["strike", ["Hiruzen_Skill04_010", 44, 22]],
+    "5": ["trap", ["Hiruzen_Skill05_004", 125, 158]]
+  },
+  "ImmortalSasuke": {
+    "1": ["dash", ["ImmortalSasuke_Skill01_05", 37, 20]],
+    "2": ["shot", ["ImmortalSasuke_Skill02_01", 38, 19]],
+    "3": ["power", ["ImmortalSasuke_Skill03_01", 17, 21]],
+    "4": ["area*", ["ImmortalSasuke_Skill04_07", 19, 23], ["Ninja/Itachi:Amaterasu_Move_01", 28, 3]],
+    "5": ["area*", ["ImmortalSasuke_Skill10_03", 50, 50]]
+  },
+  "Ino": {
+    "1": ["dash", ["Ino_Skill01_006", 96, 28, {"box": [66, 0, 140, 56]}], ["Ino_Skill01_001", 11, 16, {"flip": true}]],
+    "2": ["strike", ["Ino_Skill02_007", 70, 32]],
+    "3": ["strike", ["Ino_Skill03_012", 17, 32]],
+    "4": ["trap", ["Ino_Skill04_003", 46, 44]],
+    "5": ["trap", ["Shintenshin_Move_01", 22, 27], ["Ino_Skill05_005", 28, 20]]
+  },
+  "Itachi": {
+    "1": ["dash", ["Itachi_Skill02_03", 34, 22]],
+    "2": ["shot", ["Itachi_Skill01_007", 112, 40, {"box": [84, 0, 172, 60]}], ["Itachi_Skill01_007", 52, 34, {"box": [0, 0, 60, 80]}]],
+    "3": ["trap*", ["Itachi_Skill03_02", 24, 40, {"half": true}], ["Amaterasu_Move_03", 29, 6]],
+    "4": ["trap", ["Itachi_Skill04_002", 31, 16]],
+    "5": ["area", ["Itachi_Skill05_06", 108, 116]]
+  },
+  "Jiraiya": {
+    "1": ["area", ["Jiraiya_Skill01_05", 38, 24]],
+    "2": ["summon", ["Yataikuzu_Move_02", 31, 11], ["Jiraiya_Skill02_01", 43, 12]],
+    "3": ["shot", ["Jiraiya_Skill03_006", 68, 21]],
+    "4": ["strike", ["Jiraiya_Skill04_04", 61, 17, {"box": [48, 0, 80, 66]}], ["Jiraiya_Skill04_04", 42, 17, {"box": [20, 0, 48, 32]}]],
+    "5": ["power", ["Jiraiya_Skill05_20", 35, 21]]
+  },
+  "Jugo": {
+    "1": ["dash", ["Jugo_Skill01_02", 44, 32]],
+    "2": ["dash", ["Jugo_Skill02_06", 42, 19]],
+    "3": ["power", ["Jugo_Skill03_05", 66, 54]],
+    "4": ["strike", ["Jugo_Skill04_14", 34, 24]],
+    "5": ["area", ["Crash_Move_02", 63, 25], ["Jugo_Skill05_03", 39, 20]]
+  },
+  "Kakashi": {
+    "1": ["strike", ["Kakashi_Skill01_05", 48, 19]],
+    "2": ["trap", ["Kakashi_Skill04_02", 41, 21], ["Park_Nattack_01", 3, 11]],
+    "3": ["power", ["Kakashi_Skill03_02", 17, 22]],
+    "4": ["summon", ["Kuchiyose/DogWall:DogWall_Move_01", 34, 15], ["Kakashi_Skill02_03", 40, 18]],
+    "5": ["area", ["Kakashi_Skill05_025", 48, 24]],
+    "1_1": ["dash", ["Kakashi_Skill10_03", 42, 24]],
+    "2_1": ["trap*", ["Kakashi_Skill11_02", 52, 52, {"half": true}]]
+  },
+  "Kakuzu": {
+    "1": ["power", ["Kakuzu_Skill01_002", 25, 18]],
+    "2": ["trap", ["Kakuzu_Skill03_012", 25, 21]],
+    "3": ["power", ["Kakuzu_Skill02_003", 28, 21]],
+    "4": ["summon*", ["Kugutsu/MaskRaiton:MaskRaiton_Idle_001", 19, 24], ["Kugutsu/MaskKaton:MaskKaton_Idle_001", 50, 22]],
+    "5": ["heal", ["jdBuff_Effect_04", 26, 32], ["Kakuzu_Skill05_001", 16, 21]]
+  },
+  "Kankuro": {
+    "1": ["summon", ["Kugutsu/Karasu:Karasu_Idle_01", 13, 20], ["Kankuro_Skill01_04", 31, 22, {"box": [0, 0, 32, 72]}]],
+    "2": ["area", ["Kankuro_Skill02_01", 41, 22], ["Kugutsu/Karasu:Karasu_Skill02_04", 9, 27]],
+    "3": ["trap", ["Kuroari_Move_02", 48, 30], ["Kankuro_Skill03_03", 44, 22, {"box": [0, 0, 50, 70]}]],
+    "4": ["summon", ["Sanshouuo_Move_05", 100, 24]],
+    "5": ["summon", ["Kugutsu/Saso:Saso_NAttack_05", 52, 20]]
+  },
+  "Karin": {
+    "1": ["dash", ["Karin_Skill01_03", 33, 21]],
+    "2": ["shot", ["Karin_Skill02_05", 30, 35]],
+    "3": ["strike", ["Karin_Skill03_09_1", 49, 34]],
+    "4": ["heal", ["Karin_Skill04_05", 15, 20]],
+    "5": ["area", ["Karin_Skill05_01", 22, 20]]
+  },
+  "Kiba": {
+    "1": ["summon", ["Kuchiyose/Akamaru:Akamaru_Idle_001", 72, 44, {"flip": true}]],
+    "2": ["dash", ["Kuchiyose/Akamaru:Akamaru_Skill01_003", 66, 24, {"half": true}]],
+    "3": ["power", ["Kiba_Skill11_003", 37, 22]],
+    "4": ["dash", ["Kiba_Skill04_011", 34, 40]],
+    "5": ["area", ["Kiba_Skill05_004", 172, 52, {"half": true}]]
+  },
+  "Kimimaro": {
+    "1": ["shot", ["Kimimaro_Skill01_05", 29, 20]],
+    "2": ["shot", ["Kimimaro_Skill02_02", 38, 18], ["Bone_Move_02", 20, 11]],
+    "3": ["trap", ["Kimimaro_Skill03_05", 61, 22]],
+    "4": ["dash", ["Kimimaro_Skill04_02", 59, 20]],
+    "5": ["area", ["Kimimaro_Skill05_07", 115, 52]]
+  },
+  "Kisame": {
+    "1": ["shot", ["Shark2_Move_003", 82, 28, {"half": true}]],
+    "2": ["area", ["Kisame_Skill02_004", 44, 20], ["Shark_Move_04", 80, 2]],
+    "3": ["power", ["Kisame_Skill03_002", 29, 17]],
+    "4": ["area", ["Steam_Move_003", 104, 56], ["Kisame_Skill04_002", 50, 32]],
+    "5": ["area", ["Kisame_Skill05_08", 268, 70, {"half": true}]]
+  },
+  "Konan": {
+    "1": ["power", ["Konan_Skill01_03", 22, 24]],
+    "2": ["shot", ["Konan_Skill02_004", 53, 19], ["PaperSpear_Move_01", 29, -3]],
+    "3": ["shot", ["Konan_Skill03_004", 29, 22], ["PaperSrk_Move_01", 13, 1]],
+    "4": ["dash", ["Konan_Skill04_05", 17, 22]],
+    "5": ["area", ["Konan_Skill05_28", 30, 19]]
+  },
+  "Lee": {
+    "1": ["power", ["Lee_Skill03_003", 53, 21]],
+    "2": ["strike", ["Lee_Skill01_003", 60, 20]],
+    "3": ["strike", ["Lee_Skill02_009", 75, 46]],
+    "4": ["area", ["Lee_Skill04_008", 52, 20, {"box": [28, 0, 90, 42]}], ["Lee_Skill04_005", 20, 18]],
+    "5": ["area", ["Lee_Skill05_015", 54, 32]]
+  },
+  "Minato": {
+    "1": ["shot", ["Minato_Skill01_02", 21, 21], ["HiraishinKunai_Move_01", 14, 16]],
+    "2": ["dash", ["Minato_Skill02_06", 39, 19]],
+    "3": ["power", ["Minato_Skill05_05", 15, 21]],
+    "4": ["strike", ["Minato_Skill04_020", 62, 72]],
+    "5": ["area", ["Minato_Skill03_007", 44, 119]],
+    "1_1": ["dash", ["Minato_Skill10_03", 34, 22]]
+  },
+  "Nagato": {
+    "1": ["heal", ["Nagato_Skill01_01", 20, 21]],
+    "2": ["heal", ["Nagato_Skill02_03", 17, 23]],
+    "3": ["area", ["Nagato_Skill03_03", 33, 21]],
+    "4": ["trap", ["Nagato_Skill04_03", 32, 21], ["Ninja/Pain:Jibaku_Move_04", 3, 15]],
+    "5": ["summon", ["Nagato_Skill05_05", 21, 21]]
+  },
+  "Naruto": {
+    "1": ["strike", ["Naruto_Skill01_03", 38, 23]],
+    "2": ["summon", ["Naruto_Skill05_008", 37, 22]],
+    "3": ["area", ["Naruto_Skill03_08", 44, 30, {"box": [0, 0, 58, 60]}], ["Naruto_Skill03_08", 65, 25, {"box": [58, 6, 92, 70]}]],
+    "4": ["strike", ["Naruto_Skill05_024", 172, 28, {"box": [156, 0, 210, 60]}], ["Naruto_Skill05_024", 154, 36, {"box": [110, 22, 160, 95]}]],
+    "5": ["power", ["Naruto_Skill11_004", 58, 42]]
+  },
+  "Neji": {
+    "1": ["power", ["Neji_Skill01_02", 16, 23]],
+    "2": ["strike", ["Neji_Skill02_09", 52, 31]],
+    "3": ["trap", ["Neji_Skill03_08", 50, 18]],
+    "4": ["area", ["Kaiten_Move_05", 62, 34], ["Neji_Skill04_03", 38, 13]],
+    "5": ["shot", ["Neji_Skill05_34", 47, 50]]
+  },
+  "Orochimaru": {
+    "1": ["strike", ["Orochimaru_Skill01_06", 52, 20]],
+    "2": ["dash", ["Orochimaru_Skill02_02", 78, 20]],
+    "3": ["trap", ["Orochimaru_Skill03_07", 57, 22]],
+    "4": ["heal", ["Orochimaru_Skill04_05", 26, 12]],
+    "5": ["summon", ["SansyoRed_Move_004", 66, 60, {"half": true}]]
+  },
+  "Pain": {
+    "1": ["power", ["Pain_Skill01_01", 16, 21]],
+    "2": ["trap", ["Pain_Skill02_03", 18, 22]],
+    "3": ["area", ["Pain_Skill03_04", 33, 21]],
+    "4": ["trap", ["Pain_Skill04_02", 29, 25], ["Jibaku_Move_04", 4, 14]],
+    "5": ["summon", ["Pain_Skill05_11", 19, 19]]
+  },
+  "RikudoNaruto": {
+    "1": ["strike", ["RikudoNaruto_Skill01_03", 35, 17]],
+    "2": ["summon", ["RikudoNaruto_Skill02_002", 34, 19]],
+    "3": ["shot", ["RikudoNaruto_Skill03_02", 58, 58, {"half": true}]],
+    "4": ["dash", ["RikudoNaruto_Skill04_008", 100, 48]],
+    "5": ["power", ["RikudoNaruto_Skill05_001", 41, 32]]
+  },
+  "SageJiraiya": {
+    "1": ["dash", ["SageJiraiya_Skill01_09", 43, 20]],
+    "2": ["trap", ["SageJiraiya_Skill02_002", 37, 36]],
+    "3": ["shot", ["SageJiraiya_Skill03_12", 61, 19]],
+    "4": ["strike", ["SageJiraiya_Skill04_06", 74, 74, {"half": true}]],
+    "5": ["area", ["SageJiraiya_Skill05_05", 59, 26]]
+  },
+  "SageNaruto": {
+    "1": ["strike", ["SageNaruto_Skill01_01", 42, 21]],
+    "2": ["summon", ["SageNaruto_Skill02_05", 32, 20]],
+    "3": ["shot", ["SageNaruto_Skill03_06", 51, 82]],
+    "4": ["strike", ["SageNaruto_Skill04_029", 75, 108]],
+    "5": ["power", ["SageNaruto_Skill05_002", 65, 46]]
+  },
+  "Sai": {
+    "1": ["power", ["Sai_Skill10_01", 50, 20]],
+    "2": ["summon", ["Tiger_Move_001", 54, 24]],
+    "3": ["strike", ["Sai_Skill04_02", 36, 19], ["InkBird_Move_04", 52, 29]],
+    "4": ["dash", ["Sai_Skill11_01", 68, 44]],
+    "5": ["dash", ["InkDragon_Move_001", 296, 38, {"half": true}]]
+  },
+  "Sakura": {
+    "1": ["heal", ["Sakura_Skill01_08", 20, 24]],
+    "2": ["area", ["Sakura_Skill02_03", 48, 28]],
+    "3": ["power", ["Sakura_Skill03_08", 25, 26]],
+    "4": ["strike", ["Sakura_Skill04_10", 30, 19]],
+    "5": ["area", ["Sakura_Skill05_08", 66, 22, {"box": [50, 0, 100, 62]}], ["Sakura_Skill05_10_1", 52, 17, {"box": [0, 0, 66, 57]}]]
+  },
+  "Sasuke": {
+    "1": ["dash", ["Sasuke_Skill01_01", 36, 19]],
+    "2": ["dash", ["Sasuke_Skill02_04", 60, 41]],
+    "3": ["power", ["Sasuke_Skill03_002", 25, 21]],
+    "4": ["area", ["Qilin_Move_002", 66, 66]],
+    "5": ["power", ["Sasuke_Skill05_05", 22, 18]]
+  },
+  "Shikamaru": {
+    "1": ["power", ["Shikamaru_Skill01_002", 22, 25]],
+    "2": ["shot", ["KageHand_Move_01", 9, 26], ["Shikamaru_Skill02_002", 27, 19]],
+    "3": ["trap", ["Shikamaru_Skill03_01", 27, 21], ["KageFeng_Move_003", 23, 45]],
+    "4": ["shot", ["Shikamaru_Skill04_03", 20, 19]],
+    "5": ["area", ["KageBom_Move_04", 53, 33], ["Shikamaru_Skill05_04", 13, 21]]
+  },
+  "Shino": {
+    "1": ["power", ["Shino_Skill01_001", 19, 21]],
+    "2": ["summon", ["BugClone_Move_003", 21, 40], ["Shino_Skill02_001", 26, 21]],
+    "3": ["area", ["Shino_Skill03_004", 44, 15], ["BugPillar_Move_004", 53, 55]],
+    "4": ["area", ["Shino_Skill05_004", 56, 78]],
+    "5": ["area", ["BugTomado_Move_002", 28, 140, {"half": true}], ["Shino_Skill04_001", 29, 20]]
+  },
+  "Suigetsu": {
+    "1": ["dash", ["Suigetsu_Skill01_03", 34, 18]],
+    "2": ["shot", ["Suigetsu_Skill02_003", 35, 23], ["Kubi_Move_02", 23, 5]],
+    "3": ["power", ["Suigetsu_Skill03_01", 31, 19]],
+    "4": ["shot", ["WaterBom_Move_03", 12, 28], ["Suigetsu_Skill04_03", 28, 20]],
+    "5": ["area", ["Suigetsu_Skill05_56", 70, 72, {"half": true}]]
+  },
+  "Tenten": {
+    "1": ["area", ["Tenten_Skill01_02", 31, 19], ["Mine_Move_01", 5, 5]],
+    "2": ["shot", ["Tenten_Skill02_06", 35, 19], ["FlyKnife_Move_01", 16, -4]],
+    "3": ["shot", ["Tenten_Skill03_02", 36, 22]],
+    "4": ["strike", ["Tenten_Skill04_08", 31, 18]],
+    "5": ["area", ["Shoryu_Move_002", 155, 53, {"box": [118, 0, 192, 90]}]]
+  },
+  "Tobi": {
+    "1": ["dash", ["Tobi_Skill02_003", 33, 11]],
+    "2": ["trap", ["Tobi_Skill01_007", 31, 21], ["TamaBomb_Move_002", 3, 23]],
+    "3": ["power", ["Tobi_Skill03_005", 24, 19]],
+    "4": ["trap*", ["Shenwei2_Move_02", 34, 49], ["Tobi_Skill04_001", 19, 33]],
+    "5": ["area", ["FireRain_Move_003", 52, 51], ["Tobi_Skill05_022", 35, 17]]
+  },
+  "Tobirama": {
+    "1": ["summon", ["FakeTobirama_Move_02", 36, 18], ["Tobirama_Skill05_03", 25, 18]],
+    "2": ["shot", ["Tobirama_Skill02_08", 52, 20]],
+    "3": ["shot", ["SuiRyuDan_Move_04", 78, 46, {"half": true}]],
+    "4": ["strike", ["Tobirama_Skill04_05", 24, 20]],
+    "5": ["area", ["Tobirama_Skill05_17", 38, 18]]
+  },
+  "Tsunade": {
+    "1": ["strike", ["Tsunade_Skill02_02", 40, 32]],
+    "2": ["dash", ["Tsunade_Skill01_05", 44, 17]],
+    "3": ["summon", ["Tsunade_Skill03_02", 36, 20], ["SmallSlug_Move_01", 23, 14]],
+    "4": ["strike", ["Tsunade_Skill04_01", 29, 18]],
+    "5": ["power", ["Tsunade_Skill05_07", 19, 25]]
+  }
+}
