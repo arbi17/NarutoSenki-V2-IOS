@@ -301,8 +301,13 @@ function SkillLayer:updateSkillGroup()
     self.skillGroup = TouchGroup:create()
 
     for i = 1, 5 do
-        local skill_btn = SelectButton:create(
-                              self.selectHero .. '_skill' .. i .. '.png')
+        -- SkillIcons.png holds 3 pixels per screen unit
+        local icon = 'HD_' .. self.selectHero .. '_skill' .. i .. '.png'
+        local isHD = CCSpriteFrameCache:sharedSpriteFrameCache()
+                         :spriteFrameByName(icon) ~= nil
+        if not isHD then icon = self.selectHero .. '_skill' .. i .. '.png' end
+        local skill_btn = SelectButton:create(icon)
+        if isHD then skill_btn:setScale(1 / 3) end
 
         if i == 4 then
             skill_btn._isUnlock = true

@@ -101,7 +101,7 @@ function SelectLayer:init()
 
     tools.addSprites('Record.plist', 'Record2.plist', 'Select.plist',
                      'UI.plist', 'Report.plist', 'Ougis.plist', 'Ougis2.plist',
-                     'Map.plist', 'Gears.plist', 'SelectUI.plist')
+                     'Map.plist', 'Gears.plist', 'SelectUI.plist', 'SkillIcons.plist')
 
     -- if CC_TARGET_PLATFORM == CC_PLATFORM_ANDROID then
     -- if not KTools:checkMD5() then

@@ -34,8 +34,38 @@ bool ActionButton::init(const string &szImage)
 
 	initWithSpriteFrameName(szImage.c_str());
 	setAnchorPoint(Vec2(0, 0));
+	setIcon(szImage);
 
 	return true;
+}
+
+void ActionButton::setIcon(const string &szImage)
+{
+	auto cache = SpriteFrameCache::sharedSpriteFrameCache();
+	auto frame = cache->spriteFrameByName(szImage.c_str());
+	if (frame == nullptr)
+		return;
+	// Keeps the size and touch area of the button
+	setDisplayFrame(frame);
+
+	if (_hdIcon)
+	{
+		_hdIcon->removeFromParent();
+		_hdIcon = nullptr;
+	}
+	auto hdFrame = cache->spriteFrameByName(("HD_" + szImage).c_str());
+	if (hdFrame == nullptr)
+		return;
+	_hdIcon = Sprite::createWithSpriteFrame(hdFrame);
+	_hdIcon->setAnchorPoint(Vec2(0, 0));
+	_hdIcon->setScale(getContentSize().width / _hdIcon->getContentSize().width);
+	addChild(_hdIcon, -1);
+}
+
+void ActionButton::draw()
+{
+	if (_hdIcon == nullptr)
+		Sprite::draw();
 }
 
 void ActionButton::onEnter()

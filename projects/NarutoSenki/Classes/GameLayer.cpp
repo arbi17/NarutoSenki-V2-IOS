@@ -852,6 +852,7 @@ void GameLayer::onLeft()
 	_AkatsukiFlogArray.clear();
 
 	removeSprites("UI.plist");
+	removeSprites("SkillIcons.plist");
 	removeSprites("Map.plist");
 
 	SimpleAudioEngine::sharedEngine()->end();
