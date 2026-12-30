@@ -14,7 +14,7 @@
 	<key>CFBundleSupportedPlatforms</key><array><string>iPhoneOS</string></array>
 	<key>CFBundleIcons</key>
 	<dict><key>CFBundlePrimaryIcon</key><dict><key>CFBundleIconFiles</key>
-	<array><string>Icon-57.png</string><string>Icon-114.png</string><string>Icon-120.png</string></array></dict></dict>
+	<array><string>Icon-57.png</string><string>Icon-114.png</string><string>Icon-120.png</string><string>Icon-180.png</string></array></dict></dict>
 	<key>CFBundleIcons~ipad</key>
 	<dict><key>CFBundlePrimaryIcon</key><dict><key>CFBundleIconFiles</key>
 	<array><string>Icon-72.png</string><string>Icon-76.png</string><string>Icon-144.png</string><string>Icon-152.png</string></array></dict></dict>
