@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
-"""Builds SkillIcons: the battle buttons of UI.png at three times the size, with clean edges.
+"""Builds SkillIcons: the battle buttons of UI.png at three times the size, for the menus.
 
-The game draws a 44 pixel button at about 160 pixels on an iPhone, and that
-enlargement is what looks blurry. This script enlarges the same pictures ahead
-of time with a filter that follows edges. Nothing is drawn or added, and UI.png
-is only read. A button without an entry here still shows its UI.png picture.
+The menus draw a 44 pixel button at about 160 pixels on an iPhone, and that
+enlargement looks blurry. Skill pictures (build_skill_pictures.py) keep their
+square pixels and get the ring that the battle screen draws around them. The
+other buttons are enlarged with a filter that follows edges. UI.png is only
+read. A button without an entry here still shows its UI.png picture.
 
 Needs numpy, Pillow, opencv-python-headless and imageio-ffmpeg.
 Usage: python3 tools/skill_icons/build_skill_icons.py
@@ -72,6 +73,19 @@ def sharpen(img):
     return Image.fromarray(out.round().astype(np.uint8))
 
 
+def framed(icon, ring):
+    out = icon.copy()
+    out.alpha_composite(ring)
+    return out.resize((icon.width * SCALE, icon.height * SCALE), Image.Resampling.NEAREST)
+
+
+def battle_ring():
+    frame = plistlib.loads((RES / "BattleUI.plist").read_bytes())["frames"]["battle_ring.png"]
+    x, y, w, h = (int(float(v)) for v in re.findall(r"-?[\d.]+", frame.get("frame") or frame["textureRect"]))
+    ring = Image.open(RES / "BattleUI.png").convert("RGBA").crop((x, y, x + w, y + h))
+    return ring.resize((44, 44), Image.Resampling.NEAREST)
+
+
 def read_icons():
     sheet = Image.open(RES / "UI.png").convert("RGBA")
     frames = plistlib.loads((RES / "UI.plist").read_bytes())["frames"]
@@ -84,12 +98,12 @@ def read_icons():
 
 
 def main():
-    unique, first = {}, {}
+    unique, first, ring = {}, {}, battle_ring()
     for name, icon in read_icons():
         # Some fighters share a picture; it is stored once.
         first[name] = unique.setdefault((icon.size, icon.tobytes()), name)
         if first[name] == name:
-            unique[name] = sharpen(icon)
+            unique[name] = framed(icon, ring) if "_skill" in name else sharpen(icon)
     images = {k: v for k, v in unique.items() if isinstance(k, str)}
     sheet, places = pack(images, 2048)
     assert sheet.height <= 2048
