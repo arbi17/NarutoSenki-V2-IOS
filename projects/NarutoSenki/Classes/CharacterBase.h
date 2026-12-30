@@ -624,7 +624,9 @@ protected:
 	bool				_isThinking = false;	// inside the AI's perform()
 
 	bool isCommitted() { return _state == State::NATTACK && isPlayerOrCom(); }
+public:
 	bool canCancelNAttack() { return _state == State::NATTACK && !_isOnlySkillLocked && _cancelTime > 0; }
+protected:
 	void updateNAttack(float dt);
 
 	// Computer-controlled heroes, not summons, clones or tower guardians
