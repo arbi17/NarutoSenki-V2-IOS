@@ -4,7 +4,7 @@
 	<action name="Idle">
 		<data>
 			<p type="attackType">Roshi</p>
-			<p type="attackValue">120000</p>
+			<p type="attackValue">50000</p>
 			<p type="attackRangeX">63</p>
 			<p type="attackRangeY">78</p>
 			<p type="cd">224</p>

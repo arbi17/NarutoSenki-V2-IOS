@@ -562,6 +562,8 @@ public:
 	}
 	bool isGuardian() { return _name == GuardianEnum::Han || _name == GuardianEnum::Roshi; }
 	bool isNotGuardian() { return !isGuardian(); }
+	// Health a base guardian has at least after turning into its beast
+	static constexpr uint32_t kGuardianBeastHPPercent = 70;
 	// role extensions
 	bool isCom() { return _role == Role::Com; }
 	bool isPlayer() { return _role == Role::Player; }
