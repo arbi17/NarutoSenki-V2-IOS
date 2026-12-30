@@ -475,7 +475,7 @@
             <key>badge_Assassin.png</key>
             <dict>
                 <key>frame</key>
-                <string>{{392,610},{45,45}}</string>
+                <string>{{698,610},{45,45}}</string>
                 <key>offset</key>
                 <string>{0,0}</string>
                 <key>rotated</key>
@@ -488,7 +488,7 @@
             <key>badge_Bruiser.png</key>
             <dict>
                 <key>frame</key>
-                <string>{{439,610},{45,45}}</string>
+                <string>{{745,610},{45,45}}</string>
                 <key>offset</key>
                 <string>{0,0}</string>
                 <key>rotated</key>
@@ -501,7 +501,7 @@
             <key>badge_Controller.png</key>
             <dict>
                 <key>frame</key>
-                <string>{{486,610},{45,45}}</string>
+                <string>{{792,610},{45,45}}</string>
                 <key>offset</key>
                 <string>{0,0}</string>
                 <key>rotated</key>
@@ -514,7 +514,7 @@
             <key>badge_Frontliner.png</key>
             <dict>
                 <key>frame</key>
-                <string>{{533,610},{45,45}}</string>
+                <string>{{839,610},{45,45}}</string>
                 <key>offset</key>
                 <string>{0,0}</string>
                 <key>rotated</key>
@@ -527,7 +527,7 @@
             <key>badge_Ranged.png</key>
             <dict>
                 <key>frame</key>
-                <string>{{580,610},{45,45}}</string>
+                <string>{{886,610},{45,45}}</string>
                 <key>offset</key>
                 <string>{0,0}</string>
                 <key>rotated</key>
@@ -540,7 +540,7 @@
             <key>badge_Summoner.png</key>
             <dict>
                 <key>frame</key>
-                <string>{{627,610},{45,45}}</string>
+                <string>{{933,610},{45,45}}</string>
                 <key>offset</key>
                 <string>{0,0}</string>
                 <key>rotated</key>
@@ -553,7 +553,7 @@
             <key>badge_Support.png</key>
             <dict>
                 <key>frame</key>
-                <string>{{674,610},{45,45}}</string>
+                <string>{{0,702},{45,45}}</string>
                 <key>offset</key>
                 <string>{0,0}</string>
                 <key>rotated</key>
@@ -566,7 +566,7 @@
             <key>filter_All_off.png</key>
             <dict>
                 <key>frame</key>
-                <string>{{576,264},{138,105}}</string>
+                <string>{{648,264},{138,105}}</string>
                 <key>offset</key>
                 <string>{0,0}</string>
                 <key>rotated</key>
@@ -579,7 +579,7 @@
             <key>filter_All_on.png</key>
             <dict>
                 <key>frame</key>
-                <string>{{716,264},{138,105}}</string>
+                <string>{{788,264},{138,105}}</string>
                 <key>offset</key>
                 <string>{0,0}</string>
                 <key>rotated</key>
@@ -592,7 +592,7 @@
             <key>filter_Assassin_off.png</key>
             <dict>
                 <key>frame</key>
-                <string>{{856,264},{138,105}}</string>
+                <string>{{0,396},{138,105}}</string>
                 <key>offset</key>
                 <string>{0,0}</string>
                 <key>rotated</key>
@@ -605,7 +605,7 @@
             <key>filter_Assassin_on.png</key>
             <dict>
                 <key>frame</key>
-                <string>{{0,396},{138,105}}</string>
+                <string>{{140,396},{138,105}}</string>
                 <key>offset</key>
                 <string>{0,0}</string>
                 <key>rotated</key>
@@ -618,7 +618,7 @@
             <key>filter_Bruiser_off.png</key>
             <dict>
                 <key>frame</key>
-                <string>{{140,396},{138,105}}</string>
+                <string>{{280,396},{138,105}}</string>
                 <key>offset</key>
                 <string>{0,0}</string>
                 <key>rotated</key>
@@ -631,7 +631,7 @@
             <key>filter_Bruiser_on.png</key>
             <dict>
                 <key>frame</key>
-                <string>{{280,396},{138,105}}</string>
+                <string>{{420,396},{138,105}}</string>
                 <key>offset</key>
                 <string>{0,0}</string>
                 <key>rotated</key>
@@ -644,7 +644,7 @@
             <key>filter_Controller_off.png</key>
             <dict>
                 <key>frame</key>
-                <string>{{420,396},{138,105}}</string>
+                <string>{{560,396},{138,105}}</string>
                 <key>offset</key>
                 <string>{0,0}</string>
                 <key>rotated</key>
@@ -657,7 +657,7 @@
             <key>filter_Controller_on.png</key>
             <dict>
                 <key>frame</key>
-                <string>{{560,396},{138,105}}</string>
+                <string>{{700,396},{138,105}}</string>
                 <key>offset</key>
                 <string>{0,0}</string>
                 <key>rotated</key>
@@ -670,7 +670,7 @@
             <key>filter_Frontliner_off.png</key>
             <dict>
                 <key>frame</key>
-                <string>{{700,396},{138,105}}</string>
+                <string>{{840,396},{138,105}}</string>
                 <key>offset</key>
                 <string>{0,0}</string>
                 <key>rotated</key>
@@ -683,7 +683,7 @@
             <key>filter_Frontliner_on.png</key>
             <dict>
                 <key>frame</key>
-                <string>{{840,396},{138,105}}</string>
+                <string>{{0,503},{138,105}}</string>
                 <key>offset</key>
                 <string>{0,0}</string>
                 <key>rotated</key>
@@ -696,7 +696,7 @@
             <key>filter_Ranged_off.png</key>
             <dict>
                 <key>frame</key>
-                <string>{{0,503},{138,105}}</string>
+                <string>{{140,503},{138,105}}</string>
                 <key>offset</key>
                 <string>{0,0}</string>
                 <key>rotated</key>
@@ -709,7 +709,7 @@
             <key>filter_Ranged_on.png</key>
             <dict>
                 <key>frame</key>
-                <string>{{140,503},{138,105}}</string>
+                <string>{{280,503},{138,105}}</string>
                 <key>offset</key>
                 <string>{0,0}</string>
                 <key>rotated</key>
@@ -722,7 +722,7 @@
             <key>filter_Summoner_off.png</key>
             <dict>
                 <key>frame</key>
-                <string>{{280,503},{138,105}}</string>
+                <string>{{420,503},{138,105}}</string>
                 <key>offset</key>
                 <string>{0,0}</string>
                 <key>rotated</key>
@@ -735,7 +735,7 @@
             <key>filter_Summoner_on.png</key>
             <dict>
                 <key>frame</key>
-                <string>{{420,503},{138,105}}</string>
+                <string>{{560,503},{138,105}}</string>
                 <key>offset</key>
                 <string>{0,0}</string>
                 <key>rotated</key>
@@ -748,7 +748,7 @@
             <key>filter_Support_off.png</key>
             <dict>
                 <key>frame</key>
-                <string>{{560,503},{138,105}}</string>
+                <string>{{700,503},{138,105}}</string>
                 <key>offset</key>
                 <string>{0,0}</string>
                 <key>rotated</key>
@@ -761,7 +761,7 @@
             <key>filter_Support_on.png</key>
             <dict>
                 <key>frame</key>
-                <string>{{700,503},{138,105}}</string>
+                <string>{{840,503},{138,105}}</string>
                 <key>offset</key>
                 <string>{0,0}</string>
                 <key>rotated</key>
@@ -774,7 +774,7 @@
             <key>role_Assassin.png</key>
             <dict>
                 <key>frame</key>
-                <string>{{721,610},{33,33}}</string>
+                <string>{{47,702},{33,33}}</string>
                 <key>offset</key>
                 <string>{0,0}</string>
                 <key>rotated</key>
@@ -787,7 +787,7 @@
             <key>role_Assassin_off.png</key>
             <dict>
                 <key>frame</key>
-                <string>{{756,610},{33,33}}</string>
+                <string>{{82,702},{33,33}}</string>
                 <key>offset</key>
                 <string>{0,0}</string>
                 <key>rotated</key>
@@ -800,7 +800,7 @@
             <key>role_Bruiser.png</key>
             <dict>
                 <key>frame</key>
-                <string>{{791,610},{33,33}}</string>
+                <string>{{117,702},{33,33}}</string>
                 <key>offset</key>
                 <string>{0,0}</string>
                 <key>rotated</key>
@@ -813,7 +813,7 @@
             <key>role_Bruiser_off.png</key>
             <dict>
                 <key>frame</key>
-                <string>{{826,610},{33,33}}</string>
+                <string>{{152,702},{33,33}}</string>
                 <key>offset</key>
                 <string>{0,0}</string>
                 <key>rotated</key>
@@ -826,7 +826,7 @@
             <key>role_Controller.png</key>
             <dict>
                 <key>frame</key>
-                <string>{{861,610},{33,33}}</string>
+                <string>{{187,702},{33,33}}</string>
                 <key>offset</key>
                 <string>{0,0}</string>
                 <key>rotated</key>
@@ -839,7 +839,7 @@
             <key>role_Controller_off.png</key>
             <dict>
                 <key>frame</key>
-                <string>{{896,610},{33,33}}</string>
+                <string>{{222,702},{33,33}}</string>
                 <key>offset</key>
                 <string>{0,0}</string>
                 <key>rotated</key>
@@ -852,7 +852,7 @@
             <key>role_Frontliner.png</key>
             <dict>
                 <key>frame</key>
-                <string>{{931,610},{33,33}}</string>
+                <string>{{257,702},{33,33}}</string>
                 <key>offset</key>
                 <string>{0,0}</string>
                 <key>rotated</key>
@@ -865,7 +865,7 @@
             <key>role_Frontliner_off.png</key>
             <dict>
                 <key>frame</key>
-                <string>{{966,610},{33,33}}</string>
+                <string>{{292,702},{33,33}}</string>
                 <key>offset</key>
                 <string>{0,0}</string>
                 <key>rotated</key>
@@ -878,7 +878,7 @@
             <key>role_Ranged.png</key>
             <dict>
                 <key>frame</key>
-                <string>{{0,666},{33,33}}</string>
+                <string>{{327,702},{33,33}}</string>
                 <key>offset</key>
                 <string>{0,0}</string>
                 <key>rotated</key>
@@ -891,7 +891,7 @@
             <key>role_Ranged_off.png</key>
             <dict>
                 <key>frame</key>
-                <string>{{35,666},{33,33}}</string>
+                <string>{{362,702},{33,33}}</string>
                 <key>offset</key>
                 <string>{0,0}</string>
                 <key>rotated</key>
@@ -904,7 +904,7 @@
             <key>role_Summoner.png</key>
             <dict>
                 <key>frame</key>
-                <string>{{70,666},{33,33}}</string>
+                <string>{{397,702},{33,33}}</string>
                 <key>offset</key>
                 <string>{0,0}</string>
                 <key>rotated</key>
@@ -917,7 +917,7 @@
             <key>role_Summoner_off.png</key>
             <dict>
                 <key>frame</key>
-                <string>{{105,666},{33,33}}</string>
+                <string>{{432,702},{33,33}}</string>
                 <key>offset</key>
                 <string>{0,0}</string>
                 <key>rotated</key>
@@ -930,7 +930,7 @@
             <key>role_Support.png</key>
             <dict>
                 <key>frame</key>
-                <string>{{140,666},{33,33}}</string>
+                <string>{{467,702},{33,33}}</string>
                 <key>offset</key>
                 <string>{0,0}</string>
                 <key>rotated</key>
@@ -943,7 +943,7 @@
             <key>role_Support_off.png</key>
             <dict>
                 <key>frame</key>
-                <string>{{175,666},{33,33}}</string>
+                <string>{{502,702},{33,33}}</string>
                 <key>offset</key>
                 <string>{0,0}</string>
                 <key>rotated</key>
@@ -956,7 +956,7 @@
             <key>ui_dot.png</key>
             <dict>
                 <key>frame</key>
-                <string>{{210,666},{12,12}}</string>
+                <string>{{537,702},{12,12}}</string>
                 <key>offset</key>
                 <string>{0,0}</string>
                 <key>rotated</key>
@@ -969,7 +969,7 @@
             <key>ui_hide.png</key>
             <dict>
                 <key>frame</key>
-                <string>{{0,610},{102,54}}</string>
+                <string>{{306,610},{102,54}}</string>
                 <key>offset</key>
                 <string>{0,0}</string>
                 <key>rotated</key>
@@ -982,7 +982,7 @@
             <key>ui_panel.png</key>
             <dict>
                 <key>frame</key>
-                <string>{{208,610},{48,48}}</string>
+                <string>{{514,610},{48,48}}</string>
                 <key>offset</key>
                 <string>{0,0}</string>
                 <key>rotated</key>
@@ -995,7 +995,7 @@
             <key>ui_picked.png</key>
             <dict>
                 <key>frame</key>
-                <string>{{258,610},{132,45}}</string>
+                <string>{{564,610},{132,45}}</string>
                 <key>offset</key>
                 <string>{0,0}</string>
                 <key>rotated</key>
@@ -1005,10 +1005,23 @@
                 <key>sourceSize</key>
                 <string>{132,45}</string>
             </dict>
+            <key>ui_random.png</key>
+            <dict>
+                <key>frame</key>
+                <string>{{576,264},{70,130}}</string>
+                <key>offset</key>
+                <string>{0,0}</string>
+                <key>rotated</key>
+                <false/>
+                <key>sourceColorRect</key>
+                <string>{{0,0},{70,130}}</string>
+                <key>sourceSize</key>
+                <string>{70,130}</string>
+            </dict>
             <key>ui_show.png</key>
             <dict>
                 <key>frame</key>
-                <string>{{104,610},{102,54}}</string>
+                <string>{{410,610},{102,54}}</string>
                 <key>offset</key>
                 <string>{0,0}</string>
                 <key>rotated</key>
@@ -1021,7 +1034,33 @@
             <key>ui_slot.png</key>
             <dict>
                 <key>frame</key>
-                <string>{{840,503},{96,78}}</string>
+                <string>{{110,610},{96,78}}</string>
+                <key>offset</key>
+                <string>{0,0}</string>
+                <key>rotated</key>
+                <false/>
+                <key>sourceColorRect</key>
+                <string>{{0,0},{96,78}}</string>
+                <key>sourceSize</key>
+                <string>{96,78}</string>
+            </dict>
+            <key>ui_slot_frame.png</key>
+            <dict>
+                <key>frame</key>
+                <string>{{0,610},{108,90}}</string>
+                <key>offset</key>
+                <string>{0,0}</string>
+                <key>rotated</key>
+                <false/>
+                <key>sourceColorRect</key>
+                <string>{{0,0},{108,90}}</string>
+                <key>sourceSize</key>
+                <string>{108,90}</string>
+            </dict>
+            <key>ui_slot_random.png</key>
+            <dict>
+                <key>frame</key>
+                <string>{{208,610},{96,78}}</string>
                 <key>offset</key>
                 <string>{0,0}</string>
                 <key>rotated</key>
@@ -1039,7 +1078,7 @@
             <key>realTextureFileName</key>
             <string>SelectUI.png</string>
             <key>size</key>
-            <string>{1024,699}</string>
+            <string>{1024,747}</string>
             <key>textureFileName</key>
             <string>SelectUI.png</string>
         </dict>

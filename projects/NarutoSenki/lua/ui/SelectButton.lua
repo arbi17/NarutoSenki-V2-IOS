@@ -62,6 +62,7 @@ function SelectButton:ctor()
     self._selectLayer = nil
     self._skillLayer = nil
     self._charName = nil
+    self._pickedLabel = nil
 end
 
 function SelectButton:create(image)
@@ -92,11 +93,6 @@ function SelectButton:click()
             return
         end
 
-        if self._selectLayer._playerSelect and
-            not self._selectLayer.enableCustomSelect then return end
-
-        if self._selectLayer:noComSelect() then return end
-
         for _, selectBtn in pairs(self._selectLayer.selectButtons) do
             if selectBtn ~= self then selectBtn._clickTime = 0 end
         end
@@ -109,27 +105,35 @@ function SelectButton:click()
                 audio.playSound(fmt('Audio/Intro/%s.ogg', self._charName))
             end
             audio.playSound(ns.menu.SELECT_SOUND)
-        elseif self._clickTime == 1 then
+        elseif self._clickTime == 1 and self._selectLayer.activeSlot then
             log('Selected character ' .. self._charName)
 
             audio.playSound('Audio/Menu/confirm2.ogg')
-            self._isAviable = false
-            self:spriteToGrey()
-            self:getParent():reorderChild(self, 500)
+            self:setPicked(true)
+            self._selectLayer:setSelected(self, true)
+            return
+        else
+            return
         end
 
-        self._clickTime = self._clickTime + 1
-        self._selectLayer:setSelected(self)
+        self._clickTime = 1
+        self._selectLayer:setSelected(self, false)
     end
 end
 
-function SelectButton:spriteToGrey()
-    self:setColor(ccc3(90, 90, 90))
-    local picked = ImageView:create()
-    picked:loadTexture('ui_picked.png', UI_TEX_TYPE_PLIST)
-    picked:setScale(1 / 3 / self:getScale())
-    picked:setPosition(CCPoint(35, 60))
-    self:addChild(picked)
+function SelectButton:setPicked(isPicked)
+    self._isAviable = not isPicked
+    self._clickTime = 0
+    self:setColor(isPicked and ccc3(90, 90, 90) or ccc3(255, 255, 255))
+    if isPicked and not self._pickedLabel then
+        local picked = ImageView:create()
+        picked:loadTexture('ui_picked.png', UI_TEX_TYPE_PLIST)
+        picked:setScale(1 / 3 / self:getScale())
+        picked:setPosition(CCPoint(35, 60))
+        self:addChild(picked)
+        self._pickedLabel = picked
+    end
+    if self._pickedLabel then self._pickedLabel:setVisible(isPicked) end
 end
 
 function SelectButton:isSupportedCharacter()
