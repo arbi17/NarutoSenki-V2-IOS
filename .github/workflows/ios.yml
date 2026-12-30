@@ -63,4 +63,4 @@ jobs:
         with:
           name: NarutoSenki-${{ steps.ipa.outputs.name }}
           path: projects/NarutoSenki/proj.ios/out/NarutoSenki-unsigned.ipa
-          retention-days: 30
+          retention-days: 7
