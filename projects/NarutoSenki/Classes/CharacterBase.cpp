@@ -111,8 +111,9 @@ CharacterBase::CharacterBase()
 	_speedItemEffect = nullptr;
 	_dehealBuffEffect = nullptr;
 
-	_buffStartTime = 0;
-	_debuffStartTime = 0;
+	_healSeconds = 0;
+	_bleedSeconds = 0;
+	_bleedAttackerId = -1;
 	_heartEffect = nullptr;
 
 	_shadow = nullptr;
@@ -796,10 +797,11 @@ void CharacterBase::acceptAttack(Ref *object)
 							else
 							{
 								_dehealBuffValue = 1000;
+								_bleedSeconds = 0;
 								setBuffEffect("dhBuff");
 								schedule(schedule_selector(CharacterBase::dehealBuff), 1);
 							}
-							scheduleOnce(schedule_selector(CharacterBase::disableBuff), 5);
+							_bleedAttackerId = attacker->_master ? attacker->_master->getCharId() : attacker->getCharId();
 						}
 						else if (hitType == "ct_hit")
 						{
@@ -1279,6 +1281,38 @@ void CharacterBase::disableHpBar(float dt)
 		_hpBar->setVisible(false);
 }
 
+void CharacterBase::recordDamage(CharacterBase *attacker)
+{
+	if (!isPlayerOrCom() || _isControlled)
+		return;
+
+	// Projectiles, clones and summons count for the fighter behind them
+	CharacterBase *owner = attacker;
+	if (attacker->getSecMaster())
+		owner = attacker->getSecMaster();
+	else if (attacker->getMaster())
+		owner = attacker->getMaster();
+	if (owner->getController())
+		owner = owner->getController();
+
+	if (owner->isPlayerOrCom() && owner->getGroup() != getGroup())
+		_lastDamageTimes[owner->getCharId()] = getGameLayer()->getTotalTime();
+}
+
+void CharacterBase::giveAssists(CharacterBase *killer)
+{
+	uint32_t now = getGameLayer()->getTotalTime();
+	for (auto hero : getGameLayer()->_CharacterArray)
+	{
+		if (hero == killer || !hero->isPlayerOrCom() || hero->isGuardian())
+			continue;
+		auto hit = _lastDamageTimes.find(hero->getCharId());
+		if (hit != _lastDamageTimes.end() && now - hit->second <= kAssistWindow)
+			hero->_assistNum++;
+	}
+	_lastDamageTimes.clear();
+}
+
 void CharacterBase::setDamage(CharacterBase *attacker)
 {
 	// Tell the attacker that its normal attack, or the projectile it threw, has landed
@@ -1302,6 +1336,11 @@ void CharacterBase::setDamage(CharacterBase *attacker, const string &effectType,
 
 	int criticalValue;
 	uint32_t realValue;
+
+	// Mastery raises skill damage, including clones, summons and projectiles
+	CharacterBase *owner = attacker->getSecMaster() ? attacker->getSecMaster() : (attacker->getMaster() ? attacker->getMaster() : attacker);
+	if (owner->_masteryStep > 0 && !(attacker == owner && attacker->_state == State::NATTACK))
+		attackValue += attackValue * kMasteryDamagePercent * owner->_masteryStep / 100;
 
 	_slayer = attacker;
 	CharacterBase *currentAttacker;
@@ -1377,6 +1416,8 @@ void CharacterBase::setDamage(CharacterBase *attacker, const string &effectType,
 #if COCOS2D_DEBUG
 	Debug::PrintDamgeInfo(this, attacker, currentAttacker, attackValue, realValue, effectType);
 #endif
+	if (realValue > 0)
+		recordDamage(attacker);
 	setHPValue(getHP() <= realValue ? 0 : getHP() - realValue);
 
 	if (isClone() && _master && !_master->_isControlled)
@@ -2244,6 +2285,12 @@ void CharacterBase::setBuff(int buffValue)
 			 _attackType == "hsBuff" ||
 			 _attackType == "dcBuff")
 	{
+		if (_skillUPBuffValue)
+		{
+			// Used again while active: start over, or the first bonus would never be taken away
+			unschedule(schedule_selector(CharacterBase::disableBuff));
+			disableBuff(0);
+		}
 		_skillUPBuffValue = buffValue;
 		scheduleOnce(schedule_selector(CharacterBase::disableBuff), buffStayTime);
 		setBuffEffect(_attackType);
@@ -2259,7 +2306,7 @@ void CharacterBase::setBuff(int buffValue)
 				if (getGroup() != hero->getGroup() && hero->isPlayerOrCom() && hero->_state != State::HURT && hero->_state != State::DEAD)
 				{
 					float distanceX = (hero->getPosition() - getPosition()).x;
-					if (distanceX < kAttackRange)
+					if (abs(distanceX) < kAttackRange)
 					{
 						if (!hero->_isVisable)
 						{
@@ -2400,9 +2447,6 @@ void CharacterBase::setBuff(int buffValue)
 
 		schedule(schedule_selector(CharacterBase::healBuff), 1);
 	}
-
-	if (isPlayer())
-		getGameLayer()->getHudLayer()->setBuffDisplay(_attackType.c_str(), buffStayTime);
 }
 
 void CharacterBase::setBuffEffect(const string &type)
@@ -2475,7 +2519,7 @@ void CharacterBase::removeBuffEffect(const string &type)
 			_healBuffEffect->removeFromParent();
 			_healBuffEffect = nullptr;
 			_healBuffValue = 0;
-			_buffStartTime = 0;
+			_healSeconds = 0;
 		}
 		if (_powerBuffEffect)
 		{
@@ -2492,7 +2536,7 @@ void CharacterBase::removeBuffEffect(const string &type)
 			_dehealBuffEffect->removeFromParent();
 			_dehealBuffValue = 0;
 			_dehealBuffEffect = nullptr;
-			_debuffStartTime = 0;
+			_bleedSeconds = 0;
 		}
 	}
 }
@@ -2544,31 +2588,89 @@ void CharacterBase::disableDebuff(float dt)
 		setWalkSpeed(224);
 }
 
+int CharacterBase::getHealDuration()
+{
+	return getName() == HeroEnum::Tsunade ? 15 : 10;
+}
+
+vector<CharacterBase::ActiveBuff> CharacterBase::getActiveBuffs()
+{
+	vector<ActiveBuff> buffs;
+	if (_state == State::DEAD)
+		return buffs;
+
+	// The timers that end the effects also tell how long they last, so an icon can't outlive its effect
+	auto timeLeft = [this](SEL_SCHEDULE selector)
+	{ return getScheduler()->getTimeLeft(selector, this); };
+
+	float buffTime = timeLeft(schedule_selector(CharacterBase::disableBuff));
+	float formTime = timeLeft(schedule_selector(CharacterBase::resumeAction));
+	float healTime = timeLeft(schedule_selector(CharacterBase::healBuff));
+	float bleedTime = timeLeft(schedule_selector(CharacterBase::dehealBuff));
+	float gearTime = timeLeft(schedule_selector(CharacterBase::disableGear1));
+
+	if (_skillUPBuffValue && buffTime >= 0)
+		buffs.push_back({BuffType::Power, buffTime});
+
+	if (_skillChangeBuffValue)
+	{
+		// These forms have no timer, one of their own attacks ends them
+		bool isEndless = getName() == HeroEnum::Hiruzen ||
+						 getName() == HeroEnum::Suigetsu ||
+						 getName() == HeroEnum::Jugo ||
+						 getName() == HeroEnum::Kisame;
+		if (formTime >= 0 || isEndless)
+			buffs.push_back({_isArmored ? BuffType::Armor : BuffType::Form, formTime});
+	}
+	else if (_isArmored && _skillUPBuffValue && buffTime >= 0)
+	{
+		buffs.push_back({BuffType::Armor, buffTime});
+	}
+
+	// The first tick comes after a second, and one more tick after the last ends the effect
+	if (_healBuffValue && healTime >= 0 && _healSeconds < getHealDuration())
+	{
+		auto type = getName() == HeroEnum::Chiyo ? BuffType::Chakra : BuffType::Heal;
+		buffs.push_back({type, getHealDuration() - _healSeconds - 1 + healTime});
+	}
+
+	if (!_isVisable)
+	{
+		float hiddenTime = _skillUPBuffValue || _skillBuffEffect ? -1 : buffTime;
+		if (hiddenTime < 0)
+			hiddenTime = gearTime;
+		if (hiddenTime < 0)
+			hiddenTime = timeLeft(schedule_selector(CharacterBase::disableGear2));
+		// Without a timer the fighter was grabbed, not hidden
+		if (hiddenTime >= 0)
+			buffs.push_back({BuffType::Hidden, hiddenTime});
+	}
+
+	// The speed item ends one 3 second round after its stealth
+	if (gearTime >= 0 && getWalkSpeed() == 320)
+		buffs.push_back({BuffType::Speed, gearTime + (_isVisable ? 0 : 3)});
+
+	if (_dehealBuffValue && bleedTime >= 0 && _bleedSeconds < kBleedDuration)
+		buffs.push_back({BuffType::Bleed, kBleedDuration - _bleedSeconds - 1 + bleedTime});
+
+	float slowTime = timeLeft(schedule_selector(CharacterBase::disableDebuff));
+	if (slowTime >= 0 && getWalkSpeed() == 112 && _originSpeed != 112)
+		buffs.push_back({BuffType::Slow, slowTime});
+
+	return buffs;
+}
+
 void CharacterBase::healBuff(float dt)
 {
-	cc_timeval timeVal;
-	CCTime::gettimeofdayCocos2d(&timeVal, 0);
-	float curTime = timeVal.tv_sec * 1000 + timeVal.tv_usec / 1000;
-
-	if (!_buffStartTime)
-	{
-		_buffStartTime = curTime;
-	}
-	int limitTime = 10000;
-
-	if (getName() == HeroEnum::Tsunade)
-	{
-		limitTime = 15000;
-	}
-
-	if (_buffStartTime && curTime - _buffStartTime >= limitTime)
+	if (_healSeconds >= getHealDuration())
 	{
 		unschedule(schedule_selector(CharacterBase::healBuff));
 		removeBuffEffect("hBuff");
 		_healBuffValue = 0;
-		_buffStartTime = 0;
+		_healSeconds = 0;
 		return;
 	}
+	_healSeconds++;
 
 	if (getName() == HeroEnum::Karin)
 	{
@@ -2655,33 +2757,24 @@ void CharacterBase::healBuff(float dt)
 
 void CharacterBase::dehealBuff(float dt)
 {
-	cc_timeval timeVal;
-	CCTime::gettimeofdayCocos2d(&timeVal, 0);
-	float curTime = timeVal.tv_sec * 1000 + timeVal.tv_usec / 1000;
-
-	if (!_debuffStartTime)
-		_debuffStartTime = curTime;
-
-	if (_debuffStartTime && abs(_debuffStartTime - curTime) > 10000)
+	if (_bleedSeconds >= kBleedDuration)
 	{
 		unschedule(schedule_selector(CharacterBase::dehealBuff));
 		setWalkSpeed(_originSpeed);
 		removeBuffEffect("dhBuff");
 		_dehealBuffValue = 0;
-		_debuffStartTime = 0;
+		_bleedSeconds = 0;
 		return;
 	}
+	_bleedSeconds++;
 
 	for (auto hero : getGameLayer()->_CharacterArray)
 	{
-		if (hero->getName() == HeroEnum::Asuma)
+		if (hero->getCharId() == _bleedAttackerId && hero->isPlayerOrCom())
 			_slayer = hero;
 	}
 
-	if (getHP() <= _dehealBuffValue)
-		setDamage(_slayer, "c_hit", _dehealBuffValue, false);
-	else
-		setDamage(_slayer, "c_hit", _dehealBuffValue, false);
+	setDamage(_slayer, "c_hit", _dehealBuffValue, false);
 
 	if (isPlayer())
 		getGameLayer()->setHPLose(getHpPercent());
@@ -3476,7 +3569,7 @@ void CharacterBase::setTrap(const string &trapName)
 			if (getGroup() != hero->getGroup() && hero->isPlayerOrCom() && hero->_state != State::HURT && hero->_state != State::DEAD)
 			{
 				float distanceX = (hero->getPosition() - getPosition()).x;
-				if (distanceX < kAttackRange)
+				if (abs(distanceX) < kAttackRange)
 				{
 					if (!hero->_isVisable)
 					{
@@ -3655,6 +3748,85 @@ void CharacterBase::setMonAttack(int skillNum)
 
 void CharacterBase::setTransform()
 {
+	// Lighter forms come free with an ultimate. Power forms are bought, see FormUpgrades.hpp
+	if (getName() == HeroEnum::Naruto)
+		transformTo(HeroEnum::SageNaruto);
+	else if (getName() == HeroEnum::Jiraiya)
+		transformTo(HeroEnum::SageJiraiya);
+	else if (getName() == HeroEnum::Lee)
+		transformTo(HeroEnum::RockLee);
+	else if (getName() == HeroEnum::RockLee)
+		transformTo(HeroEnum::Lee);
+	else if (getName() == HeroEnum::Pain)
+		transformTo(HeroEnum::Nagato);
+}
+
+bool CharacterBase::isUpgradeEnabled()
+{
+	// Random deathmatch swaps the hero during the match, so upgrades are left out there
+	return isPlayerOrCom() && !isClone() && !isSummon() && !isGuardian() &&
+		   getGameLayer()->_enableGear && s_GameMode != GameMode::RandomDeathmatch;
+}
+
+bool CharacterBase::canBuyUpgrade()
+{
+	if (!isUpgradeEnabled() || !hasUpgradeLeft() || _isControlled || _state == State::DEAD)
+		return false;
+	auto next = getNextUpgrade();
+	// A new form has to wait for the end of an attack, a hit, or a skill that changes the hero.
+	// Mastery only raises numbers, so it can be bought at any moment.
+	if (!next.form.empty() &&
+		((_state != State::IDLE && _state != State::WALK) || _isOnlySkillLocked || _skillChangeBuffValue))
+		return false;
+	return getLV() >= next.level && getCoin() >= next.cost;
+}
+
+bool CharacterBase::buyUpgrade()
+{
+	if (!canBuyUpgrade())
+		return false;
+
+	auto next = getNextUpgrade();
+	if (isPlayer())
+	{
+		if (!getGameLayer()->getHudLayer()->offCoin(to_cstr(next.cost)))
+			return false;
+	}
+	else
+	{
+		minusCoin(next.cost);
+	}
+	_upgradeStep++;
+
+	if (next.form.empty())
+	{
+		_masteryStep++;
+		uint32_t bonus = getMaxHP() * kMasteryHPPercent / 100;
+		setMaxHPValue(getMaxHP() + bonus);
+		setHPValue(getHP() + bonus);
+	}
+	else
+	{
+		// A bought form keeps the chakra. Free forms spend it with their ultimate.
+		auto ckr = getCKR();
+		auto ckr2 = getCKR2();
+		transformTo(next.form);
+		setCKR(ckr);
+		setCKR2(ckr2);
+		if (isPlayer())
+		{
+			getGameLayer()->setCKRLose(false);
+			getGameLayer()->setCKRLose(true);
+		}
+		_state = State::WALK;
+		idle();
+	}
+	setSkillEffect("smk");
+	return true;
+}
+
+void CharacterBase::transformTo(const string &formName)
+{
 	CCNotificationCenter::sharedNotificationCenter()->removeObserver(this, "acceptAttack");
 	unschedule(schedule_selector(CharacterBase::dehealBuff));
 
@@ -3678,22 +3850,12 @@ void CharacterBase::setTransform()
 	auto oldMaxHP = getMaxHP();
 	auto oldHP = getHP();
 
-	// NOTE: Update HudLayer logic was moved to Hero::setID
-	if (getName() == HeroEnum::Naruto)
-		setID(HeroEnum::SageNaruto, _role, _group);
-	else if (getName() == HeroEnum::SageNaruto)
-		setID(HeroEnum::RikudoNaruto, _role, _group);
-	else if (getName() == HeroEnum::Jiraiya)
-		setID(HeroEnum::SageJiraiya, _role, _group);
-	else if (getName() == HeroEnum::Sasuke)
-		setID(HeroEnum::ImmortalSasuke, _role, _group);
-	else if (getName() == HeroEnum::Lee)
-		setID(HeroEnum::RockLee, _role, _group);
-	else if (getName() == HeroEnum::RockLee)
-		setID(HeroEnum::Lee, _role, _group);
-	else if (getName() == HeroEnum::Pain)
-		setID(HeroEnum::Nagato, _role, _group);
+	auto oldKillNum = getKillNum();
 
+	// NOTE: Update HudLayer logic was moved to Hero::setID
+	setID(formName, _role, _group);
+
+	setKillNum(oldKillNum);
 	setNAttackValue(oldNAttackValue);
 	setMaxHPValue(oldMaxHP, false);
 	setHPValue(oldHP);
@@ -4181,7 +4343,7 @@ bool CharacterBase::hurt()
 			if (getGroup() == hero->getGroup() &&
 				hero->getName() == HeroEnum::Chiyo &&
 				hero->_state != State::DEAD &&
-				hero->_buffStartTime)
+				hero->_healSeconds)
 			{
 				Vec2 sp = hero->getPosition() - getPosition();
 				if (abs(sp.x) <= kAttackRange)
@@ -4249,7 +4411,7 @@ bool CharacterBase::hardHurt(int delayTime, bool isHurtAction, bool isCatch, boo
 			if (getGroup() == hero->getGroup() &&
 				hero->getName() == HeroEnum::Chiyo &&
 				hero->_state != State::DEAD &&
-				hero->_buffStartTime)
+				hero->_healSeconds)
 			{
 				Vec2 sp = hero->getPosition() - getPosition();
 				if (abs(sp.x) <= kAttackRange)
@@ -4440,7 +4602,7 @@ void CharacterBase::floatUP(float floatHeight, bool isCancelSkill)
 			if (getGroup() == hero->getGroup() &&
 				hero->getName() == HeroEnum::Chiyo &&
 				hero->_state != State::DEAD &&
-				hero->_buffStartTime)
+				hero->_healSeconds)
 			{
 				Vec2 sp = hero->getPosition() - getPosition();
 				if (abs(sp.x) <= kAttackRange)
@@ -4587,8 +4749,10 @@ void CharacterBase::dead()
 	if (isPlayerOrCom())
 	{
 		unschedule(schedule_selector(CharacterBase::healBuff));
-		_buffStartTime = 0;
+		_healSeconds = 0;
+		_healBuffValue = 0;
 		unschedule(schedule_selector(CharacterBase::dehealBuff));
+		_bleedSeconds = 0;
 
 		if (getName() != HeroEnum::RockLee &&
 			getName() != HeroEnum::Lee)
@@ -5178,7 +5342,8 @@ bool CharacterBase::stepBack2()
 // [For AI] 检查角色是否需要使用【拉面】回血，若血量低于界限，则返回true
 bool CharacterBase::checkRetri()
 {
-	if (_isCanItem1 && getCoin() >= 50)
+	// While saving for an upgrade, ramen is only for real danger
+	if (_isCanItem1 && getCoin() >= 50 && !(isSavingForUpgrade() && getHpPercent() > 0.3f))
 	{
 		if (getGameLayer()->_isHardCoreGame)
 		{

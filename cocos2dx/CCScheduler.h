@@ -62,6 +62,8 @@ public:
     float getInterval(void) const;
     /** set interval in seconds */
     void setInterval(float fInterval);
+    /** seconds until the selector is called next */
+    float getTimeLeft(void) const;
     /**
      *  @lua NA
      */
@@ -194,6 +196,11 @@ public:
      @lua NA
      */
     void unscheduleSelector(SEL_SCHEDULE pfnSelector, CCObject *pTarget);
+
+    /** Seconds until a scheduled selector is called next, or -1 if it is not scheduled.
+     @lua NA
+     */
+    float getTimeLeft(SEL_SCHEDULE pfnSelector, CCObject *pTarget);
 
     /** Unschedules the update selector for a given target
      @since v0.99.3

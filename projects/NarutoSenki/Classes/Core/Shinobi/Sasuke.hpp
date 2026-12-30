@@ -177,7 +177,7 @@ class Sasuke : public Hero
 					hero->getState() != State::DEAD)
 				{
 					float distanceX = (hero->getPosition() - getPosition()).x;
-					if (distanceX < kAttackRange)
+					if (abs(distanceX) < kAttackRange)
 					{
 						if (!hero->_isVisable)
 						{
@@ -206,7 +206,6 @@ class Sasuke : public Hero
 			setIdleAction(createAnimation(skillSPC1Array, 5, true, false));
 			setWalkAction(createAnimation(skillSPC2Array, 10, true, false));
 			setNAttackAction(createAnimation(skillSPC3Array, 10, false, true));
-			setKnockDownAction(createAnimation(skillSPC4Array, 10, false, true));
 
 			setWalkSpeed(320);
 			_originSpeed = 320;
@@ -430,7 +429,7 @@ class Sasuke : public Hero
 					hero->getState() != State::DEAD)
 				{
 					float distanceX = (hero->getPosition() - getPosition()).x;
-					if (distanceX < kAttackRange)
+					if (abs(distanceX) < kAttackRange)
 					{
 						if (!hero->_isVisable)
 						{

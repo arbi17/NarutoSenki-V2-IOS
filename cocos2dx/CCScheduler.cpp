@@ -227,6 +227,15 @@ void CCTimer::setInterval(float fInterval)
     m_fInterval = fInterval;
 }
 
+float CCTimer::getTimeLeft() const
+{
+    float wait = m_bUseDelay ? m_fDelay : m_fInterval;
+    // The elapsed time is -1 until the first update
+    if (m_fElapsed < 0)
+        return wait;
+    return wait > m_fElapsed ? wait - m_fElapsed : 0.0f;
+}
+
 SEL_SCHEDULE CCTimer::getSelector() const
 {
     return m_pfnSelector;
@@ -282,7 +291,7 @@ void CCScheduler::scheduleSelector(SEL_SCHEDULE pfnSelector, CCObject *pTarget, 
     CCAssert(pTarget, "Argument target must be non-NULL");
 
     tHashTimerEntry *pElement = NULL;
-    HASH_FIND_INT(m_pHashForTimers, &pTarget, pElement);
+    HASH_FIND_PTR(m_pHashForTimers, &pTarget, pElement);
 
     if (! pElement)
     {
@@ -292,7 +301,7 @@ void CCScheduler::scheduleSelector(SEL_SCHEDULE pfnSelector, CCObject *pTarget, 
         {
             pTarget->retain();
         }
-        HASH_ADD_INT(m_pHashForTimers, target, pElement);
+        HASH_ADD_PTR(m_pHashForTimers, target, pElement);
 
         // Is this the 1st element ? Then set the pause level to all the selectors of this target
         pElement->paused = bPaused;
@@ -328,6 +337,25 @@ void CCScheduler::scheduleSelector(SEL_SCHEDULE pfnSelector, CCObject *pTarget, 
     pTimer->release();    
 }
 
+float CCScheduler::getTimeLeft(SEL_SCHEDULE pfnSelector, CCObject *pTarget)
+{
+    tHashTimerEntry *pElement = NULL;
+    HASH_FIND_PTR(m_pHashForTimers, &pTarget, pElement);
+
+    if (pElement && pElement->timers)
+    {
+        for (unsigned int i = 0; i < pElement->timers->num; ++i)
+        {
+            CCTimer *pTimer = (CCTimer*)(pElement->timers->arr[i]);
+            if (pfnSelector == pTimer->getSelector())
+            {
+                return pTimer->getTimeLeft();
+            }
+        }
+    }
+    return -1;
+}
+
 void CCScheduler::unscheduleSelector(SEL_SCHEDULE pfnSelector, CCObject *pTarget)
 {
     // explicity handle nil arguments when removing an object
@@ -340,7 +368,7 @@ void CCScheduler::unscheduleSelector(SEL_SCHEDULE pfnSelector, CCObject *pTarget
     //CCAssert(pfnSelector);
 
     tHashTimerEntry *pElement = NULL;
-    HASH_FIND_INT(m_pHashForTimers, &pTarget, pElement);
+    HASH_FIND_PTR(m_pHashForTimers, &pTarget, pElement);
 
     if (pElement)
     {
@@ -436,7 +464,7 @@ void CCScheduler::priorityIn(tListEntry **ppList, CCObject *pTarget, int nPriori
     pTarget->retain();
     pHashElement->list = ppList;
     pHashElement->entry = pListElement;
-    HASH_ADD_INT(m_pHashForUpdates, target, pHashElement);
+    HASH_ADD_PTR(m_pHashForUpdates, target, pHashElement);
 }
 
 void CCScheduler::appendIn(_listEntry **ppList, CCObject *pTarget, bool bPaused)
@@ -455,14 +483,14 @@ void CCScheduler::appendIn(_listEntry **ppList, CCObject *pTarget, bool bPaused)
     pTarget->retain();
     pHashElement->list = ppList;
     pHashElement->entry = pListElement;
-    HASH_ADD_INT(m_pHashForUpdates, target, pHashElement);
+    HASH_ADD_PTR(m_pHashForUpdates, target, pHashElement);
 }
 
 void CCScheduler::scheduleUpdateForTarget(CCObject *pTarget, int nPriority, bool bPaused)
 {
 
     tHashUpdateEntry *pHashElement = NULL;
-    HASH_FIND_INT(m_pHashForUpdates, &pTarget, pHashElement);
+    HASH_FIND_PTR(m_pHashForUpdates, &pTarget, pHashElement);
     if (pHashElement)
     {
 #if COCOS2D_DEBUG >= 1
@@ -495,7 +523,7 @@ void CCScheduler::removeUpdateFromHash(struct _listEntry *entry)
 {
     tHashUpdateEntry *element = NULL;
 
-    HASH_FIND_INT(m_pHashForUpdates, &entry->target, element);
+    HASH_FIND_PTR(m_pHashForUpdates, &entry->target, element);
     if (element)
     {
         // list entry
@@ -521,7 +549,7 @@ void CCScheduler::unscheduleUpdateForTarget(const CCObject *pTarget)
     }
 
     tHashUpdateEntry *pElement = NULL;
-    HASH_FIND_INT(m_pHashForUpdates, &pTarget, pElement);
+    HASH_FIND_PTR(m_pHashForUpdates, &pTarget, pElement);
     if (pElement)
     {
         if (m_bUpdateHashLocked)
@@ -599,7 +627,7 @@ void CCScheduler::unscheduleAllForTarget(CCObject *pTarget)
 
     // Custom Selectors
     tHashTimerEntry *pElement = NULL;
-    HASH_FIND_INT(m_pHashForTimers, &pTarget, pElement);
+    HASH_FIND_PTR(m_pHashForTimers, &pTarget, pElement);
 
     if (pElement)
     {
@@ -656,7 +684,7 @@ void CCScheduler::resumeTarget(CCObject *pTarget)
 
     // custom selectors
     tHashTimerEntry *pElement = NULL;
-    HASH_FIND_INT(m_pHashForTimers, &pTarget, pElement);
+    HASH_FIND_PTR(m_pHashForTimers, &pTarget, pElement);
     if (pElement)
     {
         pElement->paused = false;
@@ -664,7 +692,7 @@ void CCScheduler::resumeTarget(CCObject *pTarget)
 
     // update selector
     tHashUpdateEntry *pElementUpdate = NULL;
-    HASH_FIND_INT(m_pHashForUpdates, &pTarget, pElementUpdate);
+    HASH_FIND_PTR(m_pHashForUpdates, &pTarget, pElementUpdate);
     if (pElementUpdate)
     {
         CCAssert(pElementUpdate->entry != NULL, "");
@@ -678,7 +706,7 @@ void CCScheduler::pauseTarget(CCObject *pTarget)
 
     // custom selectors
     tHashTimerEntry *pElement = NULL;
-    HASH_FIND_INT(m_pHashForTimers, &pTarget, pElement);
+    HASH_FIND_PTR(m_pHashForTimers, &pTarget, pElement);
     if (pElement)
     {
         pElement->paused = true;
@@ -686,7 +714,7 @@ void CCScheduler::pauseTarget(CCObject *pTarget)
 
     // update selector
     tHashUpdateEntry *pElementUpdate = NULL;
-    HASH_FIND_INT(m_pHashForUpdates, &pTarget, pElementUpdate);
+    HASH_FIND_PTR(m_pHashForUpdates, &pTarget, pElementUpdate);
     if (pElementUpdate)
     {
         CCAssert(pElementUpdate->entry != NULL, "");
@@ -700,7 +728,7 @@ bool CCScheduler::isTargetPaused(CCObject *pTarget)
 
     // Custom selectors
     tHashTimerEntry *pElement = NULL;
-    HASH_FIND_INT(m_pHashForTimers, &pTarget, pElement);
+    HASH_FIND_PTR(m_pHashForTimers, &pTarget, pElement);
     if( pElement )
     {
         return pElement->paused;
@@ -708,7 +736,7 @@ bool CCScheduler::isTargetPaused(CCObject *pTarget)
     
     // We should check update selectors if target does not have custom selectors
 	tHashUpdateEntry *elementUpdate = NULL;
-	HASH_FIND_INT(m_pHashForUpdates, &pTarget, elementUpdate);
+	HASH_FIND_PTR(m_pHashForUpdates, &pTarget, elementUpdate);
 	if ( elementUpdate )
     {
 		return elementUpdate->entry->paused;

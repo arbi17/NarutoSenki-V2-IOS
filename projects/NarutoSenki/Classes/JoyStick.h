@@ -9,6 +9,7 @@ public:
 	Vec2 _direction;
 	Sprite *_joyStickControl;
 	Vec2 _defaultPotion;
+	SafeArea _safeArea;
 
 	bool init();
 	void onEnter();

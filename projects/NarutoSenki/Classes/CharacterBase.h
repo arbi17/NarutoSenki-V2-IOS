@@ -1,5 +1,7 @@
 #pragma once
+#include <map>
 #include "Core/Utils/BotBrain.hpp"
+#include "Core/Utils/FormUpgrades.hpp"
 #include "Core/Utils/Parser.hpp"
 #include "Data/UnitData.h"
 #include "Effect.h"
@@ -49,9 +51,16 @@ public:
 
 	uint32_t			_deadNum;
 	uint32_t			_flogNum;
+	uint32_t			_assistNum = 0;
 	PROP_UInt(_killNum, KillNum);
 	PROP_UInt(_coin, Coin);
 
+
+	// An assist counts when the damage was dealt at most this many seconds before the kill
+	static constexpr uint32_t kAssistWindow = 10;
+	void				recordDamage(CharacterBase *attacker);
+	void				giveAssists(CharacterBase *killer);
+	std::map<int, uint32_t>	_lastDamageTimes; // by the charId of the fighter who hit us
 
 	RefPtr<CharacterBase>	_slayer; // may be removed before we die (e.g. clones)
 	RefPtr<CharacterBase>	_sticker;
@@ -80,8 +89,10 @@ public:
 	Sprite*				_dehealBuffEffect;
 	RefPtr<Effect>		_healItemEffect; // removes itself when its animation ends
 	RefPtr<Effect>		_speedItemEffect;
-	float				_buffStartTime;
-	float				_debuffStartTime;
+	// Seconds a heal or bleed has run, counted by its one-second timer. 0 when it is not running.
+	int					_healSeconds;
+	int					_bleedSeconds;
+	int					_bleedAttackerId;
 	VPROP(int, _knockLength, KnockLength);
 	VPROP(bool, _knockDirection, KnockDirection);
 
@@ -420,6 +431,16 @@ public:
 	void				setImpactEffect(bool isHeavy, bool isFromRight);
 	void				setMonAttack(int skillNum);
 	void				setTransform();
+	void				transformTo(const string &formName);
+
+	// Upgrades bought with battle coins, see FormUpgrades.hpp
+	int					_upgradeStep = 0;
+	int					_masteryStep = 0;
+	bool				isUpgradeEnabled();
+	bool				hasUpgradeLeft() { return _upgradeStep < kUpgradeSteps; }
+	UpgradeStep			getNextUpgrade() { return getUpgradeStep(getName(), _upgradeStep); }
+	bool				canBuyUpgrade();
+	bool				buyUpgrade();
 	void				setOugis();
 
 	virtual Hero*		createClone(int cloneTime);
@@ -436,6 +457,17 @@ public:
 	void				setCommand(const string &cmd);
 	void				setBuffEffect(const string &type);
 	void				removeBuffEffect(const string &type);
+
+	// Effects on this fighter that the player can see on the battle screen
+	enum class BuffType { Heal, Chakra, Power, Form, Armor, Hidden, Speed, Bleed, Slow };
+	struct ActiveBuff
+	{
+		BuffType type;
+		float timeLeft; // in seconds, or -1 when it lasts until the player ends it
+	};
+	vector<ActiveBuff>	getActiveBuffs();
+	int					getHealDuration();
+	static constexpr int kBleedDuration = 10;
 
 	void				disableBuff(float dt);
 	void				healBuff(float dt);
@@ -599,7 +631,25 @@ protected:
 	bool notFindFlogHalf() { return !findEnemy2(Role::Flog); }
 	bool notFindTowerHalf() { return !findEnemy2(Role::Tower); }
 	// AI extensions
+	// Bots alternate: equipment, upgrade, equipment, ... Returns true while saving for an upgrade.
+	bool isSavingForUpgrade() {
+		if (_isControlled || !isUpgradeEnabled() || !hasUpgradeLeft())
+			return false;
+		if (getGearArray().size() < 3 && (int)getGearArray().size() <= _upgradeStep)
+			return false;
+		return getLV() >= getNextUpgrade().level;
+	}
+	bool tryBuyUpgrade() {
+		if (!isSavingForUpgrade())
+			return false;
+		auto next = getNextUpgrade();
+		if (getCoin() >= next.cost + _brain.getTuning().upgradeReserve)
+			buyUpgrade();
+		return true;
+	}
 	void tryBuyGear(GearType gear1, GearType gear2, GearType gear3) {
+		if (tryBuyUpgrade())
+			return;
 		if (getCoin() >= 500 && getGearArray().size() < 3 && !_isControlled && getGameLayer()->_enableGear)
 		{
 			if (getGearArray().size() == 0)

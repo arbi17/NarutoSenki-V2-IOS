@@ -195,6 +195,47 @@ def slot():
     return im
 
 
+def dice(size):
+    """A die showing five, for a random pick."""
+    im = Image.new("RGBA", (13 * size,) * 2, (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    def box(x0, y0, x1, y1, colour):
+        d.rectangle((x0 * size, y0 * size, x1 * size - 1, y1 * size - 1), fill=colour)
+    for o, colour in ((0, DARK), (1, CREAM)):
+        box(o + 1, o, 12 - o, 13 - o, colour)
+        box(o, o + 1, 13 - o, 12 - o, colour)
+    for x, y in ((3, 3), (8, 3), (3, 8), (8, 8)):
+        box(x, y, x + 2, y + 2, (178, 58, 52, 255))
+    box(6, 6, 7, 7, (178, 58, 52, 255))
+    return im
+
+
+def random_tile():
+    out = Image.new("RGBA", (TILE_W, TILE_H))
+    for colour, inset in (((12, 10, 14, 255), 0), ((236, 222, 164, 255), 2), ((12, 10, 14, 255), 4), ((64, 50, 66, 255), 5)):
+        out.paste(colour, (0, 0), slanted(inset))
+    out.alpha_composite(dice(3), (16, 36))
+    label = Image.new("RGBA", (TILE_W, TILE_H))
+    d = ImageDraw.Draw(label)
+    f = ImageFont.truetype(str(FONT), 16)
+    d.text((33, 85), "Random", font=f, fill=DARK, anchor="ma")
+    d.text((32, 84), "Random", font=f, fill=CREAM, anchor="ma")
+    return Image.alpha_composite(out, label)
+
+
+def random_slot():
+    im = Image.new("RGBA", (32 * S, 26 * S), (120, 100, 70, 255))
+    im.paste((64, 50, 66, 255), (S, S, 31 * S, 25 * S))
+    im.alpha_composite(dice(4), (22, 13))
+    return im
+
+
+def slot_frame():
+    im = Image.new("RGBA", (36 * S, 30 * S), (255, 206, 74, 255))
+    im.paste((0, 0, 0, 0), (2 * S, 2 * S, 34 * S, 28 * S))
+    return im
+
+
 def picked():
     im = Image.new("RGBA", (44 * S, 15 * S), (0, 0, 0, 0))
     text(im, 22, 0, "PICKED", 13, (255, 206, 74, 255))
@@ -255,6 +296,9 @@ def main():
     images["ui_panel.png"] = panel(16, 16)
     images["ui_dot.png"] = Image.new("RGBA", (12, 12), (255, 255, 255, 255))
     images["ui_slot.png"] = slot()
+    images["ui_slot_random.png"] = random_slot()
+    images["ui_slot_frame.png"] = slot_frame()
+    images["ui_random.png"] = random_tile()
     images["ui_picked.png"] = picked()
     images["ui_hide.png"] = small_button("Hide")
     images["ui_show.png"] = small_button("Tips")

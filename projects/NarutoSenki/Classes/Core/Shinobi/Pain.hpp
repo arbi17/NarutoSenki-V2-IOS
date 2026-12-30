@@ -167,7 +167,7 @@ class Pain : public Hero
 
 			if (isFreeState())
 			{
-				if (_isCanSkill1 && !_buffStartTime)
+				if (_isCanSkill1 && !_healSeconds)
 				{
 					int countNum = 0;
 					for (auto hero : getGameLayer()->_CharacterArray)

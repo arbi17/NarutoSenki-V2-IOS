@@ -27,14 +27,15 @@ struct BotTuning
 	float escapeChance;			  // chance to try a substitution in one combo
 	float escapeMin, escapeMax;	  // delay before that substitution
 	int courage;				  // combat points: a higher value retreats later
+	uint32_t upgradeReserve;	  // spare coins to keep before buying an upgrade
 };
 
 inline const BotTuning &getBotTuning(BotDifficulty level)
 {
 	static const BotTuning kTunings[] = {
-		{0.60f, 0.90f, 0.45f, 0.90f, 0.50f, 4.0f, 3.0f, 0.25f, 0.70f, 1.10f, 3000}, // Easy
-		{0.30f, 0.50f, 0.15f, 0.40f, 0.25f, 2.5f, 1.5f, 0.55f, 0.40f, 0.70f, 1000}, // Normal
-		{0.15f, 0.25f, 0.05f, 0.15f, 0.05f, 1.0f, 0.5f, 0.85f, 0.20f, 0.35f, 0},	   // Hard
+		{0.60f, 0.90f, 0.45f, 0.90f, 0.50f, 4.0f, 3.0f, 0.25f, 0.70f, 1.10f, 3000, 500}, // Easy
+		{0.30f, 0.50f, 0.15f, 0.40f, 0.25f, 2.5f, 1.5f, 0.55f, 0.40f, 0.70f, 1000, 0}, // Normal
+		{0.15f, 0.25f, 0.05f, 0.15f, 0.05f, 1.0f, 0.5f, 0.85f, 0.20f, 0.35f, 0, 0},	   // Hard
 	};
 	return kTunings[static_cast<size_t>(level)];
 }

@@ -23,6 +23,9 @@ public:
 	bool _isColdChanged;
 
 	bool init(const string &szImage);
+	// Shows a UI.png picture, or its larger copy from SkillIcons.png if there is one
+	void setIcon(const string &szImage);
+	void draw();
 	bool isCanClick();
 	CCRect getRect();
 
@@ -65,6 +68,7 @@ protected:
 	// An early tap on a skill is kept for this long
 	static constexpr float kInputBuffer = 0.2f;
 	float _bufferTime = 0;
+	Sprite *_hdIcon = nullptr;
 
 	void onEnter();
 	void onExit();
