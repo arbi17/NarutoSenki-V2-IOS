@@ -59,6 +59,10 @@ public:
 
 	PROP_PTR(Action, _freezeAction, FreezeAction);
 	PROP(HudLayer *, _delegate, Delegate);
+	// Shades the button and shows its price while it can't be paid, or while the fighter is down.
+	// Needs the final position, the delegate and the mark sprite.
+	void watchPrice();
+	void updatePrice(float dt);
 	void beganAnimation(bool isLock = false);
 	void updateCDLabel(float dt);
 
@@ -68,6 +72,9 @@ protected:
 	// An early tap on a skill is kept for this long
 	static constexpr float kInputBuffer = 0.2f;
 	float _bufferTime = 0;
+
+	CCLabelBMFont *costLabel = nullptr;
+	bool _isBlocked = false;
 	Sprite *_hdIcon = nullptr;
 
 	void onEnter();

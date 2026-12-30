@@ -495,6 +495,7 @@ void HudLayer::initHeroInterface()
 	skill5Button->setOugisMark();
 
 	item1Button->setMarkSprite("skill_freeze.png");
+	item1Button->watchPrice();
 	item2Button->setMarkSprite("skill_freeze.png");
 	item3Button->setMarkSprite("skill_freeze.png");
 	item4Button->setMarkSprite("skill_freeze.png");
