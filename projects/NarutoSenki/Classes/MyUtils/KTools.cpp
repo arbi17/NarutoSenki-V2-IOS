@@ -89,13 +89,6 @@ bool KTools::readXMLToArray(const string &filePath, CCArray *&array)
 	return true;
 }
 
-int isExisted(void *para, int n_column, char **column_value, char **column_name)
-{
-	bool *isExisted_ = (bool *)para;
-	*isExisted_ = (**column_value) != '0';
-	return 0;
-}
-
 void KTools::encode(string &str, int radomKey)
 {
 	for (size_t i = 0; i < str.length(); i++)
@@ -162,40 +155,58 @@ void KTools::initTableInDB()
 		}
 	}
 
-	bool isExisted_;
-
-	sql = "select count(*) from  CharRecord";
-	sqlite3_exec(pDB, sql.c_str(), isExisted, &isExisted_, &errorMsg);
-
-	if (!isExisted_)
+	// Saves made by an older version have no row for heroes added since, and
+	// saveSQLite only updates existing rows. Add the missing ones, keep the rest.
+	vector<string> savedNames;
+	char **rows = nullptr;
+	int rowCount = 0;
+	int columnCount = 0;
+	sql = "select name from CharRecord";
+	if (sqlite3_get_table(pDB, sql.c_str(), &rows, &rowCount, &columnCount, nullptr) != SQLITE_OK)
 	{
-		for (size_t i = 0; i < kHeroNum; i++)
+		CCLOG("read CharRecord failed: %s", sqlite3_errmsg(pDB));
+		sqlite3_close(pDB);
+		return;
+	}
+	for (int i = 1; i <= rowCount; i++) // rows[0] is the column title
+	{
+		if (rows[i] == nullptr || rows[i][0] == '\0')
+			continue;
+		string savedName = rows[i];
+		decode(savedName);
+		savedNames.push_back(savedName);
+	}
+	sqlite3_free_table(rows);
+
+	for (size_t i = 0; i < kHeroNum; i++)
+	{
+		string name = kHeroList[i];
+		if (std::find(savedNames.begin(), savedNames.end(), name) != savedNames.end())
+			continue;
+
+		int key = rand() % 50 + 40;
+		encode(name, key);
+
+		string column1DB = "0";
+		key = rand() % 60 + 40;
+		encode(column1DB, key);
+
+		string column2DB = "0";
+		key = rand() % 60 + 40;
+		encode(column2DB, key);
+
+		string column3DB = "";
+		key = rand() % 60 + 40;
+		encode(column3DB, key);
+
+		sql = format("insert into  CharRecord values('{}','{}','{}','{}')", name, column1DB, column2DB, column3DB);
+		sqlite3_exec(pDB, sql.c_str(), nullptr, nullptr, &errorMsg);
+
+		if (errorMsg != nullptr)
 		{
-			string name = kHeroList[i];
-			int key = rand() % 50 + 40;
-			encode(name, key);
-
-			string column1DB = "0";
-			key = rand() % 60 + 40;
-			encode(column1DB, key);
-
-			string column2DB = "0";
-			key = rand() % 60 + 40;
-			encode(column2DB, key);
-
-			string column3DB = "";
-			key = rand() % 60 + 40;
-			encode(column3DB, key);
-
-			sql = format("insert into  CharRecord values('{}','{}','{}','{}')", name, column1DB, column2DB, column3DB);
-			sqlite3_exec(pDB, sql.c_str(), nullptr, nullptr, &errorMsg);
-
-			if (errorMsg != nullptr)
-			{
-				CCLOG("exec sql %s failed with mgs: %s", sql.c_str(), errorMsg);
-				sqlite3_close(pDB);
-				return;
-			}
+			CCLOG("exec sql %s failed with mgs: %s", sql.c_str(), errorMsg);
+			sqlite3_close(pDB);
+			return;
 		}
 	}
 
@@ -458,8 +469,8 @@ void KTools::saveSQLite(const char *table, const char *relatedColumn, const char
 
 int KTools::readWinNumFromSQL(const char *heroName)
 {
-	auto winNum = readSQLite("CharRecord", "name", heroName, "column1").c_str();
-	return to_int(winNum);
+	auto winNum = readSQLite("CharRecord", "name", heroName, "column1");
+	return to_int(winNum.c_str());
 }
 
 int KTools::readCoinFromSQL()
@@ -470,8 +481,9 @@ int KTools::readCoinFromSQL()
 
 const char *KTools::readRecordTimeFromSQL(const char *heroName)
 {
-	auto recordTime = readSQLite("CharRecord", "name", heroName, "column3").c_str();
-	return recordTime;
+	static string recordTime; // the caller gets a pointer, so the text must outlive this call
+	recordTime = readSQLite("CharRecord", "name", heroName, "column3");
+	return recordTime.c_str();
 }
 
 string KTools::encodeData(string data)
