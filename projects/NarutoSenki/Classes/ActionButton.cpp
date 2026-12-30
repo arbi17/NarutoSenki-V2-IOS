@@ -272,27 +272,57 @@ void ActionButton::beganAnimation(bool isLock)
 			cdLabel->removeFromParent();
 			unschedule(schedule_selector(ActionButton::updateCDLabel));
 		}
-		if (_abType != Item1)
-		{
-			cdLabel = CCLabelBMFont::create(to_cstr(getCD() / 1000), Fonts::Default);
+		cdLabel = CCLabelBMFont::create(to_cstr(getCD() / 1000), Fonts::Default);
 
 #if !TOUCH_HUD
-			cdLabel->setScale(0.3f);
-			cdLabel->setPosition(Vec2(getPositionX() + getContentSize().width * getScale() / 2,
-									  getPositionY() + getContentSize().height * getScale() / 2));
+		cdLabel->setScale(0.3f);
+		cdLabel->setPosition(Vec2(getPositionX() + getContentSize().width * getScale() / 2,
+								  getPositionY() + getContentSize().height * getScale() / 2));
 #else
-			cdLabel->setScale(0.4f);
-			cdLabel->setPosition(Vec2(getPositionX() + getContentSize().width / 2,
-									  getPositionY() + getContentSize().height / 2));
+		cdLabel->setScale(0.4f);
+		cdLabel->setPosition(Vec2(getPositionX() + getContentSize().width / 2,
+								  getPositionY() + getContentSize().height / 2));
 #endif
 
-			_delegate->addChild(cdLabel, 200);
-		}
+		// On the pale ramen bowl the number is only readable above the shade
+		_delegate->addChild(cdLabel, _abType == Item1 ? 600 : 200);
 		schedule(schedule_selector(ActionButton::updateCDLabel), 1.0f);
 
 		markSprite->stopAllActions();
 		markSprite->runAction(_freezeAction);
 	}
+}
+
+void ActionButton::watchPrice()
+{
+	costLabel = CCLabelBMFont::create(format("{} coins", _cost).c_str(), "Fonts/pixel.fnt");
+	costLabel->setScale(11 / 36.0f);
+	costLabel->setColor(ccc3(255, 206, 74));
+	costLabel->setPosition(Vec2(getPositionX() + getContentSize().width * getScale() / 2, getPositionY() - 5));
+	costLabel->setVisible(false);
+	_delegate->addChild(costLabel, 200);
+	schedule(schedule_selector(ActionButton::updatePrice), 0.1f);
+}
+
+void ActionButton::updatePrice(float dt)
+{
+	auto player = getGameLayer()->currentPlayer;
+	bool isTooExpensive = to_int(_delegate->coinLabel->getString()) < to_int(_cost);
+	bool isDead = player && player->getState() == State::DEAD;
+	costLabel->setVisible(isVisible() && isTooExpensive);
+
+	// The cooldown draws its own shade, and it goes first
+	bool isBlocked = getTimeCount() == 0 && (isTooExpensive || isDead);
+	if (isBlocked)
+	{
+		markSprite->stopAllActions();
+		markSprite->setPercentage(100);
+	}
+	else if (_isBlocked && getTimeCount() == 0)
+	{
+		markSprite->setPercentage(0);
+	}
+	_isBlocked = isBlocked;
 }
 
 void ActionButton::setGearType(GearType type)
