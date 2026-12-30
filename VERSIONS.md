@@ -3,17 +3,31 @@
 One entry per test build. The version is shown in the bottom right corner of the main menu.
 Each IPA is named by version and commit, and the build stops if its files differ from that commit.
 
+## v0.4.0 (2026-12-30)
+
+- **Branch:** `release/0.4.0`. The commit is the one in the IPA's name.
+- **Status:** waiting for the iPhone test.
+- **Base:** v0.3.1 (`5d67e51`)
+
+| Pull request | Commit | Change |
+|---|---|---|
+| #12 | `e4d4a07` | Pick your teammates in every team mode |
+| #15 | `c37e660` | Upgrades bought with battle coins |
+| #17 | `980e509` | Controls clear of the camera, tower bar, scoreboard with assists |
+| #18 | `4861c41` | Sharper skill pictures |
+
+**Tested by Arbi:** not yet.
+
 ## v0.3.1 (2026-12-30)
 
-- **Branch:** `release/0.3.1`. The commit is the one in the IPA's name.
-- **Status:** waiting for the iPhone test.
+- **Branch:** `release/0.3.1`. Built from `5d67e51`, Actions run 52720429912. Merged into `ios-port` by #19.
 - **Base:** v0.3.0 (`c001ce6`)
 
 | Pull request | Commit | Change |
 |---|---|---|
 | #16 | `40031ee` | Crash when leaving a match while a puppet or mask is alive; the previous run's log is kept |
 
-**Tested by Arbi:** not yet.
+**Tested by Arbi:** yes, on iPhone, as a general pass ("fine"). The checklist items were not reported one by one.
 
 ## v0.3.0 (2026-12-30)
 
