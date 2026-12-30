@@ -391,6 +391,7 @@ void CharacterBase::updateHpBarPosition(float dt)
 
 void CharacterBase::acceptAttack(Ref *object)
 {
+	RefPtr<CharacterBase> self(this); // a clone that dies here is removed at once
 	auto attacker = (CharacterBase *)object;
 	bool isCannotMiss = false;
 
@@ -1260,6 +1261,7 @@ void CharacterBase::setDamage(CharacterBase *attacker)
 
 void CharacterBase::setDamage(CharacterBase *attacker, const string &effectType, int attackValue, bool isFlipped)
 {
+	RefPtr<CharacterBase> self(this); // a clone that dies here is removed at once
 	if (isTower())
 	{
 		if (_hpBar)

@@ -52,7 +52,7 @@ public:
 	PROP_UInt(_coin, Coin);
 
 
-	CharacterBase*			_slayer;
+	RefPtr<CharacterBase>	_slayer; // may be removed before we die (e.g. clones)
 	CharacterBase*			_sticker;
 	RefPtr<CharacterBase>	_mainTarget;
 
@@ -77,8 +77,8 @@ public:
 	Effect*				_powerBuffEffect;
 	Effect*				_skillBuffEffect;
 	Sprite*				_dehealBuffEffect;
-	Effect*				_healItemEffect;
-	Effect*				_speedItemEffect;
+	RefPtr<Effect>		_healItemEffect; // removes itself when its animation ends
+	RefPtr<Effect>		_speedItemEffect;
 	float				_buffStartTime;
 	float				_debuffStartTime;
 	VPROP(int, _knockLength, KnockLength);
@@ -366,6 +366,8 @@ public:
 
 
 	virtual void		dealloc();
+	// Drop the reference so two characters cannot keep each other alive
+	void				cleanup() override { Sprite::cleanup(); _slayer = nullptr; }
 	virtual void		reborn(float dt);
 
 
