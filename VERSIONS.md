@@ -3,10 +3,26 @@
 One entry per test build. The version is shown in the bottom right corner of the main menu.
 Each IPA is named by version and commit, and the build stops if its files differ from that commit.
 
+## v0.6.0 (2026-12-31)
+
+- **Branch:** `release/0.6.0`. The commit is the one in the IPA's name.
+- **Status:** waiting for the iPhone test.
+- **Base:** v0.5.0 (`644174e`)
+
+| Pull request | Commit | Change |
+|---|---|---|
+| #20 | `42e79cd` | Fighters return behind their base, marked healing ground, towers take more damage by level and match time |
+| #23 | `f83e227` | Fighters could freeze in battle on 64-bit devices |
+| #24 | `d05c1ab` | The whole battle screen in the scroll style |
+| #25 | `2c74174` | Gold frame and larger chakra bar on the two special skill buttons |
+| #26 | `fda8de5` | A picture of its own for every skill |
+
+**Tested by Arbi:** not yet.
+
 ## v0.5.0 (2026-12-30)
 
-- **Branch:** `release/0.5.0`. The commit is the one in the IPA's name.
-- **Status:** waiting for the iPhone test.
+- **Branch:** `release/0.5.0`. Built from `644174e`, Actions run 52787423343.
+- **Status:** replaced by v0.6.0.
 - **Base:** v0.4.0 (`aa0c8cf`)
 
 | Pull request | Commit | Change |
@@ -19,7 +35,7 @@ Each IPA is named by version and commit, and the build stops if its files differ
 
 The release branch also uses `CCSize` instead of `Size` in the upgrade button (#23), because `Size` does not exist in iPhone builds.
 
-**Tested by Arbi:** not yet.
+**Tested by Arbi:** no result reported.
 
 ## v0.4.0 (2026-12-30)
 
