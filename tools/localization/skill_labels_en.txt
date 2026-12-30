@@ -1,0 +1,208 @@
+# English skill descriptions shown on the skill screen.
+# <Hero> <slot 1-5> | <text>. Slot 4 is Ultimate 1, slot 5 is Ultimate 2.
+# Rebuild the image with: python3 tools/localization/build_labels.py
+Asuma 1 | Whirlwind Fist: stuns enemies in front with ninjutsu damage.
+Asuma 2 | Emerald Slash: dashes in and stuns nearby enemies with ninjutsu damage.
+Asuma 3 | Flying Swallow: channels chakra into his trench knives and chases enemies in front.
+Asuma 4 | Wolf Fang: Ultimate 1. Slashes everyone who comes near with chakra blades, hitting repeatedly.
+Asuma 5 | Fire Style, Burning Ash: Ultimate 2. Breathes a cloud of ash, then ignites it to burn enemies for several seconds.
+Chiyo 1 | Mother and Father Puppets: summons the puppets. While they are beside Chiyo and not attacking, she has super armor and takes less damage.
+Chiyo 2 | Puppet Jutsu: directs the puppets to deal area ninjutsu damage.
+Chiyo 3 | One Mind: uses the puppets to seal the movement of one enemy ahead.
+Chiyo 4 | Own Life Reincarnation: Ultimate 1. For a while, shares chakra with teammates and gives nearby allies super armor.
+Chiyo 5 | Ten Puppets of Chikamatsu: Ultimate 2. Summons ten master-made puppets that deal area ninjutsu damage.
+Choji 1 | Secret Family Medicine: raises ninjutsu damage for a short time.
+Choji 2 | Human Bullet Tank: dashes forward and deals area ninjutsu damage.
+Choji 3 | Super Expansion: grows huge and deals area damage.
+Choji 4 | Super Open Hand: Ultimate 1. Grows huge and deals area damage.
+Choji 5 | Butterfly Mode: Ultimate 2. Greatly raises normal attack damage for a while. Works on towers.
+Deidara 1 | Exploding Clay, Birds: for a while, normal attacks become homing clay birds.
+Deidara 2 | Exploding Clay, Centipede: for a while, summons a centipede with the same stats as Deidara.
+Deidara 3 | Exploding Clay Clone: hides for a short time and deals damage over a large area.
+Deidara 4 | Art of the Eighteen: Ultimate 1. Rides a clay bird and keeps dropping C1 while moving.
+Deidara 5 | C0, Self-Destruct: Ultimate 2. The ultimate explosion. Deidara dies afterwards. Works on towers.
+Gaara 1 | Power of Shukaku: a sand hand holds and damages enemies.
+Gaara 2 | Sand Hand: summons a sand hand near the enemy for area ninjutsu damage.
+Gaara 3 | Sand Coffin: traps enemies in sand and deals area damage.
+Gaara 4 | Sand Waterfall Funeral: Ultimate 1. Deals area damage and immobilizes enemies.
+Gaara 5 | Kazekage Mode: Ultimate 2. Enters Kazekage mode for a while and unleashes waves of sand.
+Hidan 1 | Curse Ritual: draws a circle and curses all enemy ninja.
+Hidan 2 | Black Spear: a short piercing strike to the front.
+Hidan 3 | Blood Dance: spins the great scythe at high speed for area damage.
+Hidan 4 | Triple Blood Scythe: Ultimate 1. Swings the scythe to drag enemies in and damage them.
+Hidan 5 | Curse, Possessed by Blood: Ultimate 2. Enters curse mode. Inside the ritual circle he reflects all damage, and enemy teammates also take half of it.
+Hinata 1 | Byakugan: raises ninjutsu damage for a short time. Her damage gives enemies no ultimate chakra while active.
+Hinata 2 | Mountain Crusher: short-range ninjutsu damage in front that knocks enemies away.
+Hinata 3 | Gentle Fist, Thirty-Two Palms: holds enemies in front with ninjutsu damage.
+Hinata 4 | Gentle Fist, White Sky Dance: Ultimate 1. Holds and damages enemies in an area.
+Hinata 5 | Twin Lion Fists: Ultimate 2. Shapes chakra into lions for a continuous combo.
+Hiruzen 1 | Earth Style, Mud Wall: raises a wall in front that damages nearby enemies.
+Hiruzen 2 | Shuriken Shadow Clone EX: throws many giant shuriken that damage along their path.
+Hiruzen 3 | Summoning, Adamantine Staff: summons the staff that can turn into Enma.
+Hiruzen 4 | Triple Earth Kick: Ultimate 1. A combo that deals area ninjutsu damage.
+Hiruzen 5 | Reaper Death Seal: Ultimate 2. Summons the Reaper. Its damage ignores defense and invincibility.
+ImmortalSasuke 1 | Chidori Blade EX: dashes in and stuns with ninjutsu damage.
+ImmortalSasuke 2 | Chidori Spear: stuns enemies at mid range in front with ninjutsu damage.
+ImmortalSasuke 3 | Blaze Armor EX: taunts enemies and counterattacks with Kagutsuchi.
+ImmortalSasuke 4 | Amaterasu EX: Ultimate 1. Summons black flames that knock down the nearest enemies at random.
+ImmortalSasuke 5 | Susanoo: Ultimate 2. Summons Susanoo to strike a large area.
+Ino 1 | Boar Kick: dashes in, holding and damaging enemies in an area.
+Ino 2 | Bird Drop: leaps forward and knocks down nearby enemies.
+Ino 3 | Butterfly Dance: a dance-like combo to the front.
+Ino 4 | Genjutsu, Butterfly Burst: Ultimate 1. Traps enemies in an illusion of attacking butterflies.
+Ino 5 | Mind Transfer: Ultimate 2. Takes control of an enemy. Ino earns the rewards for any kills made meanwhile.
+Itachi 1 | Crow Body: dashes in for small-area ninjutsu damage.
+Itachi 2 | Fire Style, Great Fireball: small-area ninjutsu damage in front.
+Itachi 3 | Amaterasu: summons black flames that keep burning anyone who steps on them.
+Itachi 4 | Tsukuyomi: Ultimate 1. Traps enemies in genjutsu with continuous area ninjutsu damage.
+Itachi 5 | Susanoo: Ultimate 2. Summons Susanoo to strike a large area.
+Jiraiya 1 | Needle Guard: small-area ninjutsu damage.
+Jiraiya 2 | Summoning, Food Cart Crush: summons a Mount Myoboku toad that deals damage.
+Jiraiya 3 | Fire Style, Flame Bullet: holds and damages enemies in a small area in front.
+Jiraiya 4 | Blazing Rasengan: Ultimate 1. Dashes in, holding and damaging enemies.
+Jiraiya 5 | Sage Mode: Ultimate 2. Summons the two great sages and enters Sage Mode.
+Jugo 1 | Iron Arm Bind: dashes in and stuns with damage.
+Jugo 2 | Burst Strike: dashes in and stuns with ninjutsu damage.
+Jugo 3 | Axe Burst Strike: the next normal attack deals heavy damage and knocks the enemy down.
+Jugo 4 | Curse Mark Combo: Ultimate 1. Launches enemies into the air for a chain of hits.
+Jugo 5 | Quake Flame: Ultimate 2. Releases his killing intent for instant damage over a large area.
+Kakashi 1 | Thousand Years of Death: seals the enemy's jutsu and deals ninjutsu damage.
+Kakashi 2 | Earth Style, Pakkun: deals ninjutsu damage to anyone who steps on it.
+Kakashi 3 | Sharingan Mode: swaps skills 1 and 2 and slightly raises taijutsu damage.
+Kakashi 4 | Earth Style, Mud Wall EX: Ultimate 1. Raises a dog-faced wall in front that draws attacks for a while.
+Kakashi 5 | Kamui Twin Lightning: Ultimate 2. Keeps casting Lightning Style and sends enemies to another dimension.
+Kakuzu 1 | Bounty Hunter: collects bounties from nearby bodies. Enemy bodies also add 100 max HP and 5 normal attack damage.
+Kakuzu 2 | Heart Theft: grabs enemies with threads. The last hit steals a heart. Holds up to 5 hearts.
+Kakuzu 3 | Earth Style, Iron Skin: takes 25% less damage for a while and returns half of direct attack damage.
+Kakuzu 4 | Elemental Masks: Ultimate 1. Uses 1 heart to summon three masked creatures with Kakuzu's base stats.
+Kakuzu 5 | Earth Grudge: Ultimate 2. Uses 1 heart to revive on the spot with full HP.
+Kankuro 1 | Black Secret, Crow: summons the puppet Crow.
+Kankuro 2 | Black Secret, Six Blades: directs Crow to deal area damage.
+Kankuro 3 | Black Secret, Black Ant: summons Black Ant to hold one enemy.
+Kankuro 4 | Black Secret, Salamander: Ultimate 1. Summons the puppet Salamander.
+Kankuro 5 | Red Secret, Scorpion: Ultimate 2. Summons the puppet of Sasori of the Red Sand.
+Karin 1 | Charm: dashes in and stuns enemies in an area.
+Karin 2 | Kagura Beam: stuns enemies in front with ninjutsu damage.
+Karin 3 | Bad Girl's Punishment: dashes in and stuns with ninjutsu damage.
+Karin 4 | Kagura Jutsu: Ultimate 1. Heals herself and nearby allies for a while.
+Karin 5 | Chakra Chains: Ultimate 2. Strikes continuously with chains.
+Kiba 1 | Man Beast Split: orders Akamaru to act alone.
+Kiba 2 | Fang Over Fang: orders Akamaru to spin into enemies for area damage.
+Kiba 3 | Four Legs: greatly raises normal attack damage and attack speed for a short time.
+Kiba 4 | Inuzuka Style, Twin Fang: Ultimate 1. Dashes in and knocks nearby enemies away.
+Kiba 5 | Inuzuka Style, Wolf Fang: Ultimate 2. Dashes in for ninjutsu damage over a large area.
+Kimimaro 1 | Finger Bullets: holds and damages enemies in a small area in front.
+Kimimaro 2 | Camellia Dance: throws bone blades that damage along their path.
+Kimimaro 3 | Willow Dance: holds enemies in front with ninjutsu damage.
+Kimimaro 4 | Clematis Dance: Ultimate 1. Dashes in with his strongest spear.
+Kimimaro 5 | Bracken Dance: Ultimate 2. Ninjutsu damage over a large area, then Kimimaro leaves the battle.
+Kisame 1 | Water Style, Water Shark Bullet: releases a shark that damages along its path.
+Kisame 2 | Water Style, Five Hungry Sharks: stuns enemies in a medium area in front with ninjutsu damage.
+Kisame 3 | Samehada Unleashed: the next normal attack also gives 65% chakra.
+Kisame 4 | Water Style, Exploding Water: Ultimate 1. Stuns enemies over a large area in front.
+Kisame 5 | Samehada Fusion: Ultimate 2. Ninjutsu damage over a large area in front.
+Konan 1 | Origami Mode: becomes invisible for a while.
+Konan 2 | Paper Javelin: throws a javelin that damages along its path.
+Konan 3 | Paper Shuriken: throws two shuriken that damage along their path.
+Konan 4 | Shikigami Dance: Ultimate 1. Moves along a path and deals area ninjutsu damage.
+Konan 5 | Angel's Paper Rain: Ultimate 2. Launches enemies and damages a large area.
+Lee 1 | Eight Gates: removes the body's chakra limits. Each gate opened raises damage and speed further.
+Lee 2 | Leaf Whirlwind: a two-stage spinning kick that stuns with taijutsu damage.
+Lee 3 | Leaf Gale: a low combo that knocks the enemy away. Needs the Gate of Life open.
+Lee 4 | Primary Lotus: Ultimate 1. Kicks the enemy into the air and slams them down. Needs the Gate of Opening open.
+Lee 5 | Hidden Lotus: Ultimate 2. Pushes the body to its limit for a high-speed combo. Needs the Gate of Life open.
+Minato 1 | Blade of Love: places a marker for Flying Thunder God.
+Minato 2 | Flying Thunder God, Second Step: teleports to the first person the kunai touches and strikes.
+Minato 3 | Yellow Flash Mode: for a while, normal attacks are stronger and teleport behind the enemy.
+Minato 4 | Triple Gale: Ultimate 1. A combo that deals area ninjutsu damage.
+Minato 5 | Space-Time Flash, Zero: Ultimate 2. Throws 6 kunai and chains heavy ninjutsu damage over the area in front.
+Nagato 1 | Outer Path, Rebirth: instantly revives all fallen teammates.
+Nagato 2 | Outer Path, Rebirth: instantly revives all fallen teammates.
+Nagato 3 | Almighty Push EX: ninjutsu damage over a large area. Works on towers.
+Nagato 4 | Planetary Devastation EX: Ultimate 1. Summons several boulders that pull enemies in.
+Nagato 5 | Six Paths of Pain: Ultimate 2. Summons the Six Paths for a group attack.
+Naruto 1 | Rasengan: holds enemies in a small area in front with ninjutsu damage.
+Naruto 2 | Shadow Clone Jutsu: summons clones that fight with taijutsu only.
+Naruto 3 | Wind Style, Shuriken: holds enemies in a medium area in front with ninjutsu damage.
+Naruto 4 | Uzumaki Naruto Combo: Ultimate 1. Launches enemies and keeps holding and damaging them.
+Naruto 5 | Power of the Nine-Tails: Ultimate 2. Nine-Tails chakra for a while, then switches to Sage Mode.
+Neji 1 | Byakugan: raises ninjutsu damage and gives super armor for a short time.
+Neji 2 | Mountain Crusher: stuns and damages enemies in a small area in front.
+Neji 3 | Gentle Fist, Sixty-Four Palms: holds enemies in front with ninjutsu damage.
+Neji 4 | Gentle Fist, Rotation: Ultimate 1. Holds enemies in an area with ninjutsu damage.
+Neji 5 | Gentle Fist, Air Palm: Ultimate 2. A continuous combo that knocks enemies away.
+Orochimaru 1 | Kusanagi Style: short-range ninjutsu damage in front.
+Orochimaru 2 | Fierce Snake Step: dashes in, holding and damaging enemies in an area.
+Orochimaru 3 | Shadow Snake Hands: releases snakes that drag enemies and push them back.
+Orochimaru 4 | Eight Branches: Ultimate 1. Turns into a white snake and restores all HP.
+Orochimaru 5 | Triple Rashomon: Ultimate 2. Summons the Rashomon gates for a triple strike.
+Pain 1 | Rinnegan Mode: greatly raises ninjutsu damage for a short time.
+Pain 2 | Universal Pull: pulls in enemies at mid range in front.
+Pain 3 | Almighty Push: ninjutsu damage over a medium area. Works on towers.
+Pain 4 | Planetary Devastation: Ultimate 1. Summons a boulder that pulls enemies in.
+Pain 5 | Audience with the Six Paths: Ultimate 2. Takes back the power of Pain and awakens as Nagato.
+RikudoNaruto 1 | Planet Rasengan: teleports behind the enemy and stuns them.
+RikudoNaruto 2 | Shadow Clone Jutsu EX: summons clones that attack with Rasengan Barrage.
+RikudoNaruto 3 | Tailed Beast Rasenshuriken: throws a fast, homing shuriken of Nine-Tails chakra.
+RikudoNaruto 4 | Tailed Beast Flash Bomb: Ultimate 1. Naruto rushes forward at high speed for area ninjutsu damage.
+RikudoNaruto 5 | Kurama Mode: Ultimate 2. Fully syncs with Kurama and summons him to destroy any enemy he meets.
+SageJiraiya 1 | Wild Lion's Mane: dashes a short way forward and deals damage.
+SageJiraiya 2 | Earth Style, Swamp of the Underworld: creates a swamp that traps enemies.
+SageJiraiya 3 | Toad Oil Flame Bullet Plus: ninjutsu damage over a medium area in front.
+SageJiraiya 4 | Ultra-Big Ball Rasengan: Ultimate 1. Launches enemies and strikes with Rasengan.
+SageJiraiya 5 | Sage Art, Goemon: Ultimate 2. Ninjutsu damage over a large area in front.
+SageNaruto 1 | Sage Art, Giant Rasengan: stuns enemies in a small area in front.
+SageNaruto 2 | Shadow Clone Jutsu: summons clones that attack with Rasengan.
+SageNaruto 3 | Sage Art, Rasenshuriken: throws a wind shuriken that deals area damage.
+SageNaruto 4 | Sage Art, Rasengan Barrage: Ultimate 1. Launches enemies and keeps holding and damaging them.
+SageNaruto 5 | Tailed Beast Mode: Ultimate 2. For a while, normal attacks break guard. When it ends, he enters... ???
+Sai 1 | Ink Sketch: normal attacks become Super Beast Scroll, Snakes.
+Sai 2 | Super Beast Scroll, Tiger: summons a tiger that explodes for heavy area damage.
+Sai 3 | Ink Blade Scroll: Ultimate 1. Launches enemies and triggers Super Beast Scroll, Eagle.
+Sai 4 | Scout Mode: rides an ink bird and keeps releasing Super Beast Scroll, Mice.
+Sai 5 | Super Beast Scroll, All Creation: Ultimate 2. Keeps charging through enemies for damage.
+Sakura 1 | Medical Ninjutsu: restores HP for a short time.
+Sakura 2 | Cherry Blossom Impact: small-area ninjutsu damage.
+Sakura 3 | Brute Force Mode: greatly raises normal attack damage for a while.
+Sakura 4 | Cherry Blossom Dance: Ultimate 1. Launches enemies and deals ninjutsu damage over a medium area.
+Sakura 5 | Hundred Healings: Ultimate 2. A combo that deals area damage.
+Sasuke 1 | Chidori Blade: dashes forward, holding and damaging enemies in a small area.
+Sasuke 2 | Chidori: dashes in and stuns enemies in an area with ninjutsu damage.
+Sasuke 3 | Lightning Armor: taunts enemies and counterattacks with Chidori Stream.
+Sasuke 4 | Lightning Style, Kirin: Ultimate 1. Launches enemies and deals area ninjutsu damage.
+Sasuke 5 | Eternal Mode: Ultimate 2. After the curse mark, opens the Eternal Mangekyo Sharingan.
+Shikamaru 1 | Strategist: thinks for a moment and gains some chakra.
+Shikamaru 2 | Shadow Sewing: deals ninjutsu damage to distant enemies and slows them.
+Shikamaru 3 | Shadow Neck Bind: holds the enemy for a long time with continuous damage.
+Shikamaru 4 | Shadow Chakra Blades: Ultimate 1. Throws Asuma's chakra blades.
+Shikamaru 5 | Exploding Shadow: Ultimate 2. Immobilizes enemies, then sets off paper bombs.
+Shino 1 | Secret Art, Insect Call: normal attacks summon parasitic insects for a short time.
+Shino 2 | Secret Art, Insect Clone: summons a clone that chases enemies and limits their movement.
+Shino 3 | Secret Art, Insect Wall: summons a wall of insects that knocks enemies away.
+Shino 4 | Secret Art, Insect Sphere: Ultimate 1. Releases a mass of insects that repels enemies with ninjutsu damage.
+Shino 5 | Secret Art, Insect Tornado: Ultimate 2. Releases a tornado of insects for continuous ninjutsu damage.
+Suigetsu 1 | Great Water Arm: dashes in for small-area ninjutsu damage.
+Suigetsu 2 | Cleaver Shuriken: throws the great blade, interrupting enemies and damaging along its path.
+Suigetsu 3 | Water Cleaver: the next normal attack deals heavy damage.
+Suigetsu 4 | Water Style, Water Gun: Ultimate 1. Fires a bullet that damages along its path.
+Suigetsu 5 | Triple Water Slash: Ultimate 2. A water combo with the great blade.
+Tenten 1 | Ninja Tool, Iron Bomb: summons an iron ball that explodes.
+Tenten 2 | Ninja Tool, Twin Blades: throws two blades that damage along their path.
+Tenten 3 | Ninja Tool, Rapid Shuriken: throws shuriken quickly for a short time.
+Tenten 4 | Ninja Tool, Rising Dragon: Ultimate 1. Attacks with close-range weapons.
+Tenten 5 | Ninja Tool, Twin Rising Dragons: Ultimate 2. Releases a mass of ninja tools that damage an area.
+Tobi 1 | Spinning Rampage: spins at high speed, dashing into enemies and dragging them along.
+Tobi 2 | Land Mines: throws 2 mines that knock enemies down.
+Tobi 3 | Phasing: for a while, ignores all attacks while moving, standing still or using normal attacks.
+Tobi 4 | Kamui: Ultimate 1. Teleports to an enemy and pulls them into another dimension.
+Tobi 5 | Kamui Flame Formation: Ultimate 2. Unleashes Fire Style and sends enemies to another dimension.
+Tobirama 1 | Shadow Clone Flying Thunder God: summons a clone and teleports an enemy in front of him.
+Tobirama 2 | Water Style, Water Shockwave: sprays a high-pressure jet that pushes enemies back.
+Tobirama 3 | Water Style, Water Dragon Bullet: ninjutsu damage over a medium area in front.
+Tobirama 4 | Triple Torrent Kick: Ultimate 1. A combo that deals area ninjutsu damage.
+Tobirama 5 | Whirlpool Blade: Ultimate 2. A Flying Thunder God combo that releases a whirlpool.
+Tsunade 1 | Monster Strength Fist: several hits of small-area ninjutsu damage.
+Tsunade 2 | Body Pathway Derangement: dashes forward and slows enemies for a short time.
+Tsunade 3 | Summoning, Katsuyu: summons a dividing slug that heals allied frogs.
+Tsunade 4 | Triple Strength Combo: Ultimate 1. A combo that deals area ninjutsu damage.
+Tsunade 5 | Creation Rebirth: Ultimate 2. Greatly raises healing and attack power.

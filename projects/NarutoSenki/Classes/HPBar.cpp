@@ -64,7 +64,7 @@ void HPBar::loseHP(float percent)
 
 	if (percent <= 0)
 	{
-		CharacterBase *_slayer = _delegate->_slayer;
+		RefPtr<CharacterBase> _slayer = _delegate->_slayer;
 		CharacterBase *currentSlayer;
 
 		if (_delegate->isFlog())

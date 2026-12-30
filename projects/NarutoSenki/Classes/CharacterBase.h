@@ -52,8 +52,8 @@ public:
 	PROP_UInt(_coin, Coin);
 
 
-	CharacterBase*			_slayer;
-	CharacterBase*			_sticker;
+	RefPtr<CharacterBase>	_slayer; // may be removed before we die (e.g. clones)
+	RefPtr<CharacterBase>	_sticker;
 	RefPtr<CharacterBase>	_mainTarget;
 
 	bool				isHurtingTower;
@@ -77,8 +77,8 @@ public:
 	Effect*				_powerBuffEffect;
 	Effect*				_skillBuffEffect;
 	Sprite*				_dehealBuffEffect;
-	Effect*				_healItemEffect;
-	Effect*				_speedItemEffect;
+	RefPtr<Effect>		_healItemEffect; // removes itself when its animation ends
+	RefPtr<Effect>		_speedItemEffect;
 	float				_buffStartTime;
 	float				_debuffStartTime;
 	VPROP(int, _knockLength, KnockLength);
@@ -154,9 +154,9 @@ public:
 	VPROP(Vec2, _spawnPoint, SpawnPoint);
 
 
-	VPROP(CharacterBase*, _master, Master);
+	VPROP_PTR(CharacterBase, _master, Master); // may be replaced while its clones are still here
 	VPROP(CharacterBase*, _controller, Controller);
-	VPROP(CharacterBase*, _secmaster, SecMaster);
+	VPROP_PTR(CharacterBase, _secmaster, SecMaster);
 
 	PROP_REF(string,_attackType,AttackType);
 	uint32_t		_attackValue;
@@ -344,28 +344,40 @@ public:
 	bool				_isCanOugis1;
 	bool				_isCanOugis2;
 
-	CCArray*			idleArray;
-	CCArray*			walkArray;
-	CCArray*			hurtArray;
-	CCArray*			airHurtArray;
-	CCArray*			knockDownArray;
-	CCArray*			floatArray;
-	CCArray*			deadArray;
-	CCArray*			nattackArray;
-	CCArray*			skill1Array;
-	CCArray*			skill2Array;
-	CCArray*			skill3Array;
-	CCArray*			skill4Array;
-	CCArray*			skill5Array;
+	// Not every fighter has every special animation, and all of these are released on cleanup
+	CCArray*			idleArray = nullptr;
+	CCArray*			walkArray = nullptr;
+	CCArray*			hurtArray = nullptr;
+	CCArray*			airHurtArray = nullptr;
+	CCArray*			knockDownArray = nullptr;
+	CCArray*			floatArray = nullptr;
+	CCArray*			deadArray = nullptr;
+	CCArray*			nattackArray = nullptr;
+	CCArray*			skill1Array = nullptr;
+	CCArray*			skill2Array = nullptr;
+	CCArray*			skill3Array = nullptr;
+	CCArray*			skill4Array = nullptr;
+	CCArray*			skill5Array = nullptr;
 
-	CCArray*			skillSPC1Array;
-	CCArray*			skillSPC2Array;
-	CCArray*			skillSPC3Array;
-	CCArray*			skillSPC4Array;
-	CCArray*			skillSPC5Array;
+	CCArray*			skillSPC1Array = nullptr;
+	CCArray*			skillSPC2Array = nullptr;
+	CCArray*			skillSPC3Array = nullptr;
+	CCArray*			skillSPC4Array = nullptr;
+	CCArray*			skillSPC5Array = nullptr;
 
 
 	virtual void		dealloc();
+	// Called when we are removed, often in the middle of our own damage or attack code
+	void				cleanup() override
+	{
+		Sprite::cleanup();
+		// Stay alive until the end of the frame
+		retain();
+		autorelease();
+		// Two characters must not keep each other alive
+		_slayer = nullptr;
+		_sticker = nullptr;
+	}
 	virtual void		reborn(float dt);
 
 
@@ -404,6 +416,7 @@ public:
 	void				setSkillEffect(const string &type);
 	// void				setItemEffect(const string &type);
 	void				setDamgeEffect(const string &type);
+	void				setImpactEffect(bool isHeavy, bool isFromRight);
 	void				setMonAttack(int skillNum);
 	void				setTransform();
 	void				setOugis();

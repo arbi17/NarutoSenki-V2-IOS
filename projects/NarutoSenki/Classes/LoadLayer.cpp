@@ -211,7 +211,8 @@ void LoadLayer::perloadCharIMG(const string &name)
 
 void LoadLayer::unloadCharIMG(CharacterBase *c)
 {
-	if (c == nullptr || c->isClone() || c->isSummon())
+	// Guardians have no sheet in Unit/Ninja; GameLayer::onLeft unloads theirs.
+	if (c == nullptr || c->isClone() || c->isSummon() || c->isGuardian())
 	{
 		return;
 	}

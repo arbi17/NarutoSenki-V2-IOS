@@ -1,6 +1,7 @@
 #include "Effect.h"
 #include "CharacterBase.h"
 #include "GameLayer.h"
+#include <algorithm>
 #include <functional>
 #include <unordered_map>
 #include <unordered_set>
@@ -23,6 +24,14 @@ bool Effect::init(const string &name, CharacterBase *attacker)
 	static const std::unordered_set<string> kHitMajor = {"l_hit", "f_hit", "f2_hit", "c_hit", "o_hit", "o2_hit", "ob_hit", "ab_hit", "ac_hit", "ct_hit", "ts_hit", "s_hit"};
 	static const std::unordered_set<string> kHitBlue = {"bl_hit", "bc_hit", "bf_hit", "sl_hit"};
 
+	// normal attack hits from a fighter, drawn 1:1 at chest height
+	if (name == "impact_light" || name == "impact_heavy")
+	{
+		runAnim(name + "_", name == "impact_heavy" ? 5 : 4, 20, false);
+		float hitHeight = std::max(16.0f, std::min(at->getContentSize().height / 2, 40.0f));
+		setPosition(Vec2(at->getPositionX(), at->getPositionY() + hitHeight));
+		return true;
+	}
 	if (kHitMinor.count(name) > 0)
 	{
 		runAnim("red_damge_", 3, 14, false);
@@ -126,7 +135,9 @@ FiniteTimeAction *Effect::createEffectAnimation(const string &file, size_t frame
 	}
 	else
 	{
-		auto call = CallFunc::create(std::bind(&Effect::removeEffect, this));
+		// Keep the character alive until the effect ends, a clone may be removed first
+		RefPtr<CharacterBase> owner(at);
+		auto call = CallFunc::create([this, owner]() { removeEffect(); });
 		return newSequence(animAction, call);
 	}
 }

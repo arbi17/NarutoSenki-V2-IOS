@@ -1463,7 +1463,14 @@ void CharacterBase::setDamage(CharacterBase *attacker, const string &effectType,
 		}
 		else if (attacker->isNotFlog())
 		{
-			setDamgeEffect(effectType);
+			// Only a fighter's own normal attack uses the new impact; skills, projectiles and summons keep theirs
+			bool isNormalHit = attacker->_state == State::NATTACK &&
+							   (attacker->isPlayerOrCom() || attacker->isClone()) &&
+							   (effectType == "n_hit" || effectType == "l_hit");
+			if (isNormalHit)
+				setImpactEffect(effectType == "l_hit", attacker->getPositionX() > getPositionX());
+			else
+				setDamgeEffect(effectType);
 		}
 	}
 }
@@ -1561,6 +1568,19 @@ void CharacterBase::setDamgeEffect(const string &type)
 			damageEffectCount++;
 		}
 	}
+}
+
+void CharacterBase::setImpactEffect(bool isHeavy, bool isFromRight)
+{
+	if (damageEffectCount >= 2)
+		return;
+
+	Effect *ef = Effect::create(isHeavy ? "impact_heavy" : "impact_light", this);
+	ef->setFlipX(isFromRight);
+	// start on the side the hit came from
+	ef->setPositionX(ef->getPositionX() + (isFromRight ? 6 : -6));
+	getGameLayer()->damageEffectBatch->addChild(ef, 5000);
+	damageEffectCount++;
 }
 
 void CharacterBase::setSkillEffect(const string &type)
@@ -2754,7 +2774,7 @@ void CharacterBase::setBullet(const string &bulletName)
 	auto bullet = Bullet::create();
 	bullet->setID(bulletName, Role::Bullet, _group);
 	bullet->idle();
-	bullet->_master = _master ? _master : this;
+	bullet->_master = _master ? _master.get() : this;
 
 	if (_isFlipped)
 	{

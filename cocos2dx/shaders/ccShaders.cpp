@@ -51,6 +51,11 @@ const GLchar * ccPositionTextureA8Color_vert =
 #include "ccShader_PositionTextureA8Color_vert.h"
 
 //
+const GLchar * ccPositionTextureColorSharp_frag =
+#include "ccShader_PositionTextureColorSharp_frag.h"
+const GLchar * ccPositionTextureColorSharp_vert =
+#include "ccShader_PositionTextureColorSharp_vert.h"
+
 const GLchar * ccPositionTextureColor_frag =
 #include "ccShader_PositionTextureColor_frag.h"
 const GLchar * ccPositionTextureColor_vert =

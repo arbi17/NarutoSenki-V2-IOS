@@ -15,6 +15,9 @@
 			<f>Kiba_Idle_002</f>
 			<e type="setDelay">10</e>
 			<f>Kiba_Idle_003</f>
+			<e type="setDelay">10</e>
+			<f>Kiba_Idle_002</f>
+			<e type="setDelay">10</e>
 		</frame>
 	</action>
 
@@ -25,6 +28,7 @@
 			<f>Kiba_Walk_03</f>
 			<f>Kiba_Walk_04</f>
 			<f>Kiba_Walk_05</f>
+			<f>Kiba_Walk_06</f>
 		</frame>
 	</action>
 

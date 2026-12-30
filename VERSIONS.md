@@ -1,0 +1,33 @@
+# Test build history
+
+One entry per test build. The version is shown in the bottom right corner of the main menu.
+Each IPA is named by version and commit, and the build stops if its files differ from that commit.
+
+## v0.2.0 (2026-12-30)
+
+- **Branch:** `release/0.2.0`. The commit is the one in the IPA's name.
+- **Status:** waiting for the iPhone test.
+- **Base:** v0.1.0 (`a2a64e0`)
+
+| Pull request | Commit | Change |
+|---|---|---|
+| #2 | `544a7e7` | Idle and running animations: Naruto, Kiba, Shino, Ino |
+| #3 | `95974dd` | Pixel-art impact effect for normal attacks |
+| #4 | `1497687` | English interface |
+| #5 | `b423ee6` | Crisp towers, frogs and backgrounds |
+| #6 | `0db69f1` | Idle and running animations: 14 more fighters |
+| #7 | `8c860f2` | Crash on return to the menu after a guardian appeared |
+| #9 | `0f7eb9b` | IPAs only from release branches or by hand |
+| #10 | `0024777` | Random crashes in battle and on return to the menu |
+
+**Not included:** #8 (credits list) and #11 (bot difficulty and attack canceling).
+
+**Tested by Arbi:** not yet.
+
+## v0.1.0 (2026-12-30)
+
+- **Commit:** built from `49cade6`, merged as `a2a64e0` with identical files. Actions run 52661661568.
+- **Included:** #1 (Sai's skill sheet, saves for newer fighters, asset check).
+- **Shown in the game as:** v 2.10
+- **Tested by Arbi:** yes, on iPhone. No problems in the first test.
+- **Reported later:** the main menu broke after winning a match (fixed in v0.2.0, #7 and #10), towers, frogs and backgrounds looked soft (#5), mixed languages (#4), bots too hard (planned, #11).

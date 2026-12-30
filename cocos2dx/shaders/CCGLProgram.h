@@ -63,6 +63,7 @@ enum {
 
 #define kCCShader_PositionTextureColor              "ShaderPositionTextureColor"
 #define kCCShader_PositionTextureColorAlphaTest     "ShaderPositionTextureColorAlphaTest"
+#define kCCShader_PositionTextureColorSharp         "ShaderPositionTextureColorSharp"
 #define kCCShader_PositionColor                     "ShaderPositionColor"
 #define kCCShader_PositionTexture                   "ShaderPositionTexture"
 #define kCCShader_PositionTexture_uColor            "ShaderPositionTexture_uColor"
