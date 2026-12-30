@@ -98,6 +98,7 @@ public:
 	SpriteBatchNode *shadowBatch;
 
 	bool init();
+	void visit();
 	void initTileMap();
 	void initHeros();
 	void initFlogs();

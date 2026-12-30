@@ -7,6 +7,7 @@ public:
 	Sprite *bgMap;
 
 	void initBg(int mapId);
+	void visit();
 
 	CREATE_FUNC(BGLayer);
 };

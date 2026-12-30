@@ -395,7 +395,11 @@ void CCSpriteBatchNode::draw(void)
         return;
     }
 
-    CC_NODE_DRAW_SETUP();
+    ccGLEnable(m_eGLServerState);
+    if (!CCShaderCache::sharedShaderCache()->useSharpProgram(getShaderProgram(), m_pobTextureAtlas->getTexture()))
+    {
+        CC_NODE_DRAW_SETUP();
+    }
 
     arrayMakeObjectsPerformSelector(m_pChildren, updateTransform, CCSprite*);
 
