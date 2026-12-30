@@ -1,10 +1,16 @@
 name: iOS IPA
 on:
   push:
-    branches: [ios-port]
+    branches: [ios-port, 'release/**']
   pull_request:
     branches: [ios-port]
   workflow_dispatch:
+    inputs:
+      runner:
+        description: Mac runner type. Try the other one if GitHub is out of this one.
+        type: choice
+        options: [macos-15-intel, macos-15]
+        default: macos-15-intel
 permissions:
   contents: read
 concurrency:
@@ -19,12 +25,10 @@ jobs:
         run: python3 tools/validate_assets.py
   build:
     needs: assets
-    # Two runner types, because GitHub is sometimes out of one of them.
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [macos-15-intel, macos-15]
-    runs-on: ${{ matrix.os }}
+    # Pull requests and ios-port only get the asset check. An IPA is built for a
+    # release branch or when someone starts the workflow by hand.
+    if: github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/heads/release/')
+    runs-on: ${{ inputs.runner || 'macos-15-intel' }}
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
@@ -42,7 +46,7 @@ jobs:
           path: |
             projects/NarutoSenki/proj.ios/build/LuaJIT
             projects/NarutoSenki/proj.ios/build/audio
-          key: ios-deps-${{ matrix.os }}-${{ hashFiles('projects/NarutoSenki/Resources/Audio/**') }}-1
+          key: ios-deps-${{ runner.arch }}-${{ hashFiles('projects/NarutoSenki/Resources/Audio/**') }}-1
       - name: Build
         run: |
           set -o pipefail
@@ -51,9 +55,12 @@ jobs:
         if: failure()
         run: |
           grep -nE 'error:|Undefined symbols|referenced from|ld: |FAILED' build.log | head -300 || tail -80 build.log
+      - name: Check the IPA matches this commit
+        id: ipa
+        run: python3 tools/check_ipa.py projects/NarutoSenki/proj.ios/out/NarutoSenki-unsigned.ipa "$GITHUB_SHA"
       - uses: actions/upload-artifact@v4
         if: success()
         with:
-          name: NarutoSenki-unsigned-ipa-${{ matrix.os }}
+          name: NarutoSenki-${{ steps.ipa.outputs.name }}
           path: projects/NarutoSenki/proj.ios/out/NarutoSenki-unsigned.ipa
-          retention-days: 14
+          retention-days: 30
