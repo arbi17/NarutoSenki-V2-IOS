@@ -1,6 +1,7 @@
 #include "ActionButton.h"
 #include "CharacterBase.h"
 #include "HudLayer.h"
+#include "UI/Battle/BattleUI.hpp"
 
 ActionButton::ActionButton()
 {
@@ -47,24 +48,31 @@ void ActionButton::setIcon(const string &szImage)
 		return;
 	// Keeps the size and touch area of the button
 	setDisplayFrame(frame);
+}
 
-	if (_hdIcon)
+void ActionButton::addFrame()
+{
+	auto add = [this](const char *name, int zOrder)
 	{
-		_hdIcon->removeFromParent();
-		_hdIcon = nullptr;
-	}
-	auto hdFrame = cache->spriteFrameByName(("HD_" + szImage).c_str());
-	if (hdFrame == nullptr)
+		auto frame = BattleUI::sprite(name);
+		frame->setPosition(Vec2(getContentSize().width / 2, getContentSize().height / 2));
+		addChild(frame, zOrder);
+	};
+
+	if (_abType == NAttack || _abType == GearBtn)
+	{
+		add(_abType == NAttack ? "battle_attack.png" : "battle_gear.png", -1);
+		_isReplaced = true;
 		return;
-	_hdIcon = Sprite::createWithSpriteFrame(hdFrame);
-	_hdIcon->setAnchorPoint(Vec2(0, 0));
-	_hdIcon->setScale(getContentSize().width / _hdIcon->getContentSize().width);
-	addChild(_hdIcon, -1);
+	}
+	if (_abType == Item1 || _abType == GearItem)
+		add("battle_plate.png", -1);
+	add(_abType == OUGIS1 || _abType == OUGIS2 ? "battle_ring_charge.png" : "battle_ring.png", 1);
 }
 
 void ActionButton::draw()
 {
-	if (_hdIcon == nullptr)
+	if (!_isReplaced)
 		Sprite::draw();
 }
 
@@ -272,14 +280,14 @@ void ActionButton::beganAnimation(bool isLock)
 			cdLabel->removeFromParent();
 			unschedule(schedule_selector(ActionButton::updateCDLabel));
 		}
-		cdLabel = CCLabelBMFont::create(to_cstr(getCD() / 1000), Fonts::Default);
+		cdLabel = CCLabelBMFont::create(to_cstr(getCD() / 1000), BattleUI::kFont);
 
 #if !TOUCH_HUD
-		cdLabel->setScale(0.3f);
+		cdLabel->setScale(15 / 36.0f);
 		cdLabel->setPosition(Vec2(getPositionX() + getContentSize().width * getScale() / 2,
 								  getPositionY() + getContentSize().height * getScale() / 2));
 #else
-		cdLabel->setScale(0.4f);
+		cdLabel->setScale(20 / 36.0f);
 		cdLabel->setPosition(Vec2(getPositionX() + getContentSize().width / 2,
 								  getPositionY() + getContentSize().height / 2));
 #endif
@@ -295,7 +303,7 @@ void ActionButton::beganAnimation(bool isLock)
 
 void ActionButton::watchPrice()
 {
-	costLabel = CCLabelBMFont::create(format("{} coins", _cost).c_str(), "Fonts/pixel.fnt");
+	costLabel = CCLabelBMFont::create(format("{} coins", _cost).c_str(), BattleUI::kFont);
 	costLabel->setScale(11 / 36.0f);
 	costLabel->setColor(ccc3(255, 206, 74));
 	costLabel->setPosition(Vec2(getPositionX() + getContentSize().width * getScale() / 2, getPositionY() - 5));
@@ -385,8 +393,8 @@ void ActionButton::setMarkSprite(const char *mark)
 	{
 		if (getGameLayer()->_enableGear)
 		{
-			gearSign = Sprite::createWithSpriteFrameName("gearsign.png");
-			gearSign->setPosition(Vec2(getPositionX() + 17, getPositionY() + 17));
+			gearSign = BattleUI::sprite("battle_gear_add.png");
+			gearSign->setPosition(Vec2(getPositionX() + 18, getPositionY() + 18));
 			_delegate->addChild(gearSign, 500);
 		}
 	}
@@ -400,21 +408,21 @@ void ActionButton::setOugisMark()
 	_delegate->addChild(ougismarkSprite, 500);
 	if (_abType == OUGIS1)
 	{
-		lockLabel1 = CCLabelBMFont::create("LV2", Fonts::Default);
+		lockLabel1 = CCLabelBMFont::create("LV2", BattleUI::kFont);
 	}
 	else
 	{
-		lockLabel1 = CCLabelBMFont::create("LV4", Fonts::Default);
+		lockLabel1 = CCLabelBMFont::create("LV4", BattleUI::kFont);
 	}
 
 #if !TOUCH_HUD
 	ougismarkSprite->setScale(DESKTOP_UI_SCALE);
 
-	lockLabel1->setScale(0.3f);
+	lockLabel1->setScale(12 / 36.0f);
 	lockLabel1->setPosition(Vec2(getPositionX() + getContentSize().width * getScale() / 2,
 								 getPositionY() + getContentSize().height * getScale() / 2));
 #else
-	lockLabel1->setScale(0.4f);
+	lockLabel1->setScale(15 / 36.0f);
 	lockLabel1->setPosition(Vec2(getPositionX() + getContentSize().width / 2,
 								 getPositionY() + getContentSize().height / 2));
 #endif

@@ -1,5 +1,6 @@
 #include "JoyStick.h"
 #include "HudLayer.h"
+#include "UI/Battle/BattleUI.hpp"
 
 bool JoyStick::init()
 {
@@ -19,7 +20,20 @@ bool JoyStick::init()
 	_joyStickControl->setPosition(_defaultPotion);
 	addChild(_joyStickControl);
 
+	// The game's pictures keep the sizes, these are what is seen
+	for (auto part : {(Sprite *)this, _joyStickControl})
+	{
+		auto art = BattleUI::sprite(part == this ? "battle_stick_base.png" : "battle_stick.png");
+		art->setPosition(Vec2(part->getContentSize().width / 2, part->getContentSize().height / 2));
+		part->addChild(art, -1);
+	}
+	_joyStickControl->setOpacity(0);
+
 	return true;
+}
+
+void JoyStick::draw()
+{
 }
 
 void JoyStick::onEnter()
