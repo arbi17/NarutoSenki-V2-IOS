@@ -320,7 +320,7 @@ void CharacterBase::update(float dt)
 		{
 			if (isNotGuardian())
 			{
-				if (isKonohaGroup() && getPositionX() <= 11 * 32)
+				if (isKonohaGroup() && getPositionX() <= kBaseGroundWidth)
 				{
 					_isHealing = true;
 					if (getHpPercent() < 1.0f)
@@ -328,7 +328,7 @@ void CharacterBase::update(float dt)
 						scheduleOnce(schedule_selector(CharacterBase::setRestore), 1.0f);
 					}
 				}
-				else if (isAkatsukiGroup() && getPositionX() >= 85 * 32)
+				else if (isAkatsukiGroup() && getPositionX() >= kMapWidth - kBaseGroundWidth)
 				{
 					_isHealing = true;
 					if (getHpPercent() < 1.0f)
@@ -1341,6 +1341,9 @@ void CharacterBase::setDamage(CharacterBase *attacker, const string &effectType,
 	CharacterBase *owner = attacker->getSecMaster() ? attacker->getSecMaster() : (attacker->getMaster() ? attacker->getMaster() : attacker);
 	if (owner->_masteryStep > 0 && !(attacker == owner && attacker->_state == State::NATTACK))
 		attackValue += attackValue * kMasteryDamagePercent * owner->_masteryStep / 100;
+
+	if (isTower())
+		attackValue += attackValue * getGameLayer()->getTowerDamageBonus(owner) / 100;
 
 	_slayer = attacker;
 	CharacterBase *currentAttacker;

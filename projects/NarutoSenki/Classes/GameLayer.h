@@ -100,6 +100,8 @@ public:
 	bool init();
 	void visit();
 	void initTileMap();
+	void markHealingGround();
+	int getTowerDamageBonus(CharacterBase *attacker);
 	void initHeros();
 	void initFlogs();
 	void initTower();

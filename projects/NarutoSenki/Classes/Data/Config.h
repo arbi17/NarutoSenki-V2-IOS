@@ -17,6 +17,16 @@ extern int Cheats;
 #define kComCount 5
 #define MapPosCount 3
 
+// Width of the ground behind each base, where fighters appear and heal
+#define kBaseGroundWidth 160
+#define kMapWidth 3072
+
+// Extra damage to towers, in percent
+#define kTowerDamagePerLevel 10	 // for each level of the attacker above 1
+#define kTowerDamagePerMinute 30 // for each minute after kTowerDamageFrom
+#define kTowerDamageFrom 6		 // minutes
+#define kTowerDamageTimeMax 300
+
 // UI
 
 // Layer order

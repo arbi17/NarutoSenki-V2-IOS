@@ -24,12 +24,12 @@
   </data>
  </layer>
  <objectgroup name="object" width="96" height="10">
-  <object name="SpawnPoint01" x="352" y="160" width="32" height="32"/>
-  <object name="SpawnPoint02" x="352" y="256" width="32" height="32"/>
-  <object name="SpawnPoint03" x="304" y="208" width="32" height="32"/>
-  <object name="SpawnPoint04" x="2688" y="160" width="32" height="32"/>
-  <object name="SpawnPoint05" x="2736" y="208" width="32" height="32"/>
-  <object name="SpawnPoint06" x="2688" y="256" width="32" height="32"/>
+  <object name="SpawnPoint01" x="112" y="160" width="32" height="32"/>
+  <object name="SpawnPoint02" x="112" y="256" width="32" height="32"/>
+  <object name="SpawnPoint03" x="100" y="208" width="32" height="32"/>
+  <object name="SpawnPoint04" x="2960" y="160" width="32" height="32"/>
+  <object name="SpawnPoint05" x="2972" y="208" width="32" height="32"/>
+  <object name="SpawnPoint06" x="2960" y="256" width="32" height="32"/>
  </objectgroup>
  <objectgroup name="meta" width="96" height="10">
   <object name="KonohaTower2" x="1056" y="144" width="96" height="128">

@@ -220,6 +220,52 @@ void GameLayer::initTileMap()
 	mapId = random(mapCount) + 1;
 	currentMap = TMXTiledMap::create(GetMapPath(mapId));
 	addChild(currentMap, kMapOrder);
+	markHealingGround();
+}
+
+// Outline the ground behind the player's own base, where fighters appear and heal
+void GameLayer::markHealingGround()
+{
+	const float width = kBaseGroundWidth - 4;
+	const float height = currentMap->getTileSize().height * 5.5f - 4;
+	const float px = 2;
+
+	auto ground = Node::create();
+	auto add = [&](const ccColor4B &color, float x, float y, float w, float h)
+	{
+		auto part = LayerColor::create(color, w, h);
+		part->setPosition(Vec2(x, y));
+		ground->addChild(part);
+		return part;
+	};
+	auto frame = [&](const ccColor4B &color, float inset, float size)
+	{
+		add(color, inset, inset, width - inset * 2, size);
+		add(color, inset, height - inset - size, width - inset * 2, size);
+		add(color, inset, inset + size, size, height - (inset + size) * 2);
+		add(color, width - inset - size, inset + size, size, height - (inset + size) * 2);
+	};
+
+	auto glow = add(ccc4(70, 220, 90, 46), 0, 0, width, height);
+	glow->runAction(RepeatForever::create(newSequence(CCFadeTo::create(1.2f, 22), CCFadeTo::create(1.2f, 46))));
+	frame(ccc4(12, 60, 28, 200), 0, px * 3);
+	frame(ccc4(86, 232, 104, 255), px, px);
+
+	ground->setPosition(Vec2(playerGroup == Group::Konoha ? 2 : kMapWidth - kBaseGroundWidth + 2, 2));
+	addChild(ground, kMapOrder + 1);
+}
+
+// Extra damage to towers in percent: grows with the attacker's level, and late in the match
+int GameLayer::getTowerDamageBonus(CharacterBase *attacker)
+{
+	int bonus = 0;
+	if (attacker->isPlayerOrCom() && attacker->isNotGuardian())
+		bonus += kTowerDamagePerLevel * (int(attacker->getLV()) - 1);
+
+	float late = _minute + _second / 60.0f - kTowerDamageFrom;
+	if (late > 0)
+		bonus += MIN(kTowerDamageTimeMax, int(kTowerDamagePerMinute * late));
+	return bonus;
 }
 
 void GameLayer::initGard()
@@ -993,7 +1039,7 @@ void GameLayer::invokeAllCallbacks()
 Vec2 GameLayer::getCustomSpawnPoint(HeroData &data)
 {
 	data.isInit = true;
-	return data.group == Group::Konoha ? Vec2(432, 80) : Vec2(2608, 80);
+	return data.group == Group::Konoha ? Vec2(150, 150) : Vec2(kMapWidth - 150, 150);
 }
 
 void GameLayer::clearAllFlogsMainTarget(CharacterBase *target)
