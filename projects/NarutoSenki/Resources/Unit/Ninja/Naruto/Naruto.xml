@@ -10,10 +10,13 @@
 			<p type="cd">224</p>
 		</data>
 		<frame>
+			<f>Naruto_Idle_004</f>
 			<f>Naruto_Idle_001</f>
 			<f>Naruto_Idle_002</f>
 			<f>Naruto_Idle_003</f>
-			<f>Naruto_Idle_004</f>
+			<f>Naruto_Idle_003</f>
+			<f>Naruto_Idle_002</f>
+			<f>Naruto_Idle_001</f>
 		</frame>
 	</action>
 
