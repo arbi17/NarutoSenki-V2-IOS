@@ -310,8 +310,8 @@ void GameOver::listResult()
 		extraLabel->setPosition(Vec2(coinBG->getPositionX() + 68, coinBG->getPositionY() + 3));
 		addChild(extraLabel, 7);
 
-		auto rewardCoin = to_cstr(rewardNum);
-		auto rewardLabel = CCLabelBMFont::create(rewardCoin, Fonts::Yellow);
+		auto rewardCoin = std::to_string(rewardNum);
+		auto rewardLabel = CCLabelBMFont::create(rewardCoin.c_str(), Fonts::Yellow);
 		rewardLabel->setAnchorPoint(Vec2(0.5f, 0));
 		rewardLabel->setPosition(Vec2(coinBG->getPositionX() + 28, coinBG->getPositionY() + 3));
 		rewardLabel->setScale(0.55f);
@@ -374,7 +374,9 @@ void GameOver::listResult()
 		}
 		if (Cheats < kMaxCheats)
 		{
-			resultChar = currPlayer->getName().c_str();
+			// getName() returns a copy, so keep it alive while resultChar points into it
+			string playerName = currPlayer->getName();
+			resultChar = playerName.c_str();
 			if (currPlayer->getName() == HeroEnum::SageNaruto)
 				resultChar = HeroEnum::Naruto;
 			else if (currPlayer->getName() == HeroEnum::RikudoNaruto)
