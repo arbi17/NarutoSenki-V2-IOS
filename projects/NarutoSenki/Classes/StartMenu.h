@@ -6,45 +6,6 @@
 #include "MyUtils/CCStrokeLabel.h"
 #include "MyUtils/CCScrewLayer.h"
 
-// declare menuButton
-enum class MenuButtonType
-{
-	Custom,
-	Training,
-	Exit,
-	Credits,
-	HardCore
-};
-
-class StartMenu;
-
-class MenuButton : public Sprite, public CCTouchDelegate
-{
-public:
-	bool _isTop;
-	bool _isBottom;
-	float prePosY;
-	MenuButtonType _type;
-	PROP(StartMenu *, _startMenu, Delegate);
-
-	bool init(const char *szImage);
-	CCRect getRect();
-	void setBtnType(MenuButtonType type);
-	MenuButtonType getBtnType();
-	void playSound();
-
-	static MenuButton *create(const char *szImage);
-
-protected:
-	void onEnter();
-	void onExit();
-	bool ccTouchBegan(Touch *touch, Event *event);
-	void ccTouchMoved(Touch *touch, Event *event);
-	void ccTouchEnded(Touch *touch, Event *event);
-
-	inline bool containsTouchLocation(Touch *touch);
-};
-
 class StartMenu : public Layer
 {
 public:
@@ -53,10 +14,6 @@ public:
 	bool init();
 
 	void onTrainingCallBack();
-	void onHardCoreOn(Ref *sender);
-	void onHardCoreOff(Ref *sender);
-	void onHardLayerCallBack();
-
 	void enterCustomMode();
 	void enterTrainingMode();
 	void enterSelectLayer();
@@ -64,31 +21,21 @@ public:
 	void onCreditsCallBack();
 	void onExitCallBack();
 
+	void onTrainingBtn(Ref *sender);
+	void onNetworkBtn(Ref *sender);
+	void onCreditsBtn(Ref *sender);
+	void onExitBtn(Ref *sender);
+	void onExitYes(Ref *sender);
+	void onExitNo(Ref *sender);
 	void onNewsBtn(Ref *sender);
 	void onLoginBtn(Ref *sender);
 
-	void scrollMenu(int posY);
-	Sprite *menuText;
-
-	Layer *hardCoreLayer;
-
-	bool isClockwise;
-	bool isDrag;
-
-	MenuItem *login_btn;
 	void setNotice();
-
-	Layer *notice_layer;
 	void update(float dt);
-	CCLabelTTF *noticeLabel;
 
 	void keyBackClicked();
 
 	void setCheats(int cheats);
-
-	static const int _pos01 = 48;
-	static const int _pos02 = 92;
-	static const int _pos03 = 150;
 
 	CREATE_FUNC(StartMenu);
 
@@ -96,5 +43,10 @@ private:
 	void onEnter();
 	void onExit();
 
-	vector<MenuButton *> _menuArray;
+	void addFighter();
+	void showTip(const char *key);
+
+	Layer *exitLayer;
+	CCLabelBMFont *noticeLabel;
+	float noticeWidth = 0;
 };
