@@ -61,6 +61,12 @@ public:
 		tmpAction = (CCArray *)(animationArray->objectAtIndex(6));
 		deadArray = (CCArray *)(tmpAction->objectAtIndex(1));
 
+		if (getGameLayer() && group != getGameLayer()->playerGroup)
+		{
+			useEnemyFrames(idleArray);
+			useEnemyFrames(deadArray);
+		}
+
 		initAction();
 		CCNotificationCenter::sharedNotificationCenter()->addObserver(this, callfuncO_selector(CharacterBase::acceptAttack), "acceptAttack", nullptr);
 	}
@@ -85,6 +91,36 @@ public:
 		addChild(_hpBar);
 	}
 
+	void update(float dt)
+	{
+		CharacterBase::update(dt);
+
+		// The drawing can be larger than the tower's own size, which decides hit reach
+		auto art = getArtRect();
+		if (_hpBar)
+		{
+			_hpBar->setPositionX(art.getMidX() - _hpBar->getHPBottom()->getContentSize().width / 2);
+			_hpBar->setPositionY(MIN(art.getMaxY() + 2, kMaxHpBarY));
+		}
+
+		// See through the building while the player stands behind it
+		auto player = getGameLayer()->currentPlayer;
+		bool isHidingPlayer = false;
+		if (player && player->getPositionY() > getPositionY())
+		{
+			float x = player->getPositionX() - (getPositionX() - getContentSize().width / 2);
+			float y = player->getPositionY() - (getPositionY() - getContentSize().height / 2);
+			isHidingPlayer = x > art.getMinX() && x < art.getMaxX() && y < art.getMaxY();
+		}
+		float target = isHidingPlayer ? kSeeThrough : 255;
+		if (_artOpacity != target)
+		{
+			float step = kFadeSpeed * dt;
+			_artOpacity = _artOpacity < target ? MIN(target, _artOpacity + step) : MAX(target, _artOpacity - step);
+			setOpacity(_artOpacity);
+		}
+	}
+
 	void dealloc()
 	{
 		unschedule(schedule_selector(CharacterBase::setAI));
@@ -97,5 +133,32 @@ public:
 		getGameLayer()->setTowerState(getCharId());
 		getGameLayer()->checkTower();
 		removeFromParent();
+	}
+
+private:
+	static constexpr float kMaxHpBarY = 186; // stays below the top of the battle screen
+	static constexpr float kSeeThrough = 150;
+	static constexpr float kFadeSpeed = 600;
+	float _artOpacity = 255;
+
+	// The drawn part of the picture, in the tower's own coordinates
+	CCRect getArtRect()
+	{
+		auto size = getTextureRect().size;
+		auto offset = getOffsetPosition();
+		return CCRect(offset.x, offset.y, size.width, size.height);
+	}
+
+	// Enemy towers use the red pictures, where the map has them
+	static void useEnemyFrames(CCArray *frames)
+	{
+		Ref *object;
+		CCARRAY_FOREACH(frames, object)
+		{
+			auto dic = (CCDictionary *)object;
+			auto name = dic->valueForKey("f")->m_sString + "_red";
+			if (CCSpriteFrameCache::sharedSpriteFrameCache()->spriteFrameByName(name.c_str()))
+				dic->setObject(CCString::create(name), "f");
+		}
 	}
 };
