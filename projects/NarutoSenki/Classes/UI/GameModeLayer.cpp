@@ -79,11 +79,10 @@ bool GameModeLayer::init()
 
 	startButton = MenuUI::button({"menu_start.png", nullptr, "Start", 24, false, 0, kStartWidth / 2},
 								 left + gridWidth - kStartWidth / 2, kPanelBottom + kPanelHeight / 2, this, menu_selector(GameModeLayer::onStartClick));
-	auto return_btn = MenuUI::button({"menu_button.png", "menu_icon_back.png", "Back", 15, false, 15, 42},
-									 winSize.width - MenuUI::side() - 35, winSize.height - 20, this, menu_selector(GameModeLayer::backToMenu));
-	auto menu = Menu::create(startButton, return_btn, nullptr);
+	auto menu = Menu::create(startButton, nullptr);
 	menu->setPosition(Vec2(0, 0));
 	addChild(menu, 5);
+	addChild(MenuUI::backButton(this, menu_selector(GameModeLayer::backToMenu)), 5);
 
 	// The last mode played is ready to start
 	setSelect(modes[s_GameMode].isLocked ? GameMode::Classic : s_GameMode);

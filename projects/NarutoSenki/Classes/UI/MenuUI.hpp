@@ -79,15 +79,31 @@ namespace MenuUI
 		layer->addChild(BattleUI::label(text, x, y, 17, BattleUI::kGold), 4);
 	}
 
-	inline CCNode *panel(float x, float y, float width, float height)
+	// A frame whose corners keep their size
+	inline CCNode *stretched(const char *name, float corner, float x, float y, float width, float height)
 	{
-		auto frame = CCSpriteFrameCache::sharedSpriteFrameCache()->spriteFrameByName("menu_panel.png");
-		auto box = cocos2d::extension::CCScale9Sprite::createWithSpriteFrame(frame, CCRect(24, 24, 12, 12));
+		auto frame = CCSpriteFrameCache::sharedSpriteFrameCache()->spriteFrameByName(name);
+		const float edge = corner * kPixels, middle = frame->getRect().size.width - 2 * edge;
+		auto box = cocos2d::extension::CCScale9Sprite::createWithSpriteFrame(frame, CCRect(edge, edge, middle, middle));
 		box->setPreferredSize(CCSize(width * kPixels, height * kPixels));
 		box->setScale(BattleUI::kScale);
 		box->setAnchorPoint(Vec2(0, 0));
 		box->setPosition(Vec2(x, y));
 		return box;
+	}
+
+	inline CCNode *panel(float x, float y, float width, float height)
+	{
+		return stretched("menu_panel.png", 8, x, y, width, height);
+	}
+
+	// The button in the top right corner that leaves a screen
+	inline Menu *backButton(Ref *target, SEL_MenuHandler handler)
+	{
+		auto menu = Menu::create(button({"menu_button.png", "menu_icon_back.png", "Back", 15, false, 15, 42},
+										winSize.width - side() - 35, winSize.height - 20, target, handler), nullptr);
+		menu->setPosition(Vec2(0, 0));
+		return menu;
 	}
 
 	inline Sprite *rect(float width, float height, ccColor3B color, GLubyte opacity)
