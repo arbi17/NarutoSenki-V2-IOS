@@ -133,23 +133,8 @@ void PauseLayer::onBackToMenu(Ref *sender)
 	preMenu->setVisible(false);
 	scroll->setVisible(false);
 	SimpleAudioEngine::sharedEngine()->playEffect("Audio/Menu/select.ogg");
-	exitLayer = Layer::create();
-
-	const float x = winSize.width / 2, y = winSize.height / 2;
-	Sprite *exit_bg = Sprite::createWithSpriteFrameName("window_confirm.png");
-	exit_bg->setPosition(Vec2(x, y));
-
-	MenuItem *yes_btn = BattleWindow::button("window_yes.png", "Yes", 20, this, menu_selector(PauseLayer::onLeft));
-	MenuItem *no_btn = BattleWindow::button("window_no.png", "No", 20, this, menu_selector(PauseLayer::onCancel));
-
-	Menu *confirm_menu = Menu::create(yes_btn, no_btn, nullptr);
-	confirm_menu->alignItemsHorizontallyWithPadding(24);
-	confirm_menu->setPosition(Vec2(winSize.width / 2, winSize.height / 2 - 30));
-
-	exitLayer->addChild(exit_bg, 1);
-	exitLayer->addChild(confirm_menu, 2);
-	exitLayer->addChild(BattleUI::ink("Do you confirm?", x, y + 40, 22), 2);
-	exitLayer->addChild(BattleUI::ink("Are you sure you want to surrender?", x, y + 8, 13), 2);
+	exitLayer = BattleWindow::confirm("Are you sure you want to surrender?", this,
+									  menu_selector(PauseLayer::onLeft), menu_selector(PauseLayer::onCancel));
 	addChild(exitLayer, 500);
 }
 

@@ -309,10 +309,7 @@ bool GearLayer::init(RenderTexture *snapshoot)
 	clipper->addChild(_screwLayer);
 	addChild(clipper, 600);
 
-	auto pressed = Sprite::createWithSpriteFrameName("window_close.png");
-	pressed->setColor(BattleWindow::kPressed);
-	MenuItem *btm_btn = MenuItemSprite::create(Sprite::createWithSpriteFrameName("window_close.png"), pressed,
-											   this, menu_selector(GearLayer::onResume));
+	MenuItem *btm_btn = BattleWindow::closeButton(this, menu_selector(GearLayer::onResume));
 	Menu *overMenu = Menu::create(btm_btn, nullptr);
 	overMenu->setPosition(Vec2(winSize.width / 2 + gears_bg->getContentSize().width / 2 - 12, winSize.height / 2 + gears_bg->getContentSize().height / 2 - 20));
 	addChild(overMenu, 600);

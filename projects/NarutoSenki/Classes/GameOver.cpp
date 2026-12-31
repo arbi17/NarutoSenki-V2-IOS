@@ -2,6 +2,21 @@
 #include "GameLayer.h"
 #include "Core/Hero.hpp"
 #include "GameMode/GameModeImpl.h"
+#include "UI/Battle/BattleWindow.hpp"
+#include <algorithm>
+
+// A place on the result paper (300 x 238), counted from its top left corner like in battle_window_art.py
+static Vec2 onPaper(float x, float y)
+{
+	return Vec2(winSize.width / 2 - 150 + x, winSize.height / 2 + 108 - y);
+}
+
+static bool isListed(CharacterBase *hero)
+{
+	if (hero->isClone() || hero->isSummon() || hero->isKugutsu() || hero->isGuardian())
+		return false;
+	return Cheats < kMaxCheats || !hero->isNotPlayer(); // 4v4
+}
 
 GameOver::GameOver()
 {
@@ -32,26 +47,10 @@ bool GameOver::init(RenderTexture *snapshoot)
 	auto blend = LayerColor::create(ccc4(0, 0, 0, 150), winSize.width, winSize.height);
 	addChild(blend, 1);
 
-	// produce the menu_bar
-	auto menu_bar_b = Sprite::create("menu_bar2.png");
-	menu_bar_b->setAnchorPoint(Vec2(0, 0));
-	FULL_SCREEN_SPRITE(menu_bar_b);
-	addChild(menu_bar_b, 2);
-
-	auto menu_bar_t = Sprite::create("menu_bar3.png");
-	menu_bar_t->setAnchorPoint(Vec2(0, 0));
-	menu_bar_t->setPosition(Vec2(0, winSize.height - menu_bar_t->getContentSize().height));
-	FULL_SCREEN_SPRITE(menu_bar_t);
-	addChild(menu_bar_t, 2);
-
-	auto result_title = Sprite::createWithSpriteFrameName("result_title.png");
-	result_title->setAnchorPoint(Vec2(0, 0));
-	result_title->setPosition(Vec2(2, winSize.height - result_title->getContentSize().height - 2));
-	addChild(result_title, 3);
-
-	result_bg = Sprite::createWithSpriteFrameName("gameover_bg.png");
+	BattleWindow::load();
+	result_bg = Sprite::createWithSpriteFrameName("window_result.png");
 	result_bg->setScale(0.5f);
-	result_bg->setPosition(Vec2(winSize.width / 2, winSize.height / 2 - 6));
+	result_bg->setPosition(Vec2(winSize.width / 2, winSize.height / 2 - 11));
 	addChild(result_bg, 4);
 
 	auto su = ScaleTo::create(0.2f, 1.0);
@@ -93,29 +92,34 @@ void GameOver::listResult()
 		half->setFlipX(true);
 	}
 
-	half->setAnchorPoint(Vec2(0, 0));
-	half->setPosition(Vec2(winSize.width / 2 + result_bg->getContentSize().width / 2 - half->getContentSize().width, result_bg->getPositionY() - result_bg->getContentSize().height / 2 + 9));
-	addChild(half, 5);
+	// The fighter stands inside the window at the right
+	const float windowWidth = 105, windowHeight = 216;
+	auto stencil = BattleUI::rect(0, windowHeight / 2, windowWidth, windowHeight, ccWHITE);
+	auto window = ClippingNode::create(stencil);
+	window->setPosition(onPaper(188, 227));
+	half->setAnchorPoint(Vec2(1, 0));
+	half->setPosition(Vec2(windowWidth, 0));
+	window->addChild(half);
+	addChild(window, 5);
 
-	auto list_bg = Sprite::createWithSpriteFrameName("list_bg.png");
-	list_bg->setAnchorPoint(Vec2(0, 0));
-	list_bg->setPosition(Vec2(winSize.width / 2 - result_bg->getContentSize().width / 2 + 2, result_bg->getPositionY() - result_bg->getContentSize().height / 2 + 26));
-	addChild(list_bg, 5);
+	auto addInk = [&](const string &text, float x, float y, float size, ccColor3B color)
+	{
+		auto place = onPaper(x, y);
+		addChild(BattleUI::ink(text, place.x, place.y, size, color), 7);
+	};
+	addInk("Result", 84, 22, 26, BattleUI::kInk);
+	addInk("Kills", 60, 45, 11, BattleUI::kFadedInk);
+	addInk("Deaths", 88, 45, 11, BattleUI::kFadedInk);
+	addInk("Frogs", 117, 45, 11, BattleUI::kFadedInk);
+	addInk(GAMEOVER_VER, 166, 45, 10, BattleUI::kFadedInk);
 
 	int _hour = getGameLayer()->_minute / 60;
 	int _minute = getGameLayer()->_minute % 60;
 
-	auto timeBG = Sprite::createWithSpriteFrameName("time_bg.png");
-	timeBG->setAnchorPoint(Vec2(0, 0));
-	timeBG->setPosition(Vec2(winSize.width / 2 + result_bg->getContentSize().width / 2 - 11 - timeBG->getContentSize().width, result_bg->getPositionY() - result_bg->getContentSize().height / 2 + 46));
-	addChild(timeBG, 6);
-
 	auto tempTime = format("{:02d}:{:02d}:{:02d}", _hour, _minute, getGameLayer()->_second);
-	auto gameClock = CCLabelBMFont::create(tempTime.c_str(), Fonts::Default);
-	gameClock->setAnchorPoint(Vec2(0.5f, 0));
-	gameClock->setPosition(Vec2(timeBG->getPositionX() + timeBG->getContentSize().width / 2, timeBG->getPositionY() + 3));
-	gameClock->setScale(0.48f);
-	addChild(gameClock, 7);
+	auto timeBG = BattleWindow::board("window_time.png", tempTime.c_str(), 17, BattleUI::kText);
+	timeBG->setPosition(onPaper(240.5f, 177));
+	addChild(timeBG, 6);
 
 	uint32_t _totalSecond = getGameLayer()->_minute * 60 + getGameLayer()->_second;
 	float resultScore = 0;
@@ -151,37 +155,31 @@ void GameOver::listResult()
 		return;
 	}
 
-	int i = 0;
 	uint32_t konohaKill = 0;
 	uint32_t akatsukiKill = 0;
 
+	// Our team first, then the enemies
+	vector<Hero *> listed;
 	for (auto hero : getGameLayer()->_CharacterArray)
 	{
-		if (hero->isClone() ||
-			hero->isSummon() ||
-			hero->isKugutsu() ||
-			hero->isGuardian())
-		{
+		if (!isListed(hero))
 			continue;
-		}
-
-		// 4v4
-		if (Cheats >= kMaxCheats)
-		{
-			if (hero->isNotPlayer())
-			{
-				continue;
-			}
-		}
-
 		if (hero->_isControlled)
 		{
 			hero->_isControlled = false;
 			hero->changeGroup();
 		}
+		listed.push_back(hero);
+	}
+	std::stable_partition(listed.begin(), listed.end(), [&](Hero *hero) { return hero->getGroup() == currPlayer->getGroup(); });
 
+	const float rowHeight = std::min(24.0f, 168.0f / std::max<size_t>(listed.size(), 1)); // eight fighters fit
+	float rowTop = 52;
+	bool isOwnTeam = true;
+
+	for (auto hero : listed)
+	{
 		auto avator_small = Sprite::createWithSpriteFrameName(format("{}_small.png", hero->getName()).c_str());
-		avator_small->setAnchorPoint(Vec2(0, 0));
 
 		uint32_t realKillNum = hero->getKillNum();
 
@@ -194,52 +192,39 @@ void GameOver::listResult()
 			akatsukiKill += realKillNum;
 		}
 
-		auto killNum = CCLabelBMFont::create(to_cstr(realKillNum), Fonts::Default);
-		killNum->setScale(0.3f);
+		const bool isOwn = hero->getGroup() == currPlayer->getGroup();
+		if (isOwnTeam && !isOwn)
+			rowTop += 5; // a space between the teams
+		isOwnTeam = isOwn;
 
-		auto deadNum = CCLabelBMFont::create(to_cstr(hero->_deadNum), Fonts::Default);
-		deadNum->setScale(0.3f);
+		// A paper slip in the team's color, gold for the player
+		const auto row = onPaper(5, rowTop + rowHeight / 2);
+		addChild(BattleUI::rect(row.x, row.y, 176, rowHeight - 1, isOwn ? BattleUI::kOwn : BattleUI::kEnemy), 6);
+		addChild(BattleUI::rect(row.x + 3, row.y, 172, rowHeight - 3, hero == currPlayer ? ccc3(255, 226, 142) : ccc3(240, 224, 190)), 6);
 
-		auto flogNum = CCLabelBMFont::create(to_cstr(hero->_flogNum), Fonts::Default);
-		flogNum->setScale(0.3f);
-
-		float posX = winSize.width / 2 - result_bg->getContentSize().width / 2 + 2;
-
-		if (hero->isKonohaGroup())
-		{
-			avator_small->setPosition(Vec2(posX, result_bg->getPositionY() - result_bg->getContentSize().height / 2 + 152 - (i * 25)));
-			killNum->setPosition(Vec2(posX + 44, avator_small->getPositionY() + avator_small->getContentSize().height / 2));
-			deadNum->setPosition(Vec2(posX + 68, avator_small->getPositionY() + avator_small->getContentSize().height / 2));
-			flogNum->setPosition(Vec2(posX + 94, avator_small->getPositionY() + avator_small->getContentSize().height / 2));
-		}
-		else
-		{
-			avator_small->setPosition(Vec2(posX, result_bg->getPositionY() - result_bg->getContentSize().height / 2 + 76 - ((i - 3) * 25)));
-			killNum->setPosition(Vec2(posX + 44, avator_small->getPositionY() + avator_small->getContentSize().height / 2));
-			deadNum->setPosition(Vec2(posX + 68, avator_small->getPositionY() + avator_small->getContentSize().height / 2));
-			flogNum->setPosition(Vec2(posX + 94, avator_small->getPositionY() + avator_small->getContentSize().height / 2));
-		}
-
-		if (hero->getGearArray().size() > 0)
-		{
-			int j = 0;
-			for (auto gear : hero->getGearArray())
-			{
-				auto gearIcon = Sprite::createWithSpriteFrameName(format("gear_{:02d}.png", (int)gear).c_str());
-				gearIcon->setPosition(Vec2(flogNum->getPositionX() + 22 + j * 19, flogNum->getPositionY() - 1));
-				gearIcon->setScale(0.5f);
-				addChild(gearIcon, 7);
-				j++;
-			}
-		}
-
+		avator_small->setAnchorPoint(Vec2(0, 0.5f));
+		avator_small->setScale((rowHeight - 3) / avator_small->getContentSize().height);
+		avator_small->setPosition(Vec2(row.x + 3, row.y));
 		addChild(avator_small, 7);
-		addChild(killNum, 7);
-		addChild(deadNum, 7);
-		addChild(flogNum, 7);
 
-		i++;
-	}
+		const float fontSize = rowHeight < 22 ? 15 : 17;
+		addChild(BattleUI::ink(std::to_string(realKillNum), row.x + 55, row.y, fontSize), 7);
+		addChild(BattleUI::ink(std::to_string(hero->_deadNum), row.x + 83, row.y, fontSize), 7);
+		addChild(BattleUI::ink(std::to_string(hero->_flogNum), row.x + 112, row.y, fontSize), 7);
+
+		for (size_t j = 0; j < 3; j++)
+		{
+			const float x = row.x + 128 + j * 16;
+			addChild(BattleUI::rect(x, row.y, 15, 15, BattleUI::kInk), 7);
+			if (j >= hero->getGearArray().size())
+				continue;
+			auto gearIcon = Sprite::createWithSpriteFrameName(format("gear_{:02d}.png", (int)hero->getGearArray()[j]).c_str());
+			gearIcon->setPosition(Vec2(x + 7.5f, row.y));
+			gearIcon->setScale(0.44f);
+			addChild(gearIcon, 8);
+		}
+
+		rowTop += rowHeight;	}
 
 	if (_totalSecond > 900 && getGameLayer()->_isSurrender)
 	{
@@ -277,16 +262,6 @@ void GameOver::listResult()
 		else
 			rewardNum = realKillNum * 50;
 
-		auto coinBG = Sprite::createWithSpriteFrameName("coin_bg.png");
-		coinBG->setAnchorPoint(Vec2(0, 0));
-		coinBG->setPosition(Vec2(winSize.width / 2 + result_bg->getContentSize().width / 2 - coinBG->getContentSize().width - 11, result_bg->getPositionY() - result_bg->getContentSize().height / 2 + 12));
-		addChild(coinBG, 6);
-
-		auto adExtra = Sprite::createWithSpriteFrameName("adExtra.png");
-		adExtra->setAnchorPoint(Vec2(0.5f, 0));
-		adExtra->setPosition(Vec2(coinBG->getPositionX() + 70, coinBG->getPositionY() + 22));
-		addChild(adExtra, 7);
-
 		const char *extraCoin;
 		uint32_t tempCoin;
 		if (_isWin)
@@ -304,55 +279,53 @@ void GameOver::listResult()
 
 		KTools::saveToSQLite("GameRecord", "coin", std::to_string(tempCoin).c_str(), false);
 
-		auto extraLabel = CCLabelBMFont::create(extraCoin, Fonts::Yellow);
-		extraLabel->setScale(0.5f);
-		extraLabel->setAnchorPoint(Vec2(0.5f, 0));
-		extraLabel->setPosition(Vec2(coinBG->getPositionX() + 68, coinBG->getPositionY() + 3));
-		addChild(extraLabel, 7);
-
-		auto rewardCoin = std::to_string(rewardNum);
-		auto rewardLabel = CCLabelBMFont::create(rewardCoin.c_str(), Fonts::Yellow);
-		rewardLabel->setAnchorPoint(Vec2(0.5f, 0));
-		rewardLabel->setPosition(Vec2(coinBG->getPositionX() + 28, coinBG->getPositionY() + 3));
-		rewardLabel->setScale(0.55f);
-		addChild(rewardLabel, 7);
+		auto coinBG = Sprite::createWithSpriteFrameName("window_coins.png");
+		coinBG->setPosition(onPaper(240.5f, 207));
+		coinBG->addChild(BattleUI::label(std::to_string(rewardNum), 24, 24, 19, BattleUI::kGold, 0));
+		coinBG->addChild(BattleUI::label(string("Bonus ") + extraCoin, 24, 10, 13, BattleUI::kText, 0));
+		addChild(coinBG, 6);
 	}
 
-	const char *imgSrc = nullptr;
+	const char *grade = nullptr;
 	bool isEnableSROrBetter = getGameLayer()->_isHardCoreGame && getGameLayer()->_isRandomChar && !getGameLayer()->_enableGear;
 
 	if (_isWin)
 	{
 		if (resultScore >= 140 && isEnableSROrBetter)
-			imgSrc = "result_SSSR.png";
+			grade = "SSSR";
 		else if (resultScore >= 120 && isEnableSROrBetter)
-			imgSrc = "result_SSR.png";
+			grade = "SSR";
 		else if (resultScore >= 100 && isEnableSROrBetter)
-			imgSrc = "result_SR.png";
+			grade = "SR";
 		else if (resultScore >= 140)
-			imgSrc = "result_SSS.png";
+			grade = "SSS";
 		else if (resultScore >= 120)
-			imgSrc = "result_SS.png";
+			grade = "SS";
 		else if (resultScore >= 100)
-			imgSrc = "result_S.png";
+			grade = "S";
 		else if (resultScore >= 80)
-			imgSrc = "result_A.png";
+			grade = "A";
 		else if (resultScore >= 60)
-			imgSrc = "result_B.png";
+			grade = "B";
 		else
-			imgSrc = "result_C.png";
+			grade = "C";
 	}
 	else if (!_isWin)
 	{
-		imgSrc = "result_Defeat.png";
+		grade = "Defeat";
 	}
 
-	if (imgSrc)
+	if (grade)
 	{
-		auto recordSprite = Sprite::createWithSpriteFrameName(imgSrc);
-		recordSprite->setAnchorPoint(Vec2(0, 0));
-		recordSprite->setPosition(Vec2(winSize.width / 2 + result_bg->getContentSize().width / 2 - recordSprite->getContentSize().width - 12, result_bg->getPositionY() - result_bg->getContentSize().height / 2 + 88));
-		addChild(recordSprite, 7);
+		Sprite *seal;
+		if (!_isWin)
+			seal = BattleWindow::board("window_defeat.png", grade, 21, BattleUI::kText);
+		else if (strlen(grade) == 1)
+			seal = BattleWindow::board("window_grade.png", grade, 32, BattleUI::kGold);
+		else
+			seal = BattleWindow::board("window_grade_wide.png", grade, 30, BattleUI::kGold);
+		seal->setPosition(onPaper(289 - seal->getContentSize().width / 2, 145));
+		addChild(seal, 7);
 
 		if (_isWin && getGameLayer()->_isHardCoreGame)
 		{
@@ -466,16 +439,9 @@ void GameOver::listResult()
 		}
 	}
 
-	// auto version = CCLabelBMFont::create(Cheats < kMaxCheats ? GAMEOVER_VER : GAMEOVER_VER, Fonts::Default);
-	auto version = CCLabelBMFont::create(GAMEOVER_VER, Fonts::Default);
-	version->setPosition(Vec2(winSize.width / 2 + 94, result_bg->getPositionY() - result_bg->getContentSize().height / 2 + 6));
-	version->setScale(0.3f);
-	addChild(version, 5);
-
-	MenuItem *btm_btn = MenuItemSprite::create(Sprite::createWithSpriteFrameName("close_btn1.png"), Sprite::createWithSpriteFrameName("close_btn2.png"), nullptr, this, menu_selector(GameOver::onBackToMenu));
-	Menu *overMenu = Menu::create(btm_btn, nullptr);
-	overMenu->setPosition(Vec2(winSize.width / 2 + result_bg->getContentSize().width / 2 - 12, winSize.height / 2 + result_bg->getContentSize().height / 2 - 18));
-	addChild(overMenu, 7);
+	Menu *overMenu = Menu::create(BattleWindow::closeButton(this, menu_selector(GameOver::onBackToMenu)), nullptr);
+	overMenu->setPosition(Vec2(winSize.width / 2 + 123, winSize.height / 2 + 85));
+	addChild(overMenu, 9);
 
 	getGameLayer()->_isSurrender = false;
 
@@ -493,28 +459,8 @@ void GameOver::onBackToMenu(Ref *sender)
 	if (!exitLayer)
 	{
 		SimpleAudioEngine::sharedEngine()->playEffect("Audio/Menu/select.ogg");
-		exitLayer = Layer::create();
-
-		auto exit_bg = Sprite::createWithSpriteFrameName("confirm_bg.png");
-		exit_bg->setPosition(Vec2(winSize.width / 2, winSize.height / 2));
-
-		auto comfirm_title = Sprite::createWithSpriteFrameName("confirm_title.png");
-		comfirm_title->setPosition(Vec2(winSize.width / 2, winSize.height / 2 + 38));
-
-		auto btm_text = Sprite::createWithSpriteFrameName("btm_text.png");
-		btm_text->setPosition(Vec2(winSize.width / 2, winSize.height / 2 + 8));
-
-		MenuItem *yes_btn = MenuItemSprite::create(Sprite::createWithSpriteFrameName("yes_btn1.png"), Sprite::createWithSpriteFrameName("yes_btn2.png"), this, menu_selector(GameOver::onLeft));
-		MenuItem *no_btn = MenuItemSprite::create(Sprite::createWithSpriteFrameName("no_btn1.png"), Sprite::createWithSpriteFrameName("no_btn2.png"), this, menu_selector(GameOver::onCancel));
-
-		Menu *confirm_menu = Menu::create(yes_btn, no_btn, nullptr);
-		confirm_menu->alignItemsHorizontallyWithPadding(24);
-		confirm_menu->setPosition(Vec2(winSize.width / 2, winSize.height / 2 - 30));
-
-		exitLayer->addChild(exit_bg, 1);
-		exitLayer->addChild(confirm_menu, 2);
-		exitLayer->addChild(comfirm_title, 2);
-		exitLayer->addChild(btm_text, 2);
+		exitLayer = BattleWindow::confirm("Quit and return to the main menu.", this,
+										  menu_selector(GameOver::onLeft), menu_selector(GameOver::onCancel));
 		addChild(exitLayer, 500);
 	}
 }
