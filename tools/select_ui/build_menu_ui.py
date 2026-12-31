@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Builds the menu sheet (MenuUI) and the menu background (MenuBG).
+"""Builds the menu sheet (MenuUI) and the pictures behind the menus (MenuBG, MenuSun).
 
 For the main menu and the game mode screen. Original art in the paper, ink, lacquer and brass
 of the battle panels, drawn at one pixel per game unit.
@@ -354,6 +354,60 @@ def board():
     return art.done()
 
 
+def ribbon(w=124, h=20):
+    """A small paper strip between two rods, for the line under the title."""
+    art = Art(w, h)
+    art.box(4, 2, w - 8, h - 4, INK)
+    art.box(4, 3, w - 8, h - 6, PAPER_EDGE)
+    art.box(5, 4, w - 10, h - 8, (240, 222, 184))
+    rod(art, 0, 0, h, True)
+    rod(art, w - 7, 0, h, True)
+    return art.done()
+
+
+def lantern():
+    """A paper lantern on a cord, for both sides of the title."""
+    art = Art(38, 84)
+    for y in range(26):
+        art.box(18, y, 2, 1, CORD if y % 4 < 2 else (132, 28, 26))
+    for y in range(40):
+        half = int(9 + 8 * math.sin(math.pi * (y + 4) / 47))
+        shade = y % 6 == 5  # the ribs
+        art.box(19 - half - 1, 28 + y, half * 2 + 2, 1, INK)
+        art.box(19 - half, 28 + y, half * 2, 1, (176, 58, 34) if shade else (226, 92, 44))
+        art.box(19 - half // 2, 28 + y, half, 1, (226, 112, 54) if shade else (255, 176, 84))
+    for y in (25, 66):
+        art.box(10, y, 18, 5, INK)
+        art.box(11, y + 1, 16, 3, WOOD)
+        art.box(11, y + 1, 16, 1, WOOD_LIGHT)
+        art.box(17, y + 1, 4, 3, BRASS)
+    for x in (15, 18, 21):  # tassel
+        art.box(x, 71, 2, 10 + (x == 18) * 3, CORD if x == 18 else (150, 34, 28))
+    return art.done()
+
+
+def sun(size=250):
+    """The low sun behind the title, inside one dry brush stroke."""
+    rng = random.Random(5)
+    art = Art(size, size)
+    middle = size / 2
+    for y in range(size):
+        for x in range(size):
+            dx, dy = x + 0.5 - middle, y + 0.5 - middle
+            r = math.hypot(dx, dy)
+            if r < 92:
+                art.im.putpixel((x, y), (*((226, 78, 48) if dy < -34 else (212, 62, 42) if dy < 26 else (190, 46, 38)), 255))
+            turn = (math.degrees(math.atan2(dy, dx)) + 420) % 360 / 360  # the stroke starts thick and dries out
+            width = 12 - 8 * turn
+            if turn < 0.93 and abs(r - 108 - 4 * turn) < width / 2 and (turn < 0.5 or int(r) % 3 or rng.random() > turn):
+                art.im.putpixel((x, y), (*PAPER, 255))
+    for y, x, w in ((150, 30, 90), (154, 52, 120), (172, 96, 110), (176, 74, 84), (194, 70, 96)):  # mist
+        for i in range(x, x + w):
+            if art.im.getpixel((i, y))[:3] != PAPER and art.im.getpixel((i, y))[3]:
+                art.box(i, y, 1, 2, (232, 124, 82))
+    return art.im
+
+
 def stars(count):
     """One to three throwing stars for the difficulty."""
     art = Art(count * 11 - 2, 9)
@@ -456,13 +510,14 @@ def main():
         "menu_title.png": plaque(136, 24), "menu_button.png": plaque(70, 24), "menu_level.png": plaque(76, 28),
         "menu_level_on.png": plaque(76, 28, True), "menu_start.png": plaque(92, 36, True),
         "menu_picture.png": picture_scroll(), "menu_panel.png": panel(),
-        "menu_board.png": board(), "menu_go.png": plaque(72, 46, True), "menu_skill.png": plaque(44, 46),
+        "menu_board.png": board(), "menu_lantern.png": lantern(), "menu_ribbon.png": ribbon(), "menu_tap.png": plaque(150, 34, True), "menu_go.png": plaque(72, 46, True), "menu_skill.png": plaque(44, 46),
         "menu_dot.png": Image.new("RGBA", (12, 12), (255, 255, 255, 255))})
     images.update({f"menu_stars_{n}.png": stars(n) for n in (1, 2, 3)})
     sheet, places = pack(images, 1024, gap=2)
     sheet.save(RES / "MenuUI.png", optimize=True)
     (RES / "MenuUI.plist").write_text(plist_frames(places, sheet.size, "MenuUI"), encoding="utf-8")
     background().quantize(128, dither=Image.NONE).convert("RGB").save(RES / "MenuBG.png", optimize=True)
+    sun().save(RES / "MenuSun.png", optimize=True)
     print("MenuUI", sheet.size)
 
 
