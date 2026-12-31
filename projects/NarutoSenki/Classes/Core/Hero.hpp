@@ -528,8 +528,8 @@ public:
 			}
 			else
 			{
-				rebornLabelTime = getRebornTime();
-				scheduleOnce(schedule_selector(Hero::reborn), getRebornTime());
+				rebornLabelTime = getGameLayer()->getRebornSeconds(this);
+				scheduleOnce(schedule_selector(Hero::reborn), rebornLabelTime);
 			}
 			if (!rebornSprite)
 			{

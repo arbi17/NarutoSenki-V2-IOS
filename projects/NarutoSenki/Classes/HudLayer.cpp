@@ -63,7 +63,7 @@ void MiniIcon::updateState()
 
 void MiniIcon::updatePosition(Vec2 location)
 {
-	int x = floor(location.x / 32);
+	int x = floor(location.x * 96 / kMapWidth);
 	int y = floor(location.y / 32) * 5;
 
 	setPosition(Vec2(x, y));
