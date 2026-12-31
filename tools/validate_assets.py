@@ -30,7 +30,7 @@ HERO_ACTION_COUNT = 13  # Hero::setID reads indexes 0-12 unconditionally
 
 # Sheets loaded by the menus, which stay loaded during battle.
 MENU_SHEETS = ["Menu", "Result", "NamePlate", "Record", "Record2", "Select",
-               "UI", "Report", "Ougis", "Ougis2", "Map", "Gears", "SelectUI", "SkillIcons", "MenuUI"]
+               "UI", "Report", "Ougis", "Ougis2", "Map", "Gears", "SelectUI", "SkillIcons", "MenuUI", "MenuWindow"]
 BATTLE_SHEETS = ["Effects/SkillEffect", "Effects/DamageEffect", "Effects/Shadows",
                  "UI/hpBar/hpBar", "UI/hpBar/flogBar"]
 

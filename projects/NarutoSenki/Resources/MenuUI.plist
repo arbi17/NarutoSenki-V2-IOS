@@ -4,6 +4,19 @@
     <dict>
         <key>frames</key>
         <dict>
+            <key>menu_awaken.png</key>
+            <dict>
+                <key>frame</key>
+                <string>{{0,1464},{228,66}}</string>
+                <key>offset</key>
+                <string>{0,0}</string>
+                <key>rotated</key>
+                <false/>
+                <key>sourceColorRect</key>
+                <string>{{0,0},{228,66}}</string>
+                <key>sourceSize</key>
+                <string>{228,66}</string>
+            </dict>
             <key>menu_board.png</key>
             <dict>
                 <key>frame</key>
@@ -69,10 +82,36 @@
                 <key>sourceSize</key>
                 <string>{336,252}</string>
             </dict>
+            <key>menu_coin.png</key>
+            <dict>
+                <key>frame</key>
+                <string>{{872,1464},{45,45}}</string>
+                <key>offset</key>
+                <string>{0,0}</string>
+                <key>rotated</key>
+                <false/>
+                <key>sourceColorRect</key>
+                <string>{{0,0},{45,45}}</string>
+                <key>sourceSize</key>
+                <string>{45,45}</string>
+            </dict>
+            <key>menu_coin_off.png</key>
+            <dict>
+                <key>frame</key>
+                <string>{{919,1464},{45,45}}</string>
+                <key>offset</key>
+                <string>{0,0}</string>
+                <key>rotated</key>
+                <false/>
+                <key>sourceColorRect</key>
+                <string>{{0,0},{45,45}}</string>
+                <key>sourceSize</key>
+                <string>{45,45}</string>
+            </dict>
             <key>menu_dot.png</key>
             <dict>
                 <key>frame</key>
-                <string>{{498,1526},{12,12}}</string>
+                <string>{{498,1573},{12,12}}</string>
                 <key>offset</key>
                 <string>{0,0}</string>
                 <key>rotated</key>
@@ -98,7 +137,7 @@
             <key>menu_icon_back.png</key>
             <dict>
                 <key>frame</key>
-                <string>{{753,1464},{33,27}}</string>
+                <string>{{761,1532},{33,27}}</string>
                 <key>offset</key>
                 <string>{0,0}</string>
                 <key>rotated</key>
@@ -111,7 +150,7 @@
             <key>menu_icon_battle.png</key>
             <dict>
                 <key>frame</key>
-                <string>{{333,1464},{36,33}}</string>
+                <string>{{271,1532},{36,33}}</string>
                 <key>offset</key>
                 <string>{0,0}</string>
                 <key>rotated</key>
@@ -121,10 +160,23 @@
                 <key>sourceSize</key>
                 <string>{36,33}</string>
             </dict>
+            <key>menu_icon_bond.png</key>
+            <dict>
+                <key>frame</key>
+                <string>{{569,1532},{33,30}}</string>
+                <key>offset</key>
+                <string>{0,0}</string>
+                <key>rotated</key>
+                <false/>
+                <key>sourceColorRect</key>
+                <string>{{0,0},{33,30}}</string>
+                <key>sourceSize</key>
+                <string>{33,30}</string>
+            </dict>
             <key>menu_icon_credits.png</key>
             <dict>
                 <key>frame</key>
-                <string>{{371,1464},{36,33}}</string>
+                <string>{{309,1532},{36,33}}</string>
                 <key>offset</key>
                 <string>{0,0}</string>
                 <key>rotated</key>
@@ -137,7 +189,7 @@
             <key>menu_icon_dice.png</key>
             <dict>
                 <key>frame</key>
-                <string>{{145,1464},{45,39}}</string>
+                <string>{{83,1532},{45,39}}</string>
                 <key>offset</key>
                 <string>{0,0}</string>
                 <key>rotated</key>
@@ -150,7 +202,7 @@
             <key>menu_icon_exit.png</key>
             <dict>
                 <key>frame</key>
-                <string>{{409,1464},{36,33}}</string>
+                <string>{{347,1532},{36,33}}</string>
                 <key>offset</key>
                 <string>{0,0}</string>
                 <key>rotated</key>
@@ -163,7 +215,7 @@
             <key>menu_icon_login.png</key>
             <dict>
                 <key>frame</key>
-                <string>{{447,1464},{36,33}}</string>
+                <string>{{385,1532},{36,33}}</string>
                 <key>offset</key>
                 <string>{0,0}</string>
                 <key>rotated</key>
@@ -176,7 +228,7 @@
             <key>menu_icon_mask.png</key>
             <dict>
                 <key>frame</key>
-                <string>{{192,1464},{45,39}}</string>
+                <string>{{130,1532},{45,39}}</string>
                 <key>offset</key>
                 <string>{0,0}</string>
                 <key>rotated</key>
@@ -189,7 +241,7 @@
             <key>menu_icon_network.png</key>
             <dict>
                 <key>frame</key>
-                <string>{{485,1464},{36,33}}</string>
+                <string>{{423,1532},{36,33}}</string>
                 <key>offset</key>
                 <string>{0,0}</string>
                 <key>rotated</key>
@@ -202,7 +254,7 @@
             <key>menu_icon_news.png</key>
             <dict>
                 <key>frame</key>
-                <string>{{523,1464},{36,33}}</string>
+                <string>{{461,1532},{36,33}}</string>
                 <key>offset</key>
                 <string>{0,0}</string>
                 <key>rotated</key>
@@ -215,7 +267,7 @@
             <key>menu_icon_skill.png</key>
             <dict>
                 <key>frame</key>
-                <string>{{561,1464},{33,33}}</string>
+                <string>{{499,1532},{33,33}}</string>
                 <key>offset</key>
                 <string>{0,0}</string>
                 <key>rotated</key>
@@ -228,7 +280,7 @@
             <key>menu_icon_skull.png</key>
             <dict>
                 <key>frame</key>
-                <string>{{239,1464},{45,39}}</string>
+                <string>{{177,1532},{45,39}}</string>
                 <key>offset</key>
                 <string>{0,0}</string>
                 <key>rotated</key>
@@ -241,7 +293,7 @@
             <key>menu_icon_swords.png</key>
             <dict>
                 <key>frame</key>
-                <string>{{286,1464},{45,39}}</string>
+                <string>{{224,1532},{45,39}}</string>
                 <key>offset</key>
                 <string>{0,0}</string>
                 <key>rotated</key>
@@ -250,6 +302,19 @@
                 <string>{{0,0},{45,39}}</string>
                 <key>sourceSize</key>
                 <string>{45,39}</string>
+            </dict>
+            <key>menu_icon_time.png</key>
+            <dict>
+                <key>frame</key>
+                <string>{{534,1532},{33,33}}</string>
+                <key>offset</key>
+                <string>{0,0}</string>
+                <key>rotated</key>
+                <false/>
+                <key>sourceColorRect</key>
+                <string>{{0,0},{33,33}}</string>
+                <key>sourceSize</key>
+                <string>{33,33}</string>
             </dict>
             <key>menu_lantern.png</key>
             <dict>
@@ -293,7 +358,7 @@
             <key>menu_mode_1.png</key>
             <dict>
                 <key>frame</key>
-                <string>{{412,1526},{84,24}}</string>
+                <string>{{412,1573},{84,24}}</string>
                 <key>offset</key>
                 <string>{0,0}</string>
                 <key>rotated</key>
@@ -306,7 +371,7 @@
             <key>menu_mode_3.png</key>
             <dict>
                 <key>frame</key>
-                <string>{{230,1526},{180,24}}</string>
+                <string>{{230,1573},{180,24}}</string>
                 <key>offset</key>
                 <string>{0,0}</string>
                 <key>rotated</key>
@@ -319,7 +384,7 @@
             <key>menu_mode_4.png</key>
             <dict>
                 <key>frame</key>
-                <string>{{0,1526},{228,24}}</string>
+                <string>{{0,1573},{228,24}}</string>
                 <key>offset</key>
                 <string>{0,0}</string>
                 <key>rotated</key>
@@ -332,7 +397,7 @@
             <key>menu_mode_copies.png</key>
             <dict>
                 <key>frame</key>
-                <string>{{62,1464},{81,39}}</string>
+                <string>{{0,1532},{81,39}}</string>
                 <key>offset</key>
                 <string>{0,0}</string>
                 <key>rotated</key>
@@ -345,7 +410,7 @@
             <key>menu_panel.png</key>
             <dict>
                 <key>frame</key>
-                <string>{{0,1464},{60,60}}</string>
+                <string>{{810,1464},{60,60}}</string>
                 <key>offset</key>
                 <string>{0,0}</string>
                 <key>rotated</key>
@@ -368,10 +433,23 @@
                 <key>sourceSize</key>
                 <string>{630,786}</string>
             </dict>
+            <key>menu_purse.png</key>
+            <dict>
+                <key>frame</key>
+                <string>{{230,1464},{204,66}}</string>
+                <key>offset</key>
+                <string>{0,0}</string>
+                <key>rotated</key>
+                <false/>
+                <key>sourceColorRect</key>
+                <string>{{0,0},{204,66}}</string>
+                <key>sourceSize</key>
+                <string>{204,66}</string>
+            </dict>
             <key>menu_ribbon.png</key>
             <dict>
                 <key>frame</key>
-                <string>{{622,1390},{372,60}}</string>
+                <string>{{436,1464},{372,60}}</string>
                 <key>offset</key>
                 <string>{0,0}</string>
                 <key>rotated</key>
@@ -420,10 +498,23 @@
                 <key>sourceSize</key>
                 <string>{132,138}</string>
             </dict>
+            <key>menu_slip.png</key>
+            <dict>
+                <key>frame</key>
+                <string>{{622,1390},{306,66}}</string>
+                <key>offset</key>
+                <string>{0,0}</string>
+                <key>rotated</key>
+                <false/>
+                <key>sourceColorRect</key>
+                <string>{{0,0},{306,66}}</string>
+                <key>sourceSize</key>
+                <string>{306,66}</string>
+            </dict>
             <key>menu_stars_1.png</key>
             <dict>
                 <key>frame</key>
-                <string>{{788,1464},{27,27}}</string>
+                <string>{{796,1532},{27,27}}</string>
                 <key>offset</key>
                 <string>{0,0}</string>
                 <key>rotated</key>
@@ -436,7 +527,7 @@
             <key>menu_stars_2.png</key>
             <dict>
                 <key>frame</key>
-                <string>{{691,1464},{60,27}}</string>
+                <string>{{699,1532},{60,27}}</string>
                 <key>offset</key>
                 <string>{0,0}</string>
                 <key>rotated</key>
@@ -449,7 +540,7 @@
             <key>menu_stars_3.png</key>
             <dict>
                 <key>frame</key>
-                <string>{{596,1464},{93,27}}</string>
+                <string>{{604,1532},{93,27}}</string>
                 <key>offset</key>
                 <string>{0,0}</string>
                 <key>rotated</key>
@@ -506,7 +597,7 @@
             <key>realTextureFileName</key>
             <string>MenuUI.png</string>
             <key>size</key>
-            <string>{1024,1550}</string>
+            <string>{1024,1597}</string>
             <key>textureFileName</key>
             <string>MenuUI.png</string>
         </dict>

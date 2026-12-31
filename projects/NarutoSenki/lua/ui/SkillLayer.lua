@@ -13,6 +13,18 @@ local useFull2ImageList = {
     'Hinata', 'Sakura', 'Ino', 'Tsunade', 'Tenten', 'Konan', 'Karin'
 }
 
+local MenuUI = require 'ui.MenuUI'
+
+-- The window with the fighter, in screen units
+local WINDOW_W, WINDOW_H = 234, 252
+
+-- MenuWindow.png holds 1 pixel per screen unit
+local function newWindowPart(frame, x, y)
+    local sprite = display.newSprite('#' .. frame, x, y)
+    sprite:getTexture():setAliasTexParameters()
+    return sprite
+end
+
 SkillLayer = class('SkillLayer', function() return display.newLayer() end)
 
 function SkillLayer:ctor(selectLayer)
@@ -41,74 +53,14 @@ function SkillLayer:create(selectLayer) return SkillLayer.new(selectLayer) end
 function SkillLayer:init()
     log('Initial SkillLayer')
 
-    -- produce groud
-    local gold_left = display.newSprite('#gold_left.png')
-    gold_left:setAnchorPoint(0, 0)
-    gold_left:setPosition(0, 20)
-    self:addChild(gold_left, 1)
+    tools.addSprites('MenuUI.plist', 'MenuWindow.plist')
+    MenuUI.addBackground(self)
+    MenuUI.addTitle(self, 'Skills')
 
-    local gold_right = display.newSprite('#gold_right.png')
-    gold_right:setAnchorPoint(0, 1)
-    gold_right:setPosition(display.width - gold_right:getContentSize().width -
-                               20, display.height - 20)
-    self:addChild(gold_right, 1)
-
-    -- produce the cloud
-    local cloud_left = display.newSprite('#cloud.png')
-    cloud_left:setPosition(0, 15)
-    cloud_left:setFlipX(true)
-    cloud_left:setFlipY(true)
-    cloud_left:setAnchorPoint(0, 0)
-    self:addChild(cloud_left, 2)
-
-    local cmv1 = CCMoveBy:create(1, CCPoint(-15, 0))
-    local cseq1 = CCRepeatForever:create(
-                      transition.sequence({cmv1, cmv1:reverse()}))
-    cloud_left:runAction(cseq1)
-
-    local cloud_right = display.newSprite('#cloud.png')
-    cloud_right:setPosition(display.width - cloud_right:getContentSize().width,
-                            15)
-    cloud_right:setFlipY(true)
-    cloud_right:setAnchorPoint(0, 0)
-    self:addChild(cloud_right, 2)
-
-    local cmv2 = CCMoveBy:create(1, CCPoint(15, 0))
-    local cseq2 = CCRepeatForever:create(
-                      transition.sequence({cmv2, cmv2:reverse()}))
-    cloud_right:runAction(cseq2)
-
-    local cloud_top = display.newSprite('#cloud_top.png')
-    cloud_top:setPosition(display.cx, display.height -
-                              (cloud_top:getContentSize().height + 12))
-    cloud_top:setAnchorPoint(0.5, 0)
-    self:addChild(cloud_top, 1)
-
-    -- produce the menu_bar
-    local menu_bar_b = display.newSprite('menu_bar2.png')
-    menu_bar_b:setAnchorPoint(0, 0)
-    menu_bar_b:fullScreen()
-    self:addChild(menu_bar_b, 2)
-
-    local menu_bar_t = display.newSprite('menu_bar3.png')
-    menu_bar_t:setAnchorPoint(0, 0)
-    menu_bar_t:setPosition(0,
-                           display.height - menu_bar_t:getContentSize().height)
-    menu_bar_t:fullScreen()
-    self:addChild(menu_bar_t, 2)
-
-    local record_title = display.newSprite('#record_title.png')
-    record_title:setAnchorPoint(0, 0)
-    record_title:setPosition(2, display.height -
-                                 record_title:getContentSize().height - 2)
-    self:addChild(record_title, 3)
-
-    local start_bt = ui.newImageMenuItem({
-        image = display.newSprite('#return_btn.png'),
-        listener = handler(self, SkillLayer.onCancel)
+    local menu = ui.newMenu({
+        MenuUI.backButton(handler(self, SkillLayer.onCancel))
     })
-    local menu = ui.newMenu({start_bt})
-    menu:setPosition(display.width - 38, 86)
+    menu:setPosition(0, 0)
     self:addChild(menu, 5)
 
     return true
@@ -117,84 +69,58 @@ end
 function SkillLayer:initInterface()
     if self._selectLayer then self.selectHero = self._selectLayer.selectHero end
 
-    local bgSprite = display.newSprite('blue_bg.png', 0, 0)
-    bgSprite:fullScreen()
-    bgSprite:setAnchorPoint(0, 0)
-    self:addChild(bgSprite, -5)
-
     local winNum = tools.readWinNumFromSQL(self.selectHero)
 
-    local rank_src
-    local isBlink = false
-    local skillbg_src
+    local rank, sunColor = 'C', ccc3(122, 150, 84)
     if winNum >= 300 then
-        skillbg_src = 'skill_bg6.png'
-        rank_src = 'rank_sss.png'
-        isBlink = true
+        rank, sunColor = 'SSS', ccc3(70, 46, 84)
     elseif winNum >= 200 then
-        skillbg_src = 'skill_bg5.png'
-        rank_src = 'rank_ss.png'
-        isBlink = true
+        rank, sunColor = 'SS', ccc3(134, 72, 150)
     elseif winNum >= 100 then
-        skillbg_src = 'skill_bg4.png'
-        rank_src = 'rank_s.png'
-        isBlink = true
+        rank, sunColor = 'S', ccc3(206, 52, 40)
     elseif winNum >= 50 then
-        skillbg_src = 'skill_bg3.png'
-        rank_src = 'rank_a.png'
+        rank, sunColor = 'A', ccc3(222, 138, 48)
     elseif winNum >= 25 then
-        skillbg_src = 'skill_bg2.png'
-        rank_src = 'rank_b.png'
-    else
-        skillbg_src = 'skill_bg1.png'
-        rank_src = 'rank_c.png'
+        rank, sunColor = 'B', ccc3(62, 112, 170)
     end
+    local isBlink = winNum >= 100
 
-    local skill_bg = display.newSprite('#' .. skillbg_src, display.cx,
-                                       display.cy)
+    -- Only its position and size are used, by everything placed in the window
+    local skill_bg = display.newNode()
+    skill_bg:setContentSize(CCSize(WINDOW_W, WINDOW_H))
+    skill_bg:setPosition(display.cx, display.cy)
     self:addChild(skill_bg, 2)
     self.bgSprite = skill_bg
 
+    -- Paper with a sun in the color of the rank
+    self:addChild(newWindowPart('menu_window.png', display.cx, display.cy), 2)
+    local sun = newWindowPart('menu_disc.png', display.cx + 30, display.cy + 26)
+    sun:setColor(sunColor)
+    self:addChild(sun, 3)
+
     self:trySetCharacterChangeButton(self.selectHero)
 
-    local goldBG = display.newSprite('#gold_bg.png')
-    goldBG:setAnchorPoint(0.5, 0)
-    goldBG:setPosition(display.cx + skill_bg:getContentSize().width / 4 + 25,
-                       display.cy + skill_bg:getContentSize().width / 2 - 74)
-    self:addChild(goldBG, 9)
-
+    -- Coins. From 80,000 up to 99,999 the coin fills with gold.
     local coinsNum = tools.readCoinFromSQL()
-    self.coinLabel = CCLabelBMFont:create(tostring(coinsNum), 'Fonts/1.fnt')
-    self.coinLabel:setScale(0.3)
-    self.coinLabel:setAnchorPoint(0.5, 0)
-    self.coinLabel:setPosition(goldBG:getPositionX() -
-                                   goldBG:getContentSize().width / 2 + 40,
-                               goldBG:getPositionY() + 4)
+    local coinX, coinY = display.cx + WINDOW_W / 2 - 40, display.cy + 88
+    self:addChild(MenuUI.image('menu_purse.png', coinX, coinY), 9)
+    self:addChild(MenuUI.image('menu_coin_off.png', coinX - 22, coinY), 15)
+    self.coinLabel = MenuUI.text(tostring(coinsNum), 13, MenuUI.GOLD,
+                                 coinX + 9, coinY)
     self:addChild(self.coinLabel, 15)
 
-    local bondBG = display.newSprite('#golds_1.png')
-    bondBG:setAnchorPoint(0.5, 0)
-    bondBG:setPosition(
-        goldBG:getPositionX() - goldBG:getContentSize().width / 2 + 15,
-        goldBG:getPositionY() + 4)
-    self:addChild(bondBG, 15)
-
-    local bondBG2 = display.newSprite('#golds_2.png')
-    local bonds = display.newProgressTimer(bondBG2, display.PROGRESS_TIMER_BAR)
+    local bonds = display.newProgressTimer(display.newSprite('#menu_coin.png'),
+                                           display.PROGRESS_TIMER_BAR)
     self.bonds = bonds
-    bonds:setAnchorPoint(0.5, 0)
-    -- bonds:setMidpoint(CCPoint(0, 0)) -- is default value
+    bonds:setScale(MenuUI.UNIT)
+    bonds:setMidpoint(CCPoint(0, 0))
     bonds:setBarChangeRate(CCPoint(0, 1))
-
     if coinsNum >= 99999 then
         bonds:setPercentage(100)
     elseif coinsNum >= 80000 then
         bonds:setPercentage(coinsNum / 1000)
     end
-
-    bonds:setPosition(
-        goldBG:getPositionX() - goldBG:getContentSize().width / 2 + 15,
-        goldBG:getPositionY() + 4)
+    bonds:setPosition(coinX - 22, coinY)
     self:addChild(bonds, 20)
 
     local imgPath
@@ -229,55 +155,28 @@ function SkillLayer:initInterface()
             })))
     end
 
-    local frameSprite = display.newSprite('#skill_frame.png', display.cx,
-                                          display.cy)
-    self:addChild(frameSprite, 10)
+    self:addChild(newWindowPart('menu_frame.png', display.cx, display.cy), 10)
 
-    local rankSprite = display.newSprite('#' .. rank_src)
-    rankSprite:setAnchorPoint(0, 0)
-    rankSprite:setPosition(skill_bg:getPositionX() -
-                               skill_bg:getContentSize().width / 2 + 5,
-                           skill_bg:getPositionY() +
-                               skill_bg:getContentSize().height / 2 - 20)
-    self:addChild(rankSprite, 11)
-
-    local detailBG1 = display.newSprite('#detail_bg.png')
-    detailBG1:setAnchorPoint(0, 0)
-    detailBG1:setPosition(skill_bg:getPositionX() -
-                              skill_bg:getContentSize().width / 2 + 8,
-                          skill_bg:getPositionY() -
-                              skill_bg:getContentSize().height / 2 + 74)
-    self:addChild(detailBG1, 5)
+    local left, right = display.cx - WINDOW_W / 2, display.cx + WINDOW_W / 2
+    self:addChild(MenuUI.text('Rank ' .. rank, 17, MenuUI.GOLD, left + 10,
+                              display.cy + 112, 0), 11)
 
     local recordTime = tools.readRecordTimeFromSQL(self.selectHero)
-    local bestLabel
-    if recordTime == '' then
-        bestLabel = CCLabelBMFont:create('00:00:00', 'Fonts/1.fnt')
-    else
-        bestLabel = CCLabelBMFont:create(recordTime, 'Fonts/1.fnt')
+    if recordTime == '' then recordTime = '00:00:00' end
+    local detailY = display.cy - WINDOW_H / 2 + 86
+    for _, detail in ipairs({
+        {x = left + 57, icon = 'menu_icon_time.png', text = recordTime},
+        {
+            x = right - 57,
+            icon = 'menu_icon_bond.png',
+            text = winNum .. ' bonds'
+        }
+    }) do
+        self:addChild(MenuUI.image('menu_slip.png', detail.x, detailY), 5)
+        self:addChild(MenuUI.image(detail.icon, detail.x - 37, detailY), 6)
+        self:addChild(MenuUI.text(detail.text, 14, MenuUI.INK, detail.x + 9,
+                                  detailY, 0.5, true), 6)
     end
-
-    bestLabel:setScale(0.3)
-    bestLabel:setAnchorPoint(0, 0)
-    bestLabel:setPosition(detailBG1:getPositionX() + 8,
-                          detailBG1:getPositionY() + 7)
-    self:addChild(bestLabel, 6)
-
-    local detailBG2 = display.newSprite('#detail_bg.png')
-    detailBG2:setAnchorPoint(0, 0)
-    detailBG2:setPosition(skill_bg:getPositionX() +
-                              skill_bg:getContentSize().width / 2 -
-                              detailBG2:getContentSize().width - 8,
-                          skill_bg:getPositionY() -
-                              skill_bg:getContentSize().height / 2 + 74)
-    self:addChild(detailBG2, 5)
-
-    local recordLabel = CCLabelBMFont:create(winNum .. ' bonds', 'Fonts/1.fnt')
-    recordLabel:setScale(0.3)
-    recordLabel:setAnchorPoint(0, 0)
-    recordLabel:setPosition(detailBG2:getPositionX() + 12,
-                            detailBG2:getPositionY() + 7)
-    self:addChild(recordLabel, 6)
 
     self:updateSkillGroup()
     self:scheduleUpdateWithPriorityLua(handler(self, SkillLayer.update), 0)
@@ -346,6 +245,9 @@ function SkillLayer:setSkillExplain(buttonType)
     local clipper = CCClippingNode:create()
     local stencil = display.newSprite('#clipperMask.png')
     stencil:setAnchorPoint(0, 0)
+    -- Ends at the inner edges of the frame
+    stencil:setPositionX(3)
+    stencil:setScaleX((WINDOW_W - 6) / stencil:getContentSize().width)
     clipper:setStencil(stencil)
 
     self._skillExplain = display.newSprite('#' .. imgPath)
@@ -389,20 +291,17 @@ function SkillLayer:trySetCharacterChangeButton(name, level)
     if not name or level < 1 then return end
 
     if transformList[name] ~= nil then
-        local index = level == 1 and '' or level
-
-        local change_bt = ui.newImageMenuItem({
-            image = display.newSprite('#change_btn' .. index .. '.png'),
-            listener = handler(self, SkillLayer.onChangeBtn)
-        })
+        local change_bt = MenuUI.button('menu_awaken.png', nil, level == 1 and
+                                            'Awaken' or 'Awaken ' .. level, 14,
+                                        38, 11, 0, 0, handler(self,
+                                                              SkillLayer.onChangeBtn))
         self.changemenu = ui.newMenu({change_bt})
-        self.changemenu:setPosition(display.cx, display.cy -
-                                        self.bgSprite:getContentSize().height /
-                                        2 + 120)
-        local fd = CCFadeOut:create(1.0)
-        local seq = CCRepeatForever:create(
-                        transition.sequence({fd, fd:reverse()}))
-        change_bt:runAction(seq)
+        self.changemenu:setPosition(display.cx, display.cy - WINDOW_H / 2 + 116)
+        change_bt:runAction(CCRepeatForever:create(
+                                transition.sequence({
+                CCEaseSineInOut:create(CCScaleTo:create(0.8, 1.08 / 3)),
+                CCEaseSineInOut:create(CCScaleTo:create(0.8, 1 / 3))
+            })))
         self:addChild(self.changemenu, 15)
     end
 end

@@ -2,6 +2,7 @@
 -- SelectLayer
 --
 local roles = require 'data.fighter_roles'
+local MenuUI = require 'ui.MenuUI'
 
 local FONT = 'Fonts/pixel.fnt'
 local FONT_SIZE = 36
@@ -70,30 +71,6 @@ local function newPanel(x, y, width, height)
     return panel
 end
 
--- A lacquered button from the menu sheet, the same as in the main menu
-local function newButton(frame, icon, str, size, textX, textY, iconX, iconY,
-                         listener)
-    local function face(pressed)
-        local bg = display.newSprite('#' .. frame)
-        local symbol = display.newSprite('#' .. icon, iconX / UNIT, iconY / UNIT)
-        bg:addChild(symbol)
-        local label = CCLabelBMFont:create(str, FONT)
-        label:setScale(size / UNIT / FONT_SIZE)
-        label:setPosition(textX / UNIT, textY / UNIT)
-        label:setColor(COLOR_TEXT)
-        bg:addChild(label)
-        if pressed then bg:setColor(ccc3(190, 176, 160)) end
-        return bg
-    end
-    local item = ui.newImageMenuItem({
-        image = face(false),
-        imageSelected = face(true),
-        listener = listener
-    })
-    item:setScale(UNIT)
-    return item
-end
-
 -- Split a sentence into lines that fit the given width.
 local function wrapText(str, size, width)
     local probe = CCLabelBMFont:create('', FONT)
@@ -153,24 +130,14 @@ function SelectLayer:init()
 
     local width, height = display.width, display.height
 
-    -- The village from the main menu, darker so the fighters stand out
-    local bg = display.newSprite('MenuBG.png', display.cx, display.cy)
-    bg:getTexture():setAliasTexParameters()
-    bg:setScale(math.max(1, width / bg:getContentSize().width))
-    self:addChild(bg, -5)
-    self:addChild(CCLayerColor:create(ccc4(20, 8, 16, 120)), -4)
+    MenuUI.addBackground(self)
 
-    -- Wide phones have a notch or a camera cutout at the sides.
-    local safe = width / height > 2 and 48 or 8
+    local safe = MenuUI.side()
     self.infoX = safe
     self.gridX = safe + INFO_W + 8
     self.gridRight = width - safe
 
-    local title = newImage('menu_title.png', safe + 68, height - 14)
-    self:addChild(title, 3)
-    self:addChild(newText('Character select', 16, ccc3(255, 206, 74), safe + 68,
-                          height - 6, 0.5), 4)
-
+    MenuUI.addTitle(self, 'Character select')
     self._promptX = (safe + 136 + width - safe - 70) / 2
     self:initInfoPanel()
     self:initFilters()
@@ -184,19 +151,17 @@ function SelectLayer:init()
     self:moveMarker(first)
 
     local menuY = TEAM_Y + TEAM_H / 2
-    local start_btn = newButton('menu_go.png', 'menu_icon_battle.png', 'Start',
-                                20, 36, 14, 36, 33,
-                                -- call c++ layer function
-                                function() self:startGame() end)
+    local start_btn = MenuUI.button('menu_go.png', 'menu_icon_battle.png',
+                                    'Start', 20, 36, 14, 36, 33,
+                                    -- call c++ layer function
+                                    function() self:startGame() end)
     start_btn:setPosition(self.gridRight - 36, menuY)
-    local skill_btn = newButton('menu_skill.png', 'menu_icon_skill.png',
-                                'Skills', 13, 22, 13, 22, 31, handler(self,
-                                                                      SelectLayer.onSkillMenuButtonClick))
+    local skill_btn = MenuUI.button('menu_skill.png', 'menu_icon_skill.png',
+                                    'Skills', 13, 22, 13, 22, 31, handler(self,
+                                                                          SelectLayer.onSkillMenuButtonClick))
     skill_btn:setPosition(self.gridRight - 98, menuY)
     -- Phones without a back key need this button too
-    local back_btn = newButton('menu_button.png', 'menu_icon_back.png', 'Back',
-                               15, 42, 12, 15, 12, backToStartMenu)
-    back_btn:setPosition(width - safe - 35, height - 14)
+    local back_btn = MenuUI.backButton(backToStartMenu)
     local menu = ui.newMenu({start_btn, skill_btn, back_btn})
     menu:setPosition(0, 0)
     self:addChild(menu, 5)

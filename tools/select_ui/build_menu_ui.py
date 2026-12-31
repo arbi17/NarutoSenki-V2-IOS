@@ -13,7 +13,7 @@ from PIL import Image
 from battle_hud_art import BRASS_LIGHT, NAVY, PLAIN, SHADED, disc
 from build_battle_ui import (BRASS, BRASS_DARK, CORD, INK, PAPER, PAPER_EDGE, SEAL, SHURIKEN, WOOD,
                              WOOD_DARK, WOOD_LIGHT, Art, rod)
-from build_select_ui import RES, pack, plist_frames
+from build_select_ui import RES, S, pack, plist_frames
 
 BLUE, RED = (34, 78, 158), (186, 36, 30)
 CARD_W, CARD_H = 112, 84
@@ -145,6 +145,29 @@ ICONS = dict(
 .#########.
 ###########
 .#########.""", PAPER),
+    time=("""
+...#####...
+..#.....#..
+.#...#...#.
+#....#....#
+#....#....#
+#....###..#
+#.........#
+#.........#
+.#.......#.
+..#.....#..
+...#####...""", INK),
+    bond=("""
+..##...##..
+.####.####.
+###########
+###########
+###########
+.#########.
+..#######..
+...#####...
+....###....
+.....#.....""", SEAL),
     back=("""
 .....##....
 ....###....
@@ -354,6 +377,69 @@ def board():
     return art.done()
 
 
+def window(w=234, h=252):
+    """Plain paper behind the fighter on the skills screen."""
+    art = Art(w, h)
+    art.box(0, 0, w, h, PAPER)
+    art.fibres(0, 0, w - 4, h, 0.03)
+    for shade, tall, peak, wide in (((206, 182, 138), 74, 52, 80), ((184, 160, 120), 56, 186, 84)):
+        for x in range(w):
+            top = int(tall * max(0, 1 - abs(x - peak) / wide) ** 1.25) + 26
+            art.box(x, h - top, 1, top, shade)
+    return art.done()
+
+
+def big_disc(size=150):
+    """A white sun with dry brush gaps. The game tints it."""
+    art = Art(size, size)
+    disc(art, size / 2, size / 2, 0, size / 2, (255, 255, 255))
+    for y in range(14, size - 14):
+        if art.random.random() < 0.3:
+            half = int(math.sqrt((size / 2) ** 2 - (y - size / 2) ** 2)) - 14
+            art.box(size // 2 + art.random.randint(-half, half - 8), y, art.random.randint(5, 14), 1, (222, 214, 206))
+    return art.done()
+
+
+def window_frame(w=246, h=260):
+    """Rods and lacquered boards around the window: rank above, skill text below."""
+    art = Art(w, h)
+    art.box(4, 3, w - 8, h - 6, INK)
+    art.box(5, 3, w - 10, h - 6, WOOD)
+    art.box(5, 3, 1, h - 6, WOOD_LIGHT)
+    art.box(7, 3, w - 14, h - 6, BRASS_DARK)
+    for y in (6, h - 29):
+        art.box(8, y, w - 16, 23, WOOD_DARK)
+        for line in range(y + 5, y + 21, 5):
+            x = art.random.randint(12, w // 3)
+            art.box(x, line, art.random.randint(w // 3, w - x - 12), 1, (74, 27, 24))
+    art.d.rectangle((8, 30, w - 9, h - 31), fill=(0, 0, 0, 0))
+    rod(art, 0, 0, w, False)
+    rod(art, 0, h - 7, w, False)
+    return art.done()
+
+
+def coin(lit):
+    art = Art(15, 15)
+    light, main, dark = (BRASS_LIGHT, BRASS, BRASS_DARK) if lit else ((214, 206, 196), (158, 150, 144), (104, 98, 96))
+    disc(art, 7.5, 7.5, 0, 7.5, INK)
+    disc(art, 7.5, 7.5, 0, 6.5, (light, main))
+    disc(art, 7.5, 7.5, 4.5, 5.5, dark)
+    art.box(6, 6, 3, 3, INK)
+    return art.done()
+
+
+def slip(w=102, h=22):
+    """A paper slip for a number."""
+    art = Art(w, h)
+    art.box(1, 0, w - 2, h, INK)
+    art.box(0, 1, w, h - 2, INK)
+    art.box(1, 1, w - 2, h - 2, PAPER_EDGE)
+    art.box(2, 2, w - 4, h - 4, (240, 222, 184))
+    art.fibres(3, 3, w - 9, h - 6)
+    art.box(24, 3, 1, h - 6, SHADED)
+    return art.done()
+
+
 def ribbon(w=124, h=20):
     """A small paper strip between two rods, for the line under the title."""
     art = Art(w, h)
@@ -510,12 +596,21 @@ def main():
         "menu_title.png": plaque(136, 24), "menu_button.png": plaque(70, 24), "menu_level.png": plaque(76, 28),
         "menu_level_on.png": plaque(76, 28, True), "menu_start.png": plaque(92, 36, True),
         "menu_picture.png": picture_scroll(), "menu_panel.png": panel(),
-        "menu_board.png": board(), "menu_lantern.png": lantern(), "menu_ribbon.png": ribbon(), "menu_tap.png": plaque(150, 34, True), "menu_go.png": plaque(72, 46, True), "menu_skill.png": plaque(44, 46),
+        "menu_board.png": board(), "menu_coin.png": coin(True), "menu_coin_off.png": coin(False),
+        "menu_slip.png": slip(), "menu_purse.png": plaque(68, 22), "menu_awaken.png": plaque(76, 22, True),
+        "menu_go.png": plaque(72, 46, True), "menu_skill.png": plaque(44, 46),
+        "menu_lantern.png": lantern(), "menu_ribbon.png": ribbon(), "menu_tap.png": plaque(150, 34, True),
         "menu_dot.png": Image.new("RGBA", (12, 12), (255, 255, 255, 255))})
     images.update({f"menu_stars_{n}.png": stars(n) for n in (1, 2, 3)})
     sheet, places = pack(images, 1024, gap=2)
     sheet.save(RES / "MenuUI.png", optimize=True)
     (RES / "MenuUI.plist").write_text(plist_frames(places, sheet.size, "MenuUI"), encoding="utf-8")
+    # The skills window is large, so its sheet has one pixel per game unit
+    images = {"menu_window.png": window(), "menu_disc.png": big_disc(), "menu_frame.png": window_frame()}
+    images = {name: im.resize((im.width // S, im.height // S), Image.NEAREST) for name, im in images.items()}
+    window_sheet, places = pack(images, 512, gap=2)
+    window_sheet.save(RES / "MenuWindow.png", optimize=True)
+    (RES / "MenuWindow.plist").write_text(plist_frames(places, window_sheet.size, "MenuWindow"), encoding="utf-8")
     background().quantize(128, dither=Image.NONE).convert("RGB").save(RES / "MenuBG.png", optimize=True)
     sun().save(RES / "MenuSun.png", optimize=True)
     print("MenuUI", sheet.size)
