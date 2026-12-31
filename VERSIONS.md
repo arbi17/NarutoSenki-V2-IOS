@@ -16,7 +16,7 @@ Each IPA is named by version and commit, and the build stops if its files differ
 | #25 | `2c74174` | Gold frame and larger chakra bar on the two special skill buttons |
 | #26 | `fda8de5` | A picture of its own for every skill |
 
-**Tested by Arbi:** yes, on iPhone. Problem found: a team that gets ahead can't be stopped any more (#20's tower damage by level and time is the likely cause, not confirmed). The checklist items were not reported one by one.
+**Tested by Arbi:** yes, on iPhone, in a 3v3 match. Problem found: a team that gets ahead can't be stopped any more (#20's tower damage by level and time is the likely cause, not confirmed). Nothing else was wrong, including the battle screen and frozen fighters.
 
 ## v0.5.0 (2026-12-30)
 
