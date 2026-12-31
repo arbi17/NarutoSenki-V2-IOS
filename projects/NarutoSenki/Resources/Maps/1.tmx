@@ -1,38 +1,38 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<map version="1.5" tiledversion="1.7.2" orientation="orthogonal" renderorder="right-down" width="96" height="10" tilewidth="32" tileheight="32" infinite="0" nextlayerid="6" nextobjectid="14">
+<map version="1.5" tiledversion="1.7.2" orientation="orthogonal" renderorder="right-down" width="128" height="10" tilewidth="32" tileheight="32" infinite="0" nextlayerid="6" nextobjectid="14">
  <tileset firstgid="1" name="tile" tilewidth="32" tileheight="32" tilecount="1024" columns="32">
   <image source="tile1.png" width="1024" height="1024"/>
  </tileset>
- <layer id="1" name="floor" width="96" height="10">
+ <layer id="1" name="floor" width="128" height="10">
   <data encoding="base64" compression="gzip">
-   H4sIAAAAAAAACu3R120VURRAUfPIGVrA5GTcgm1ybgGTMx1sYcDk0CI5hw5YyCXMJ+9JSxrN3HOPvD0xMf6Nf+Pf+Df+/Y+/t7zjPR/4yCc+84WvfOM7P/jJL37z59/8MvO85wMf+cRnvvCVb3znBz/5xW/+LBs+T57zLt9yJmczk9nckbtyZ+7OjuzKzuxu8PyEeTRJmzRKqzRLuzRMyzRN2zRO6zRP+0b+huWsYCWrWM0a1rKO9WxgI5vYzBa2MhqZZwUrWcVq1rCWdaxnAxvZxGa2sHU0fJ48512+5UzOZiazuSN35c7cnR3ZlZ3Z3eB5/wMt0iRt0iit0izt0jAt0zRt0zit0/xf+7ZpOMl2drCTXexmD3vZx34OcJApDjHNNg0m2c4OdrKL3exhL/vYzwEOMsUhpkfD58lz3uVbzuRsZjKbO3JX7szd2ZFd2ZndDZ7XUIs0SZs0Sqs0S7s0TMs0Tds0Tusml9o3o+EscxzmCEc5xnFOcJJTnOYMZznHeWY0mGWOwxzhKMc4zglOcorTnOEs5zg/Gj5PnvMu33ImZzOT2dyRu3Jn7s6O7MrO7G7wvIZapEnapFFapVnapWFapmnapnFaN7vUvgsaznORS1zmCle5xnVucJNb3OYOd7nHBQ3mucglLnOFq1zjOje4yS1uc4e73BsNnyfPeZdvOZOzmcls7shduTN3Z0d2ZWd2N3heQy3SJG3SKK3SLO3SMC3TNG3TOK2bX2rffQ0XeMBDHrHIY57wlGc85wUvecVr3nBfgwUe8JBHLPKYJzzlGc95wUte8Zo3o+Hz5Dnv8i1ncjYzmc0duSt35u7syK7szO4Gz2uoRZqkTRqlVZqlXRqmZZqmbRqndQtL7fsLR+US7gAPAAA=
+   H4sIAAAAAAAC/+3SV24UaRSAUeghZ7ZgkzNbsMmZLdjkzA4+2eTMFhlyZgdzUC+hHvwwXdKRSlV1/yv352XLJtfkmlyTa3JNrsn1f7ve8S/v+cBHPvGZL3zlG9/5wU9+8Zs/f+eXm+c9H/jIJz7zha984zs/+MkvfvNn+fB5cp9neZdv8m1mMpszclbOzNnZkV3Z2buxJd0/eH6ZeTRJmzRKqzRLuzRMyzRN2zRO6zRP+0b+hn9YwUpWsZo1rGUd69nARjaxmS1sZTQyzwpWsorVrGEt61jPBjayic1sYeto+Dy5z7O8yzf5NjOZzRk5K2fm7OzIruxsNLak+wfP+x/QIk3SJo3SKs3SLg3TMk3TNo3TOs3/tm9Kw2m2sZ0d7GQXu9nDXvaxnwMc5BCHmfIbTLON7exgJ7vYzR72so/9HOAghzg8Gj5P7vMs7/JNvs1MZnNGzsqZOTs7sis7mxpb0v2D5zXUIk3SJo3SKs3SLg3TMk3TNo3Tuulx+2Y0nOUIRznGcU5wklOc5gxnOcd5LnCRGb/BLEc4yjGOc4KTnOI0ZzjLOc5zgYuj4fPkPs/yLt/k28xkNmfkrJyZs7Mju7KzmbEl3T94XkMt0iRt0iit0izt0jAt0zRt0zitmx23b07DeS5xmStc5RrXucFNbnGbO9zlHveZ8xvMc4nLXOEq17jODW5yi9vc4S73uD8aPk/u8yzv8k2+zUxmc0bOypk5OzuyKzubG1vS/YPnNdQiTdImjdIqzdIuDdMyTdM2jdO6+XH7FjRc5AEPecRjnvCUZzznBS95xWve8JYFv8EiD3jIIx7zhKc84zkveMkrXvOGt6Ph8+Q+z/Iu3+TbzGQ2Z+SsnJmzsyO7srOFsSXdP3heQy3SJG3SKK3SLO3SMC3TNG3TOK1bHLfvPz8pvOsAFAAA
   </data>
  </layer>
- <layer id="2" name="tree" width="96" height="10">
+ <layer id="2" name="tree" width="128" height="10">
   <data encoding="base64" compression="gzip">
-   H4sIAAAAAAAACu3QxwkDMRSEYeManNapCudUhXM6uAbnVIVzqtX/0SzSrvVANw18LA80MKwXjUTSyCCLHPL4TYw7jgSSSMEL6Jm+l3Z0sb1XulXVq6KGOhpoouXrFbiLKKGMSkjP9L20o4vtvdKtqt4AQ4wwxgRTX6/N3UEXPfRDeqbvpR1dbO+VblX1Nthihz0OOPp6c+4FllhhHdIzfS/t6GJ7r3SrqnfHA0+88MbH1ztxn3HBFbeQnul7aUcX23ulW1U9VWaar8v/cf/QxcXFxSUoX7mS3g8ADwAA
+   H4sIAAAAAAAC/+3RWWpCQRCF4YtriCbXIaswzroKk5g4PLgG52kVThnMWv0fpUnZdD80NNSBj0tBHQr6ppkkyaOAIkp4xm0emLPI4RFPSO/0XPd9O1Jiux/ifaVeHQ000UIbHaNXZn5BBVXULD3Xfd+OlNjuh3hfqfeBT/QxwBAjo9dlfsUb3tGz9Fz3fTtSYrsf4n2l3hIrrLHBFjujN2GeYoY5Fpae675vR0ps90O8r9T7wjd+8IsL/ozenvmAI044W3qu+74dKbHdD/G+Uu+/jIWvJp7oP9RoNBqNRiPlCoZxEGsAFAAA
   </data>
  </layer>
- <layer id="3" name="tower" width="96" height="10">
+ <layer id="3" name="tower" width="128" height="10">
   <data encoding="base64" compression="gzip">
-   H4sIAAAAAAAACu3QMQ0AAAjAMLQgBf+iUEBCwsPRPvsXAfBHDmXv8rCGsuchAPzVStVrggAPAAA=
+   H4sIAAAAAAAC/+3RMREAMAzEsMdSKOUPKkPWBkCu0mIATgCgnaH88fAOZQ8PAQB4KUACnpkAFAAA
   </data>
  </layer>
  <objectgroup id="4" name="object">
   <object id="1" name="SpawnPoint01" x="112" y="160" width="32" height="32"/>
   <object id="2" name="SpawnPoint02" x="112" y="256" width="32" height="32"/>
   <object id="3" name="SpawnPoint03" x="100" y="208" width="32" height="32"/>
-  <object id="4" name="SpawnPoint04" x="2960" y="160" width="32" height="32"/>
-  <object id="5" name="SpawnPoint05" x="2972" y="208" width="32" height="32"/>
-  <object id="6" name="SpawnPoint06" x="2960" y="256" width="32" height="32"/>
+  <object id="4" name="SpawnPoint04" x="3984" y="160" width="32" height="32"/>
+  <object id="5" name="SpawnPoint05" x="3996" y="208" width="32" height="32"/>
+  <object id="6" name="SpawnPoint06" x="3984" y="256" width="32" height="32"/>
  </objectgroup>
  <objectgroup id="5" name="meta">
-  <object id="7" name="KonohaTower2" x="1056" y="160" width="96" height="128">
+  <object id="7" name="KonohaTower2" x="1401" y="160" width="96" height="128">
    <properties>
     <property name="Collidable" value="true"/>
    </properties>
   </object>
-  <object id="8" name="KonohaTower1" x="544" y="160" width="96" height="128">
+  <object id="8" name="KonohaTower1" x="692" y="160" width="96" height="128">
    <properties>
     <property name="Collidable" value="true"/>
    </properties>
@@ -42,17 +42,17 @@
     <property name="Collidable" value="true"/>
    </properties>
   </object>
-  <object id="10" name="AkatsukiTower2" x="1920" y="160" width="96" height="128">
+  <object id="10" name="AkatsukiTower2" x="2599" y="160" width="96" height="128">
    <properties>
     <property name="Collidable" value="true"/>
    </properties>
   </object>
-  <object id="11" name="AkatsukiTower1" x="2432" y="160" width="96" height="128">
+  <object id="11" name="AkatsukiTower1" x="3308" y="160" width="96" height="128">
    <properties>
     <property name="Collidable" value="true"/>
    </properties>
   </object>
-  <object id="12" name="AkatsukiCenter" x="2816" y="160" width="96" height="128">
+  <object id="12" name="AkatsukiCenter" x="3840" y="160" width="96" height="128">
    <properties>
     <property name="Collidable" value="true"/>
    </properties>

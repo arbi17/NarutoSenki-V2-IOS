@@ -77,6 +77,7 @@ public:
 	vector<Flog *> _KonohaFlogArray;
 	vector<Flog *> _AkatsukiFlogArray;
 	vector<Tower *> _TowerArray;
+	std::map<int, Node *> _towerAreas;
 	vector<Hero *> _CharacterArray;
 
 	bool _isShacking;
@@ -100,8 +101,17 @@ public:
 	bool init();
 	void visit();
 	void initTileMap();
+	int getMapWidth();
+	Node *markGround(float x, float width, const ccColor3B &line, const ccColor3B &edge, int glowOpacity);
 	void markHealingGround();
-	int getTowerDamageBonus(CharacterBase *attacker);
+	void markTowerArea(Tower *tower);
+	int getTowerDamageBonus();
+	int getTowersBehind(Group group);
+	int getRebornSeconds(CharacterBase *fighter);
+	bool isInTowerRange(CharacterBase *tower, CharacterBase *unit);
+	bool isInEnemyTowerArea(CharacterBase *unit);
+	void strikeFromTowers(float dt);
+	void showTowerShot(CharacterBase *tower, CharacterBase *unit);
 	void initHeros();
 	void initFlogs();
 	void initTower();

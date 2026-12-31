@@ -733,7 +733,7 @@ protected:
 			bool needBack = false;
 			if (isAkatsukiGroup())
 			{
-				if (getPositionX() < 85 * 32)
+				if (getPositionX() < kMapWidth - 11 * 32)
 					needBack = true;
 			}
 			else

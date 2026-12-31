@@ -346,7 +346,7 @@ void CharacterBase::update(float dt)
 
 	if (_state == State::WALK)
 	{
-		_desiredPosition = getPosition() + (_velocity * dt);
+		_desiredPosition = getPosition() + (_velocity * dt * (isFlog() ? kMinionSpeedPercent : kFighterSpeedPercent) / 100.0f);
 
 		if (isPlayer() && !_isAI && !_isInvincible && !_isArmored)
 		{
@@ -1343,7 +1343,7 @@ void CharacterBase::setDamage(CharacterBase *attacker, const string &effectType,
 		attackValue += attackValue * kMasteryDamagePercent * owner->_masteryStep / 100;
 
 	if (isTower())
-		attackValue += attackValue * getGameLayer()->getTowerDamageBonus(owner) / 100;
+		attackValue += attackValue * getGameLayer()->getTowerDamageBonus() / 100;
 
 	_slayer = attacker;
 	CharacterBase *currentAttacker;
@@ -5129,7 +5129,7 @@ CharacterBase::findTargetEnemyBy(const vector<T *> &list, bool isTowerDected)
 		{
 			// float gardZone
 			bool found = getGameLayer()->playerGroup == Group::Konoha
-							 ? target->getPositionX() >= 81 * 32
+							 ? target->getPositionX() >= kMapWidth - 15 * 32
 							 : target->getPositionX() <= 14 * 32;
 			if (found)
 			{
@@ -5178,7 +5178,7 @@ bool CharacterBase::checkBase()
 			}
 			else
 			{
-				if (target->getPositionX() >= 85 * 32)
+				if (target->getPositionX() >= kMapWidth - 11 * 32)
 				{
 					_mainTarget = target;
 					return true;
@@ -5207,7 +5207,7 @@ bool CharacterBase::checkBase()
 			}
 			else
 			{
-				if (target->getPositionX() >= 85 * 32)
+				if (target->getPositionX() >= kMapWidth - 11 * 32)
 				{
 					_mainTarget = target;
 					return true;
@@ -5383,17 +5383,19 @@ bool CharacterBase::checkRetri()
 	{
 		if (isKonohaGroup())
 		{
-			if (getPositionX() >= getGameLayer()->currentMap->getTileSize().width * 60)
+			if (getPositionX() >= getGameLayer()->currentMap->getTileSize().width * kMapWidth / 32 * 60 / 96)
 				return false;
 		}
 		else
 		{
-			if (getPositionX() <= getGameLayer()->currentMap->getTileSize().width * 36)
+			if (getPositionX() <= getGameLayer()->currentMap->getTileSize().width * kMapWidth / 32 * 36 / 96)
 				return false;
 		}
 	}
 
 	if (getHP() < 1500 && !_isControlled)
+		return true;
+	if (!_isControlled && getHP() * 100 < getMaxHP() * kTowerCautionPercent && getGameLayer()->isInEnemyTowerArea(this))
 		return true;
 	return false;
 }
