@@ -5,8 +5,7 @@ Each IPA is named by version and commit, and the build stops if its files differ
 
 ## v0.6.0 (2026-12-31)
 
-- **Branch:** `release/0.6.0`. The commit is the one in the IPA's name.
-- **Status:** waiting for the iPhone test.
+- **Branch:** `release/0.6.0`. Built from `7fcd728`, Actions run 52843944664.
 - **Base:** v0.5.0 (`644174e`)
 
 | Pull request | Commit | Change |
@@ -17,7 +16,7 @@ Each IPA is named by version and commit, and the build stops if its files differ
 | #25 | `2c74174` | Gold frame and larger chakra bar on the two special skill buttons |
 | #26 | `fda8de5` | A picture of its own for every skill |
 
-**Tested by Arbi:** not yet.
+**Tested by Arbi:** yes, on iPhone. Problem found: a team that gets ahead can't be stopped any more (#20's tower damage by level and time is the likely cause, not confirmed). The checklist items were not reported one by one.
 
 ## v0.5.0 (2026-12-30)
 
