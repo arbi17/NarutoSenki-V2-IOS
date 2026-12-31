@@ -1,5 +1,6 @@
 #include "StartMenu.h"
 #include "UI/GameModeLayer.h"
+#include "UI/MenuUI.hpp"
 #include "UI/ModeMenuButton.hpp"
 #include "Constants/UiFlowKeys.hpp"
 
@@ -11,124 +12,117 @@ extern const GameData kDefaultGameData;
 //     return data;
 // }
 
+// Shown on the cards, in the order of GameMode
+struct ModeCard
+{
+	const char *icon;
+	const char *name;
+	const char *note;
+};
+
+static const ModeCard kModeCards[] = {
+	{"menu_mode_1.png", "1 VS 1", "Duel"},
+	{"menu_mode_3.png", "3 VS 3", "Classic"},
+	{"menu_mode_4.png", "4 VS 4", "Big teams"},
+	{"menu_icon_skull.png", "Hard Core", "4 VS 4, no gear"},
+	{"menu_icon_mask.png", "Boss", "Coming later"},
+	{"menu_mode_copies.png", "Clone", "A team of you"},
+	{"menu_icon_swords.png", "Deathmatch", "Coming later"},
+	{"menu_icon_dice.png", "Random", "Deathmatch"},
+};
+
+static const char *kDifficultyNames[] = {"Easy", "Normal", "Hard"};
+static const char *kDifficultyNotes[] = {
+	"Enemies react slowly and often hold back.",
+	"Enemies play at an even pace.",
+	"Enemies react fast and rarely waste a skill.",
+};
+
+static constexpr int kColumns = 4;
+static constexpr float kCardWidth = 112, kPanelHeight = 78, kPanelBottom = 18, kStartWidth = 92;
+
 bool GameModeLayer::init()
 {
-	auto bgSprite = Sprite::create("red_bg.png");
-	FULL_SCREEN_SPRITE(bgSprite);
-	bgSprite->setAnchorPoint(Vec2(0, 0));
-	bgSprite->setPosition(Vec2(0, 0));
-	addChild(bgSprite, -100);
+	RETURN_FALSE_IF(!Layer::init());
 
-	// menu bars
-	auto menu_bar_b = Sprite::create("menu_bar2.png");
-	menu_bar_b->setAnchorPoint(Vec2(0, 0));
-	FULL_SCREEN_SPRITE(menu_bar_b);
-	addChild(menu_bar_b, 2);
-
-	auto menu_bar_t = Sprite::create("menu_bar3.png");
-	menu_bar_t->setAnchorPoint(Vec2(0, 0));
-	menu_bar_t->setPosition(Vec2(0, winSize.height - menu_bar_t->getContentSize().height));
-	FULL_SCREEN_SPRITE(menu_bar_t);
-	addChild(menu_bar_t, 2);
-
-	auto modemenu_title = Sprite::createWithSpriteFrameName("startmenu_title.png");
-	modemenu_title->setAnchorPoint(Vec2(0, 0));
-	modemenu_title->setPosition(Vec2(2, winSize.height - modemenu_title->getContentSize().height - 2));
-	addChild(modemenu_title, 3);
-
+	addSprites("MenuUI.plist");
+	MenuUI::addBackground(this, 120);
+	MenuUI::addTitle(this, "Choose a mode");
 	initModeData();
 
-	// init menus
-	// const int padding = -10;
-	// const int width = 100;
-	const int offset = (winSize.width - 460) / 2 + 100 / 2;
-	const float posY = (winSize.height / 2) + 30;
-	for (int i = 0; i < 3; i++)
+	// The grid keeps clear of the camera and is never wider than looks good
+	const float room = winSize.width - 2 * MenuUI::side();
+	const float gap = min(22.0f, (room - kColumns * kCardWidth) / (kColumns - 1));
+	const float gridWidth = kColumns * kCardWidth + (kColumns - 1) * gap;
+	const float left = (winSize.width - gridWidth) / 2;
+	for (int i = 0; i < GameMode::__Internal_Max_Length; i++)
 	{
-		auto mode_btn = ModeMenuButton::create(format("GameMode/{}.png", i + 1));
+		const auto &card = kModeCards[i];
+		auto mode_btn = ModeMenuButton::create(card.icon, card.name, card.note);
 		mode_btn->mode = (GameMode)i;
 		mode_btn->setDelegate(this);
-		mode_btn->setPositionX(offset);
-		mode_btn->setPositionY((posY + 55 + 7.5f) - i * (55 + 7.5f));
+		mode_btn->setPosition(Vec2(left + kCardWidth / 2 + (i % kColumns) * (kCardWidth + gap), i < kColumns ? 239 : 148));
 		menuButtons[i] = mode_btn;
 		addChild(mode_btn);
-	}
-	for (int i = 3; i < 6; i++)
-	{
-		auto mode_btn = ModeMenuButton::create(format("GameMode/{}.png", i + 1));
-		mode_btn->mode = (GameMode)i;
-		mode_btn->setDelegate(this);
-		mode_btn->setPositionX(offset + 10 + (i - 2) * (80 + 5));
-		mode_btn->setPositionY(posY);
-		menuButtons[i] = mode_btn;
-		addChild(mode_btn);
-		// init animation
-		// auto delay = DelayTime::create(i * 0.3f);
-		// auto move = MoveTo::create(0.5f, Vec2((i - 1) * (width + padding) + offset, posY + 30));
-		// auto action = Sequence::createWithTwoActions(delay, move);
-		// mode_btn->runAction(action);
-	}
-	for (size_t i = 6; i < GameMode::__Internal_Max_Length; i++)
-	{
-		auto mode_btn = ModeMenuButton::create(format("GameMode/{}.png", i + 1));
-		mode_btn->mode = (GameMode)i;
-		mode_btn->setDelegate(this);
-		mode_btn->setPositionX(offset + 20 + (80 + 5) * 4);
-		mode_btn->setPositionY((posY + 47) - (i - 6) * (86 + 8.0f));
-		menuButtons[i] = mode_btn;
-		addChild(mode_btn);
-	}
-
-	for (size_t i = 0; i < menuButtons.size(); i++)
-	{
 		if (modes[i].isLocked)
-		{
-			menuButtons.at(i)->useMask2 = modes.at(i).useMask2;
-			menuButtons.at(i)->lock();
-		}
+			mode_btn->lock();
 	}
 
-	menuLabel = CCLabelTTF::create();
-	menuLabel->setAnchorPoint(Vec2(0, 0));
-	menuLabel->setPosition(Vec2(10, 2));
+	const float panelWidth = gridWidth - kStartWidth - 8;
+	addChild(MenuUI::panel(left, kPanelBottom, panelWidth, kPanelHeight), 4);
+	modeTitle = BattleUI::label("", left + 10, 83, 15, BattleUI::kGold, 0);
+	addChild(modeTitle, 5);
+	menuLabel = BattleUI::label("", left + 10, 83, 12, BattleUI::kText, 0);
 	addChild(menuLabel, 5);
 
-	initDifficultyMenu();
+	initDifficultyMenu(left);
 
-	// init return button
-	auto return_img = MenuItemSprite::create(Sprite::create("UI/return_btn.png"), nullptr, nullptr, this, menu_selector(GameModeLayer::backToMenu));
-	Menu *return_btn = Menu::create(return_img, nullptr);
-	return_btn->setAnchorPoint(Vec2(1, 0.5f));
-	return_btn->setPosition(winSize.width - 38, 65);
-	addChild(return_btn, 5);
+	startButton = MenuUI::button({"menu_start.png", nullptr, "Start", 24, false, 0, kStartWidth / 2},
+								 left + gridWidth - kStartWidth / 2, kPanelBottom + kPanelHeight / 2, this, menu_selector(GameModeLayer::onStartClick));
+	auto menu = Menu::create(startButton, nullptr);
+	menu->setPosition(Vec2(0, 0));
+	addChild(menu, 5);
+	addChild(MenuUI::backButton(this, menu_selector(GameModeLayer::backToMenu)), 5);
 
-	return Layer::init();
+	// The last mode played is ready to start
+	setSelect(modes[s_GameMode].isLocked ? GameMode::Classic : s_GameMode);
+	return true;
 }
 
-void GameModeLayer::initDifficultyMenu()
+void GameModeLayer::initDifficultyMenu(float left)
 {
-	const char *names[] = {"Easy", "Normal", "Hard"};
-
-	const float left = (winSize.width - 460) / 2;
-	const float posY = 65;
-
-	auto title = CCLabelTTF::create("Bot difficulty", "Arial", 14);
-	title->setAnchorPoint(Vec2(0, 0.5f));
-	title->setPosition(Vec2(left, posY));
-	addChild(title, 5);
+	addChild(BattleUI::label("Bot difficulty", left + 10, 57, 12, BattleUI::kText, 0), 5);
 
 	auto menu = Menu::create();
 	menu->setPosition(Vec2(0, 0));
 	for (int i = 0; i < 3; i++)
 	{
-		auto item = CCMenuItemLabel::create(CCLabelTTF::create(names[i], "Arial", 16), this, menu_selector(GameModeLayer::onDifficultyClick));
+		const string stars = format("menu_stars_{}.png", i + 1);
+		auto face = [&](const char *frame, ccColor3B color)
+		{
+			auto bg = Sprite::createWithSpriteFrameName(frame);
+			const auto size = bg->getContentSize();
+			auto icon = Sprite::createWithSpriteFrameName(stars.c_str());
+			icon->setPosition(Vec2(size.width / 2, 8 * MenuUI::kPixels));
+			icon->setScale(0.8f);
+			icon->setColor(color);
+			bg->addChild(icon);
+			bg->addChild(BattleUI::label(kDifficultyNames[i], size.width / 2, 19 * MenuUI::kPixels, 14 * MenuUI::kPixels, color));
+			return bg;
+		};
+		// The disabled picture is the chosen one: it can't be tapped again
+		auto item = MenuItemSprite::create(face("menu_level.png", ccc3(190, 170, 146)), face("menu_level_on.png", BattleUI::kText),
+										   face("menu_level_on.png", BattleUI::kGold), this, menu_selector(GameModeLayer::onDifficultyClick));
 		item->setTag(i);
-		item->setPosition(Vec2(left + 130 + i * 70, posY));
+		item->setScale(BattleUI::kScale);
+		item->setPosition(Vec2(left + 116 + i * 79, 57));
 		menu->addChild(item);
 		difficultyItems.push_back(item);
 	}
 	addChild(menu, 5);
 
+	difficultyNote = BattleUI::label("", left + 10, 32, 12, ccc3(214, 206, 190), 0);
+	addChild(difficultyNote, 5);
 	updateDifficultyMenu();
 }
 
@@ -136,11 +130,8 @@ void GameModeLayer::updateDifficultyMenu()
 {
 	int current = static_cast<int>(KTools::getBotDifficulty());
 	for (auto item : difficultyItems)
-	{
-		bool isCurrent = item->getTag() == current;
-		item->setColor(isCurrent ? ccc3(255, 210, 60) : ccc3(255, 255, 255));
-		item->setOpacity(isCurrent ? 255 : 140);
-	}
+		item->setEnabled(item->getTag() != current);
+	difficultyNote->setString(kDifficultyNotes[current]);
 }
 
 void GameModeLayer::onDifficultyClick(Ref *sender)
@@ -149,6 +140,19 @@ void GameModeLayer::onDifficultyClick(Ref *sender)
 
 	KTools::setBotDifficulty(toBotDifficulty(((Node *)sender)->getTag()));
 	updateDifficultyMenu();
+}
+
+void GameModeLayer::onStartClick(Ref *sender)
+{
+	for (size_t i = 0; i < modes.size(); i++)
+	{
+		if (modes[i].hasSelected && !modes[i].isLocked)
+		{
+			SimpleAudioEngine::sharedEngine()->playEffect("Audio/Menu/confirm.ogg");
+			selectMode((GameMode)i);
+			return;
+		}
+	}
 }
 
 void GameModeLayer::backToMenu(Ref *sender)
@@ -164,26 +168,22 @@ void GameModeLayer::backToMenu(Ref *sender)
 void GameModeLayer::initModeData()
 {
 	// init mode text data (always English, whatever the phone language is)
-	modes[GameMode::OneVsOne] = {"1 VS 1", ""};
-	modes[GameMode::Classic] = {"3 VS 3", "Classic Mode"};
-	modes[GameMode::FourVsFour] = {"4 VS 4", ""};
-	modes[GameMode::HardCore_4Vs4] = {"HardCore (4 VS 4)", "No gear"};
-	modes[GameMode::Boss] = {"Boss (3 VS 3)", ""};
-	modes[GameMode::Clone] = {"Clone (3 VS 3)", ""};
-	modes[GameMode::Deathmatch] = {"Deathmatch (3 VS 3)", ""};
-	modes[GameMode::RandomDeathmatch] = {"Random Deathmatch (3 VS 3)", ""};
+	modes[GameMode::OneVsOne] = {"1 VS 1", "Both start with 3,000 coins and extra levels."};
+	modes[GameMode::Classic] = {"3 VS 3", "The classic battle, three on each side."};
+	modes[GameMode::FourVsFour] = {"4 VS 4", "Four fighters on each side."};
+	modes[GameMode::HardCore_4Vs4] = {"Hard Core", "Four on each side, without gear."};
+	modes[GameMode::Boss] = {"Boss", "Still in development."};
+	modes[GameMode::Clone] = {"Clone", "Your whole team copies your fighter."};
+	modes[GameMode::Deathmatch] = {"Deathmatch", "Still in development."};
+	modes[GameMode::RandomDeathmatch] = {"Random", "You return as a new fighter each time."};
 
 	// init in developtment game modes
 	modes[GameMode::Boss].isLocked = true;
 	modes[GameMode::Deathmatch].isLocked = true;
-	modes[GameMode::Deathmatch].useMask2 = true;
 
 	// init mode handlers
 	for (size_t i = 0; i < GameMode::__Internal_Max_Length; i++)
 	{
-		auto &data = modes.at(i);
-		if (data.isLocked)
-			data.description += " (In development)";
 		// data.handler = s_ModeHandlers[i];
 	}
 }
@@ -199,15 +199,7 @@ void GameModeLayer::removeMode(const GameModeData &data)
 
 void GameModeLayer::selectMode(GameMode mode)
 {
-	auto data = modes[(size_t)mode];
-	string label = data.title;
-	if (data.description.size() > 0)
-	{
-		label += " | ";
-		label += data.description;
-	}
-	menuLabel->setString(label.c_str());
-
+	const auto &data = modes[(size_t)mode];
 	if (setSelect(mode))
 	{
 		for (size_t i = 0; i < modes.size(); i++)
@@ -242,5 +234,13 @@ bool GameModeLayer::setSelect(GameMode mode)
 	for (size_t i = 0; i < modes.size(); i++)
 		modes.at(i).hasSelected = false;
 	data.hasSelected = true;
+
+	for (auto button : menuButtons)
+		button->setChosen(button->mode == mode);
+	modeTitle->setString(data.title.c_str());
+	menuLabel->setString(data.description.c_str());
+	menuLabel->setPositionX(modeTitle->getPositionX() + modeTitle->getContentSize().width * modeTitle->getScaleX() + 9);
+	startButton->setEnabled(!data.isLocked);
+	((Sprite *)startButton->getNormalImage())->setColor(data.isLocked ? ccc3(96, 84, 84) : ccc3(255, 255, 255));
 	return false;
 }

@@ -11,6 +11,7 @@ public:
 	bool init();
 	void backToMenu(Ref *sender);
 	void onDifficultyClick(Ref *sender);
+	void onStartClick(Ref *sender);
 
 	void initModeData();
 	bool pushMode(const GameModeData &data);
@@ -21,12 +22,15 @@ public:
 
 private:
 	inline bool setSelect(GameMode mode);
-	void initDifficultyMenu();
+	void initDifficultyMenu(float left);
 	void updateDifficultyMenu();
 
-	vector<CCMenuItemLabel *> difficultyItems;
+	vector<MenuItem *> difficultyItems;
 
-	CCLabelTTF *menuLabel = nullptr;
+	CCLabelBMFont *modeTitle = nullptr;
+	CCLabelBMFont *menuLabel = nullptr;
+	CCLabelBMFont *difficultyNote = nullptr;
+	MenuItemSprite *startButton = nullptr;
 
 	vector<ModeMenuButton *> menuButtons = vector<ModeMenuButton *>(static_cast<size_t>(GameMode::__Internal_Max_Length));
 	vector<GameModeData> modes = vector<GameModeData>(static_cast<size_t>(GameMode::__Internal_Max_Length));
