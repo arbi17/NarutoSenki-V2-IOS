@@ -316,6 +316,7 @@ void GameLayer::initHeros()
 	}
 
 	addSprites("UI/hpBar/hpBar.plist");
+	TextureCache::sharedTextureCache()->addImage("UI/hpBar/hpBar.png")->setAliasTexParameters();
 
 	auto handler = getGameModeHandler();
 	auto herosDataVector = handler->getHerosArray();
@@ -445,6 +446,7 @@ void GameLayer::onGameStart(float dt)
 void GameLayer::initFlogs()
 {
 	addSprites("UI/hpBar/flogBar.plist");
+	TextureCache::sharedTextureCache()->addImage("UI/hpBar/flogBar.png")->setAliasTexParameters();
 
 	kName = FlogEnum::KotetsuFlog;
 	aName = FlogEnum::FemalePainFlog;

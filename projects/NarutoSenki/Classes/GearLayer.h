@@ -22,16 +22,15 @@ public:
 	Layer *currentGear_layer = nullptr;
 	CCLabelBMFont *coinLabel = nullptr;
 
-	Sprite *gearDetail = nullptr;
-#if (CC_TARGET_PLATFORM == CC_PLATFORM_LINUX) || (CC_TARGET_PLATFORM == CC_PLATFORM_WIN32) || (CC_TARGET_PLATFORM == CC_PLATFORM_MAC)
-	Sprite *gearBigIcon;
-#endif
+	Node *gearDetail = nullptr;
+	Sprite *gearBigIcon = nullptr;
 	Sprite *gears_bg = nullptr;
 
 	ScrewLayer *_screwLayer = nullptr;
 	GearType currentGear = GearType::None;
 	void updatePlayerGear();
 	void updateGearList();
+	void showDetail(GearType type);
 	void confirmPurchase();
 
 	static GearLayer *create(RenderTexture *snapshoot);
@@ -46,10 +45,10 @@ class GearButton : public Sprite, public CCTouchDelegate
 public:
 	bool init(const char *szImage);
 
-	bool _isBuyed;
+	bool _isBuyed = false;
 	GearType _gearType;
 	GearButtonType _btnType;
-	Sprite *soIcon;
+	Sprite *soIcon = nullptr;
 	PROP(GearLayer *, _delegate, Delegate);
 
 	CCRect getRect();

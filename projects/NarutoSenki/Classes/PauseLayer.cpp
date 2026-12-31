@@ -1,5 +1,6 @@
 #include "PauseLayer.h"
 #include "GameLayer.h"
+#include "UI/Battle/BattleWindow.hpp"
 
 bool PauseLayer::init(RenderTexture *snapshoot)
 {
@@ -19,43 +20,33 @@ bool PauseLayer::init(RenderTexture *snapshoot)
 	Layer *blend = LayerColor::create(ccc4(0, 0, 0, 150), winSize.width, winSize.height);
 	addChild(blend, 1);
 
-	//produce the menu_bar
-	Sprite *menu_bar_b = Sprite::create("menu_bar2.png");
-	menu_bar_b->setAnchorPoint(Vec2(0, 0));
-	FULL_SCREEN_SPRITE(menu_bar_b);
-	addChild(menu_bar_b, 2);
+	BattleWindow::load();
 
-	Sprite *menu_bar_t = Sprite::create("menu_bar3.png");
-	menu_bar_t->setAnchorPoint(Vec2(0, 0));
-	menu_bar_t->setPosition(Vec2(0, winSize.height - menu_bar_t->getContentSize().height));
-	FULL_SCREEN_SPRITE(menu_bar_t);
-	addChild(menu_bar_t, 2);
+	const float x = winSize.width / 2, y = winSize.height / 2;
+	scroll = Node::create();
+	auto paper = Sprite::createWithSpriteFrameName("window_pause.png");
+	paper->setPosition(Vec2(x, y + 10));
+	scroll->addChild(paper);
+	scroll->addChild(BattleUI::ink("Paused", x, y + 97, 26));
+	scroll->addChild(BattleUI::ink("Surrender after 15 minutes to still be scored", x, y - 23, 12, BattleUI::kFadedInk));
+	addChild(scroll, 2);
 
-	Sprite *pause_title = Sprite::createWithSpriteFrameName("pause_title.png");
-	pause_title->setAnchorPoint(Vec2(0, 0));
-	pause_title->setPosition(Vec2(2, winSize.height - pause_title->getContentSize().height - 2));
-	addChild(pause_title, 3);
-
-	MenuItem *resume_btn = MenuItemSprite::create(Sprite::createWithSpriteFrameName("resume.png"), nullptr, nullptr, this, menu_selector(PauseLayer::onResume));
-	MenuItem *btm_btn = MenuItemSprite::create(Sprite::createWithSpriteFrameName("btm.png"), nullptr, nullptr, this, menu_selector(PauseLayer::onBackToMenu));
+	MenuItem *resume_btn = BattleWindow::button("window_resume.png", "Resume", 22, this, menu_selector(PauseLayer::onResume));
+	MenuItem *btm_btn = BattleWindow::button("window_leave.png", "Back to Menu", 17, this, menu_selector(PauseLayer::onBackToMenu));
 
 	pauseMenu = Menu::create(resume_btn, btm_btn, nullptr);
 	pauseMenu->alignItemsVerticallyWithPadding(26);
 	pauseMenu->setPosition(Vec2(winSize.width / 2, winSize.height / 2 + 30));
 	addChild(pauseMenu, 3);
 
-	Sprite *surrender_text = Sprite::createWithSpriteFrameName("surrender_tips.png");
-	surrender_text->setPosition(Vec2(winSize.width / 2, winSize.height / 2 - 23));
-	addChild(surrender_text, 4);
-
-	bgm_btn = MenuItemSprite::create(Sprite::createWithSpriteFrameName("bgm_on.png"), Sprite::createWithSpriteFrameName("bgm_off.png"), nullptr, this, menu_selector(PauseLayer::onBGM));
-	voice_btn = MenuItemSprite::create(Sprite::createWithSpriteFrameName("voice_on.png"), Sprite::createWithSpriteFrameName("voice_off.png"), nullptr, this, menu_selector(PauseLayer::onVoice));
+	bgm_btn = BattleWindow::toggle("music", "BGM", this, menu_selector(PauseLayer::onBGM));
+	voice_btn = BattleWindow::toggle("voice", "Voice", this, menu_selector(PauseLayer::onVoice));
 	soundMenu = Menu::create(bgm_btn, voice_btn, nullptr);
 	soundMenu->alignItemsHorizontallyWithPadding(25);
 	soundMenu->setPosition(Vec2(pauseMenu->getPositionX(), pauseMenu->getPositionY() - 80));
 	addChild(soundMenu, 4);
 
-	pre_btn = MenuItemSprite::create(Sprite::createWithSpriteFrameName("preload_on.png"), Sprite::createWithSpriteFrameName("preload_off.png"), nullptr, this, menu_selector(PauseLayer::onPreload));
+	pre_btn = BattleWindow::toggle("preload", "Preload", this, menu_selector(PauseLayer::onPreload));
 	preMenu = Menu::create(pre_btn, nullptr);
 	preMenu->alignItemsHorizontallyWithPadding(25);
 	preMenu->setPosition(Vec2(pauseMenu->getPositionX(), preMenu->getPositionY() - 84));
@@ -139,20 +130,17 @@ void PauseLayer::onBackToMenu(Ref *sender)
 {
 	pauseMenu->setVisible(false);
 	soundMenu->setVisible(false);
+	preMenu->setVisible(false);
+	scroll->setVisible(false);
 	SimpleAudioEngine::sharedEngine()->playEffect("Audio/Menu/select.ogg");
 	exitLayer = Layer::create();
 
-	Sprite *exit_bg = Sprite::createWithSpriteFrameName("confirm_bg.png");
-	exit_bg->setPosition(Vec2(winSize.width / 2, winSize.height / 2));
+	const float x = winSize.width / 2, y = winSize.height / 2;
+	Sprite *exit_bg = Sprite::createWithSpriteFrameName("window_confirm.png");
+	exit_bg->setPosition(Vec2(x, y));
 
-	Sprite *comfirm_title = Sprite::createWithSpriteFrameName("confirm_title.png");
-	comfirm_title->setPosition(Vec2(winSize.width / 2, winSize.height / 2 + 38));
-
-	Sprite *surrender_text = Sprite::createWithSpriteFrameName("surrender_text.png");
-	surrender_text->setPosition(Vec2(winSize.width / 2, winSize.height / 2 + 8));
-
-	MenuItem *yes_btn = MenuItemSprite::create(Sprite::createWithSpriteFrameName("yes_btn1.png"), Sprite::createWithSpriteFrameName("yes_btn2.png"), this, menu_selector(PauseLayer::onLeft));
-	MenuItem *no_btn = MenuItemSprite::create(Sprite::createWithSpriteFrameName("no_btn1.png"), Sprite::createWithSpriteFrameName("no_btn2.png"), this, menu_selector(PauseLayer::onCancel));
+	MenuItem *yes_btn = BattleWindow::button("window_yes.png", "Yes", 20, this, menu_selector(PauseLayer::onLeft));
+	MenuItem *no_btn = BattleWindow::button("window_no.png", "No", 20, this, menu_selector(PauseLayer::onCancel));
 
 	Menu *confirm_menu = Menu::create(yes_btn, no_btn, nullptr);
 	confirm_menu->alignItemsHorizontallyWithPadding(24);
@@ -160,8 +148,8 @@ void PauseLayer::onBackToMenu(Ref *sender)
 
 	exitLayer->addChild(exit_bg, 1);
 	exitLayer->addChild(confirm_menu, 2);
-	exitLayer->addChild(comfirm_title, 2);
-	exitLayer->addChild(surrender_text, 2);
+	exitLayer->addChild(BattleUI::ink("Do you confirm?", x, y + 40, 22), 2);
+	exitLayer->addChild(BattleUI::ink("Are you sure you want to surrender?", x, y + 8, 13), 2);
 	addChild(exitLayer, 500);
 }
 
@@ -178,6 +166,8 @@ void PauseLayer::onCancel(Ref *sender)
 {
 	pauseMenu->setVisible(true);
 	soundMenu->setVisible(true);
+	preMenu->setVisible(true);
+	scroll->setVisible(true);
 	SimpleAudioEngine::sharedEngine()->playEffect("Audio/Menu/cancel.ogg");
 	exitLayer->removeFromParent();
 }

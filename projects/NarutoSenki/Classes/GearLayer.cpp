@@ -2,6 +2,21 @@
 #include "GameLayer.h"
 #include "HudLayer.h"
 #include "Core/Hero.hpp"
+#include "UI/Battle/BattleWindow.hpp"
+#include <sstream>
+
+// In the order of GearType
+static constexpr const char *kGearTexts[][2] = {
+	{"Swift Shoes", "Briefly move faster and turn invisible for 3s."},
+	{"Chakra Bracer", "Gain 25% extra chakra."},
+	{"Chakra Shuriken", "Each enemy you hit gives 15% bonus chakra. Works on Guardians."},
+	{"Ninja Trap", "Sets a kunai trap that knocks down and damages enemies."},
+	{"Food Pill", "Normal attacks break guard and deal more damage."},
+	{"Jutsu Scroll", "Shorter skill cooldowns. Higher critical chance and damage on all attacks."},
+	{"Substitution", "Recover from a hit at once and turn invisible for 1.5s."},
+	{"Special Rice Ball", "Ramen restores more HP."},
+	{"Chain Armor", "Adds 6000 max HP. Take 25% less damage."},
+};
 
 /*----------------------
 init GearButton ;
@@ -63,8 +78,8 @@ void GearButton::setBtnType(GearType type, GearButtonType btnType, bool isBuyed)
 	if (isBuyed)
 	{
 		_isBuyed = true;
-		soIcon = Sprite::createWithSpriteFrameName("gear_so.png");
-		soIcon->setPosition(Vec2(getContentSize().width / 2, getContentSize().height / 2));
+		soIcon = BattleWindow::board("window_sold.png", "Sold out", 11, BattleUI::kText);
+		soIcon->setPosition(Vec2(getContentSize().width / 2, 30));
 		addChild(soIcon);
 	}
 }
@@ -86,13 +101,7 @@ void GearButton::click()
 		_delegate->currentGear = _gearType;
 	}
 
-	auto frame = getSpriteFrame("gearDetail_{:02d}.png", (int)_gearType);
-	_delegate->gearDetail->setDisplayFrame(frame);
-
-#if (CC_TARGET_PLATFORM == CC_PLATFORM_LINUX) || (CC_TARGET_PLATFORM == CC_PLATFORM_WIN32) || (CC_TARGET_PLATFORM == CC_PLATFORM_MAC)
-	auto icon = getSpriteFrame("gear_{:02d}.png", (int)_gearType);
-	_delegate->gearBigIcon->setDisplayFrame(icon);
-#endif
+	_delegate->showDetail(_gearType);
 }
 
 bool GearButton::ccTouchBegan(Touch *touch, Event *event)
@@ -248,15 +257,22 @@ bool GearLayer::init(RenderTexture *snapshoot)
 	Layer *blend = LayerColor::create(ccc4(0, 0, 0, 150), winSize.width, winSize.height);
 	addChild(blend, 1);
 
+	BattleWindow::load();
+	auto items = TextureCache::sharedTextureCache()->textureForKey("Gears.png");
+	if (items) // as sharp as on the battle screen
+		items->setAliasTexParameters();
+
 	Layer *gears_layer = Layer::create();
 
-	gears_bg = Sprite::createWithSpriteFrameName("gears_bg.png");
+	gears_bg = Sprite::createWithSpriteFrameName("window_shop.png");
 	gears_bg->setPosition(Vec2(winSize.width / 2, winSize.height / 2 - 12));
 	gears_layer->addChild(gears_bg, 1);
 
-	coinLabel = CCLabelBMFont::create("0", Fonts::Arial);
-	coinLabel->setAnchorPoint(Vec2(0, 0));
-	coinLabel->setPosition(Vec2(gears_bg->getPositionX() + 2, 58));
+	const float left = gears_bg->getPositionX() - gears_bg->getContentSize().width / 2;
+	const float top = gears_bg->getPositionY() + gears_bg->getContentSize().height / 2;
+	gears_layer->addChild(BattleUI::ink("Equipment", left + 84, top - 23, 24), 2);
+
+	coinLabel = BattleUI::label("0", left + 131, top - 197.5f, 15, BattleUI::kGold, 0);
 	gears_layer->addChild(coinLabel, 2);
 
 	addChild(gears_layer, 10);
@@ -271,25 +287,21 @@ bool GearLayer::init(RenderTexture *snapshoot)
 	_screwLayer->setPositionY(76);
 	_screwLayer->gearNum = 9;
 
-	_screwLayer->screwBar = Sprite::createWithSpriteFrameName("screwBar.png");
+	_screwLayer->screwBar = Sprite::createWithSpriteFrameName("window_slider.png");
 	_screwLayer->screwBar->setAnchorPoint(Vec2(0.5f, 0));
 	_screwLayer->screwBar->setPosition(Vec2(gears_bg->getPositionX() + 25, 126));
 	addChild(_screwLayer->screwBar, 600);
 
-	gearDetail = Sprite::createWithSpriteFrameName("gearDetail_00.png");
-	gearDetail->setAnchorPoint(Vec2(0.5f, 1));
-	gearDetail->setPosition(Vec2(gears_bg->getPositionX() + gears_bg->getContentSize().width / 2 - 54, 210));
+	gearDetail = Node::create();
+	gearDetail->setPosition(Vec2(gears_bg->getPositionX() + gears_bg->getContentSize().width / 2 - 53, 210));
 	addChild(gearDetail, 600);
 
-#if (CC_TARGET_PLATFORM == CC_PLATFORM_LINUX) || (CC_TARGET_PLATFORM == CC_PLATFORM_WIN32) || (CC_TARGET_PLATFORM == CC_PLATFORM_MAC)
 	gearBigIcon = Sprite::createWithSpriteFrameName("gear_00.png");
 	gearBigIcon->setAnchorPoint(Vec2(0.5f, 0));
-	gearBigIcon->setPosition(Vec2(gears_bg->getPositionX() + gears_bg->getContentSize().width / 2 - 54, 90));
+	gearBigIcon->setPosition(Vec2(gearDetail->getPositionX(), 86));
 	addChild(gearBigIcon, 600);
-#endif
 
-	MenuItem *buy_btn = MenuItemSprite::create(Sprite::createWithSpriteFrameName("gearBuy_btn.png"),
-											   Sprite::createWithSpriteFrameName("gearBuy_btn2.png"), this, menu_selector(GearLayer::onGearBuy));
+	MenuItem *buy_btn = BattleWindow::button("window_buy.png", "Buy", 16, this, menu_selector(GearLayer::onGearBuy));
 	Menu *gearMenu = Menu::create(buy_btn, nullptr);
 	gearMenu->setPosition(Vec2(gears_bg->getPositionX() + 78, 65));
 	addChild(gearMenu, 600);
@@ -297,13 +309,52 @@ bool GearLayer::init(RenderTexture *snapshoot)
 	clipper->addChild(_screwLayer);
 	addChild(clipper, 600);
 
-	MenuItem *btm_btn = MenuItemSprite::create(Sprite::createWithSpriteFrameName("close_btn1.png"),
-											   Sprite::createWithSpriteFrameName("close_btn2.png"), this, menu_selector(GearLayer::onResume));
+	auto pressed = Sprite::createWithSpriteFrameName("window_close.png");
+	pressed->setColor(BattleWindow::kPressed);
+	MenuItem *btm_btn = MenuItemSprite::create(Sprite::createWithSpriteFrameName("window_close.png"), pressed,
+											   this, menu_selector(GearLayer::onResume));
 	Menu *overMenu = Menu::create(btm_btn, nullptr);
 	overMenu->setPosition(Vec2(winSize.width / 2 + gears_bg->getContentSize().width / 2 - 12, winSize.height / 2 + gears_bg->getContentSize().height / 2 - 20));
 	addChild(overMenu, 600);
 
 	return true;
+}
+
+// The item's name, what it does and its picture, and a gold frame on the item that Buy would take
+void GearLayer::showDetail(GearType type)
+{
+	auto &text = kGearTexts[(int)type];
+	gearDetail->removeAllChildren();
+	gearDetail->addChild(BattleUI::ink(text[0], 0, -8, 14, BattleUI::kEnemy));
+
+	// Start a new line when the next word would leave the column
+	CCLabelBMFont *line = nullptr;
+	string written, word;
+	std::istringstream words(text[1]);
+	for (float y = -24; words >> word;)
+	{
+		const string longer = written.empty() ? word : written + " " + word;
+		if (line)
+			line->setString(longer.c_str());
+		if (!line || line->getContentSize().width * line->getScale() > 80)
+		{
+			if (line)
+			{
+				line->setString(written.c_str());
+				y -= 11;
+			}
+			line = BattleUI::ink(word, 0, y, 12);
+			gearDetail->addChild(line);
+			written = word;
+		}
+		else
+			written = longer;
+	}
+
+	gearBigIcon->setDisplayFrame(getSpriteFrame("gear_{:02d}.png", (int)type));
+
+	for (auto btn : _screwLayer->getGearBtnArray())
+		btn->setDisplayFrame(getSpriteFrame(btn->getBtnType() == currentGear ? "window_cell_chosen.png" : "window_cell.png"));
 }
 
 void GearLayer::confirmPurchase()
@@ -378,15 +429,8 @@ void GearLayer::updateGearList()
 		int row = floor(i / 3.0f);
 		int column = abs(3 * row - i);
 
-		GearButton *btn;
-		if (column >= 1)
-		{
-			btn = GearButton::create("value_1000.png");
-		}
-		else
-		{
-			btn = GearButton::create("value_500.png");
-		}
+		GearButton *btn = GearButton::create("window_cell.png");
+		btn->addChild(BattleUI::ink(column >= 1 ? "1000" : "500", 20.5f, 8, 13));
 
 		bool isBuyed = false;
 		for (auto gear : getGameLayer()->currentPlayer->getGearArray())
@@ -398,8 +442,6 @@ void GearLayer::updateGearList()
 		if (currentGear == GearType::None && !isBuyed)
 		{
 			currentGear = GearType(i);
-			auto frame = getSpriteFrame("gearDetail_{:02d}.png", i);
-			gearDetail->setDisplayFrame(frame);
 		}
 
 		btn->setPosition(Vec2(6 + column * 46, -row * 60));
@@ -410,6 +452,9 @@ void GearLayer::updateGearList()
 		gearBtns.push_back(btn);
 		_screwLayer->addChild(btn);
 	}
+
+	if (currentGear != GearType::None)
+		showDetail(currentGear);
 }
 
 GearLayer *GearLayer::create(RenderTexture *snapshoot)

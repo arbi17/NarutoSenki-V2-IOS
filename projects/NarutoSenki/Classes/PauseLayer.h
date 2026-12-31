@@ -10,6 +10,7 @@ public:
 	Menu *soundMenu = nullptr;
 	Menu *preMenu = nullptr;
 	Layer *exitLayer = nullptr;
+	Node *scroll = nullptr;
 	MenuItem *bgm_btn = nullptr;
 	MenuItem *voice_btn = nullptr;
 	MenuItem *pre_btn = nullptr;

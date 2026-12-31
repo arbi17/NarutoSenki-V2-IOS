@@ -367,6 +367,8 @@ def main():
     sheet.save(RES / "BattleUI.png", optimize=True)
     (RES / "BattleUI.plist").write_text(plist_frames(places, sheet.size, "BattleUI"), encoding="utf-8")
     ink_font()
+    from battle_window_art import build
+    build()
 
 
 if __name__ == "__main__":

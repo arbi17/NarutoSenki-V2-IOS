@@ -2,6 +2,7 @@
 #include "GameLayer.h"
 #include "HudLayer.h"
 #include "MyUtils/CCShake.h"
+#include "UI/Battle/BattleWindow.hpp"
 #include "UI/Battle/BuffBar.hpp"
 #include "UI/Battle/StatsLayer.hpp"
 #include "UI/Battle/TowerBar.hpp"
@@ -165,6 +166,7 @@ bool HudLayer::init()
 	RETURN_FALSE_IF(!Layer::init());
 
 	addSprites("BattleUI.plist");
+	BattleWindow::load();
 
 	return true;
 }
@@ -915,6 +917,16 @@ void HudLayer::updateSPCReprot(float dt)
 	}
 }
 
+// A brush stroke with the words on it: blue for two in a row, red for three, purple for more.
+// Fading the returned sprite fades all of it.
+static Sprite *createStreak(const char *text, int level)
+{
+	auto stroke = Sprite::createWithSpriteFrameName(format("window_streak_{}.png", level).c_str());
+	stroke->setCascadeOpacityEnabled(true);
+	stroke->addChild(BattleUI::label(text, 88, 15, 22, BattleUI::kText));
+	return stroke;
+}
+
 Sprite *HudLayer::createSPCReport(uint32_t killNum, int num)
 {
 	bool isBrocast = false;
@@ -927,25 +939,25 @@ Sprite *HudLayer::createSPCReport(uint32_t killNum, int num)
 	{
 		if (killNum < 10)
 		{
-			reportSPCSprite = Sprite::createWithSpriteFrameName("DoubleKill_rpf.png");
+			reportSPCSprite = createStreak("Double Kill", 1);
 			if (isBrocast)
 				SimpleAudioEngine::sharedEngine()->playEffect("Audio/Menu/kill2_1.ogg");
 		}
 		else if (killNum < 20)
 		{
-			reportSPCSprite = Sprite::createWithSpriteFrameName("KillingSpree_rpf.png");
+			reportSPCSprite = createStreak("Killing Spree", 1);
 			if (isBrocast)
 				SimpleAudioEngine::sharedEngine()->playEffect("Audio/Menu/kill2_2.ogg");
 		}
 		else if (killNum < 30)
 		{
-			reportSPCSprite = Sprite::createWithSpriteFrameName("Unstoppable_rpf.png");
+			reportSPCSprite = createStreak("Unstoppable", 1);
 			if (isBrocast)
 				SimpleAudioEngine::sharedEngine()->playEffect("Audio/Menu/kill2_3.ogg");
 		}
 		else
 		{
-			reportSPCSprite = Sprite::createWithSpriteFrameName("Godlike_rpf.png");
+			reportSPCSprite = createStreak("Godlike", 1);
 			if (isBrocast)
 				SimpleAudioEngine::sharedEngine()->playEffect("Audio/Menu/kill2_4.ogg");
 		}
@@ -954,32 +966,32 @@ Sprite *HudLayer::createSPCReport(uint32_t killNum, int num)
 	{
 		if (killNum < 10)
 		{
-			reportSPCSprite = Sprite::createWithSpriteFrameName("TripeKill_rpf.png");
+			reportSPCSprite = createStreak("Triple Kill", 2);
 			if (isBrocast)
 				SimpleAudioEngine::sharedEngine()->playEffect("Audio/Menu/kill3_1.ogg");
 		}
 		else if (killNum < 20)
 		{
-			reportSPCSprite = Sprite::createWithSpriteFrameName("Domination_rpf.png");
+			reportSPCSprite = createStreak("Domination", 2);
 			if (isBrocast)
 				SimpleAudioEngine::sharedEngine()->playEffect("Audio/Menu/kill3_2.ogg");
 		}
 		else if (killNum < 30)
 		{
-			reportSPCSprite = Sprite::createWithSpriteFrameName("Rampage_rpf.png");
+			reportSPCSprite = createStreak("Rampage", 2);
 			if (isBrocast)
 				SimpleAudioEngine::sharedEngine()->playEffect("Audio/Menu/kill3_3.ogg");
 		}
 		else if (killNum >= 30)
 		{
-			reportSPCSprite = Sprite::createWithSpriteFrameName("Holyshit_rpf.png");
+			reportSPCSprite = createStreak("Holy Shit", 2);
 			if (isBrocast)
 				SimpleAudioEngine::sharedEngine()->playEffect("Audio/Menu/kill3_4.ogg");
 		}
 	}
 	else
 	{
-		reportSPCSprite = Sprite::createWithSpriteFrameName("MonsterKill_rpf.png");
+		reportSPCSprite = createStreak("Monster Kill", 3);
 		if (isBrocast)
 			SimpleAudioEngine::sharedEngine()->playEffect("Audio/Menu/kill4.ogg");
 	}
