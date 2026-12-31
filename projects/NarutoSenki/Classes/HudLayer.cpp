@@ -2,8 +2,10 @@
 #include "GameLayer.h"
 #include "HudLayer.h"
 #include "MyUtils/CCShake.h"
+#include "UI/Battle/BuffBar.hpp"
 #include "UI/Battle/StatsLayer.hpp"
 #include "UI/Battle/TowerBar.hpp"
+#include "UI/Battle/UpgradeButton.hpp"
 
 MiniIcon::MiniIcon()
 {
@@ -19,6 +21,7 @@ bool MiniIcon::init(const char *szImage, bool isNotification)
 	RETURN_FALSE_IF(!Sprite::init());
 
 	initWithSpriteFrameName(szImage);
+	setScale(BattleUI::kScale);
 
 	if (isNotification)
 	{
@@ -53,13 +56,13 @@ void MiniIcon::updateMap(Ref *sender)
 
 void MiniIcon::updateState()
 {
-	auto frame = getSpriteFrame("tower_icon3.png");
+	auto frame = getSpriteFrame("battle_mini_tower3.png");
 	setDisplayFrame(frame);
 }
 
 void MiniIcon::updatePosition(Vec2 location)
 {
-	int x = floor(location.x / 32);
+	int x = floor(location.x * 96 / kMapWidth);
 	int y = floor(location.y / 32) * 5;
 
 	setPosition(Vec2(x, y));
@@ -102,8 +105,6 @@ HudLayer::HudLayer()
 	AkaLabel = nullptr;
 	gameClock = nullptr;
 	pauseNenu = nullptr;
-	texUI = nullptr;
-	uiBatch = nullptr;
 	miniLayer = nullptr;
 	_joyStick = nullptr;
 
@@ -125,9 +126,6 @@ HudLayer::HudLayer()
 	item3Button = nullptr;
 	item4Button = nullptr;
 	openingSprite = nullptr;
-
-	bcdLabel1 = nullptr;
-	bcdLabel2 = nullptr;
 }
 
 void HudLayer::onEnter()
@@ -137,11 +135,24 @@ void HudLayer::onEnter()
 		return;
 	}
 	Layer::onEnter();
+	setSharpPictures(true);
+}
+
+// Portraits, skill and item pictures hold one pixel per game unit. Without smoothing they match the fighters.
+void HudLayer::setSharpPictures(bool isSharp)
+{
+	for (auto file : {"UI.png", "Gears.png", "Report.png"})
+	{
+		auto texture = TextureCache::sharedTextureCache()->textureForKey(file);
+		if (texture)
+			isSharp ? texture->setAliasTexParameters() : texture->setAntiAliasTexParameters();
+	}
 }
 
 void HudLayer::onExit()
 {
 	Layer::onExit();
+	setSharpPictures(false);
 	if (getGameLayer()->_isExiting)
 	{
 		_reportListArray.clear();
@@ -153,12 +164,7 @@ bool HudLayer::init()
 {
 	RETURN_FALSE_IF(!Layer::init());
 
-	texUI = TextureCache::sharedTextureCache()->addImage("UI.png");
-	// TODO: Remove batch node when upgrading to cocos2d-x V4
-	uiBatch = SpriteBatchNode::createWithTexture(texUI);
-	addChild(uiBatch);
-	// Larger button pictures. They are outside the batch, which only takes UI.png
-	addSprites("SkillIcons.plist");
+	addSprites("BattleUI.plist");
 
 	return true;
 }
@@ -231,137 +237,89 @@ void HudLayer::initHeroInterface()
 	// set relative position in large screen and small screen
 	_joyStick->setPosition(Vec2(left + mScaleX * 28, bottom + mScaleY * 16));
 	_joyStick->setDelegate(this);
-	uiBatch->addChild(_joyStick);
+	addChild(_joyStick);
 #endif
 
-	// produce status bar
-	status_bar = Sprite::createWithSpriteFrameName("status_bar_bg.png");
-	status_bar->setAnchorPoint(Vec2(0, 0));
-	status_bar->setPosition(Vec2(left, winHeight - status_bar->getContentSize().height));
-	uiBatch->addChild(status_bar);
+	// Status panel. The rings turn around the middle of the portrait, between the scroll and the front.
+	const Vec2 center = Vec2(left + 54, winHeight - 54);
+	status_bar = BattleUI::sprite("battle_panel_back.png");
+	status_bar->setAnchorPoint(Vec2(0, 1));
+	status_bar->setPosition(Vec2(left, winHeight));
+	addChild(status_bar);
 
-	if (left > 0)
-	{
-		// The panel art is cut straight at the screen edge, so mirror it into the free space beside it
-		auto edge = Sprite::createWithSpriteFrameName("status_bar_bg.png");
-		edge->setAnchorPoint(Vec2(1, 0));
-		edge->setFlipX(true);
-		edge->setPosition(status_bar->getPosition());
-		uiBatch->addChild(edge);
-	}
-
-	status_hpbar = Sprite::createWithSpriteFrameName("status_hpbar.png");
-	status_hpbar->setPosition(Vec2(left + 53, winHeight - 54));
+	status_hpbar = BattleUI::sprite("battle_panel_health.png");
+	status_hpbar->setPosition(center);
 	addChild(status_hpbar, 40);
 
-	status_hpMark = Sprite::createWithSpriteFrameName("status_hpMark.png");
-	status_hpMark->setAnchorPoint(Vec2(0, 0));
-	status_hpMark->setPosition(Vec2(left + 54, winHeight - 105));
+	status_hpMark = BattleUI::sprite("battle_panel_track.png");
+	status_hpMark->setPosition(center);
 	addChild(status_hpMark, 45);
 
-	Sprite *tmpSprite = Sprite::createWithSpriteFrameName("status_ckrbar.png");
-	status_expbar = ProgressTimer::create(tmpSprite);
+	status_expbar = ProgressTimer::create(Sprite::createWithSpriteFrameName("battle_panel_exp.png"));
+	status_expbar->setScale(BattleUI::kScale);
 	status_expbar->setType(kCCProgressTimerTypeRadial);
 	status_expbar->setPercentage(0);
 	status_expbar->setReverseDirection(true);
-	status_expbar->setPosition(Vec2(left + 54, winHeight - 54));
+	status_expbar->setPosition(center);
 	addChild(status_expbar, 50);
-	auto minimapBg = Sprite::createWithSpriteFrameName("minimap_bg.png");
+
+	auto panelFront = BattleUI::sprite("battle_panel_front.png");
+	panelFront->setPosition(center);
+	addChild(panelFront, 60);
+
+	auto minimapBg = Sprite::createWithSpriteFrameName("battle_minimap.png");
 	float minimapTrim = 0;
 	if (left > 0)
 	{
-		// Away from the screen edge only the frame is shown, without the backing beside it
+		// Away from the screen edge the frame ends where its picture does
 		minimapTrim = 6;
 		auto rect = minimapBg->getTextureRect();
-		rect.size.width -= minimapTrim;
+		rect.size.width -= minimapTrim / BattleUI::kScale;
 		minimapBg->setTextureRect(rect);
 	}
 	MenuItem *menu_button = MenuItemSprite::create(minimapBg, nullptr, nullptr, this, menu_selector(HudLayer::pauseButtonClick));
+	menu_button->setScale(BattleUI::kScale);
 	menu_button->setAnchorPoint(Vec2(1, 1));
 	pauseNenu = Menu::create(menu_button, nullptr);
 	pauseNenu->setPosition(Vec2(right - minimapTrim, winHeight));
 	addChild(pauseNenu);
 
-	Sprite *killIcon = Sprite::createWithSpriteFrameName("kill_icon.png");
-	killIcon->setAnchorPoint(Vec2(0, 1));
-	killIcon->setPosition(Vec2(right - 114, winHeight - 46));
+	// Kills and deaths on the slip under the map
+	auto killIcon = BattleUI::sprite("battle_score_kills.png");
+	killIcon->setPosition(Vec2(right - 105, winHeight - 54));
 	addChild(killIcon, 5000);
-
-	killLabel = CCLabelBMFont::create("0", Fonts::Default);
-	killLabel->setScale(0.26f);
-	killLabel->setAnchorPoint(Vec2(0, 1));
-	killLabel->setPosition(Vec2(killIcon->getPositionX() + killIcon->getContentSize().width / 2 + 5, winHeight - 56));
+	killLabel = BattleUI::ink("0", right - 97, winHeight - 54, 14, BattleUI::kInk, 0);
 	addChild(killLabel, 5001);
 
-	Sprite *deadIcon = Sprite::createWithSpriteFrameName("dead_icon.png");
-	deadIcon->setAnchorPoint(Vec2(0, 1));
-	deadIcon->setPosition(Vec2(right - 114 + 26, winHeight - 47));
+	auto deadIcon = BattleUI::sprite("battle_score_deaths.png");
+	deadIcon->setPosition(Vec2(right - 76, winHeight - 54));
 	addChild(deadIcon, 5000);
-
-	deadLabel = CCLabelBMFont::create("0", Fonts::Default);
-	deadLabel->setScale(0.26f);
-	deadLabel->setAnchorPoint(Vec2(0, 1));
-	deadLabel->setPosition(Vec2(deadIcon->getPositionX() + deadIcon->getContentSize().width / 2 + 5, winHeight - 56));
+	deadLabel = BattleUI::ink("0", right - 69, winHeight - 54, 14, BattleUI::kInk, 0);
 	addChild(deadLabel, 5001);
 
-	KonoLabel = CCLabelBMFont::create("0", Fonts::Blue);
-	KonoLabel->setScale(0.35f);
-
-	AkaLabel = CCLabelBMFont::create("0", Fonts::Red);
-	AkaLabel->setScale(0.35f);
-
-	if (getGameLayer()->playerGroup == Group::Konoha)
-	{
-		KonoLabel->setAnchorPoint(Vec2(1, 1));
-		AkaLabel->setAnchorPoint(Vec2(0, 1));
-		KonoLabel->setPosition(Vec2(right - 42, winHeight - 46));
-		AkaLabel->setPosition(Vec2(right - 32, winHeight - 46));
-	}
-	else
-	{
-		AkaLabel->setAnchorPoint(Vec2(1, 1));
-		KonoLabel->setAnchorPoint(Vec2(0, 1));
-		AkaLabel->setPosition(Vec2(right - 42, winHeight - 46));
-		KonoLabel->setPosition(Vec2(right - 32, winHeight - 46));
-	}
-
+	// KonoLabel counts for the player's team. It is on the side where that team starts, as on the map.
+	bool isOnLeft = getGameLayer()->playerGroup == Group::Konoha;
+	KonoLabel = BattleUI::ink("0", right - (isOnLeft ? 40 : 32), winHeight - 54, 16, BattleUI::kOwn, isOnLeft ? 1 : 0);
+	AkaLabel = BattleUI::ink("0", right - (isOnLeft ? 32 : 40), winHeight - 54, 16, BattleUI::kEnemy, isOnLeft ? 0 : 1);
 	addChild(KonoLabel, 5000);
 	addChild(AkaLabel, 5000);
-	auto hengLabel = CCLabelBMFont::create(":", Fonts::Default);
-	hengLabel->setScale(0.5f);
-	hengLabel->setAnchorPoint(Vec2(0.5f, 1));
-	hengLabel->setPosition(Vec2(right - 37, KonoLabel->getPositionY() + 2));
-	addChild(hengLabel, 5000);
+	addChild(BattleUI::ink(":", right - 36, winHeight - 54, 16), 5000);
 
 	auto currentPlayer = getGameLayer()->currentPlayer;
 	auto currCharName = currentPlayer->getName();
 	initGearButton(currCharName);
 
-	hpLabel = CCLabelBMFont::create(currentPlayer->getHP_Value().asString().c_str(), Fonts::Default);
-	hpLabel->setScale(0.35f);
-	hpLabel->setPosition(Vec2(left, winHeight - 54));
-	hpLabel->setAnchorPoint(Vec2(0, 0));
-
+	hpLabel = BattleUI::label(currentPlayer->getHP_Value().asString(), left + 1, winHeight - 49, 14, BattleUI::kText, 0);
 	addChild(hpLabel, 5000);
 
 	int exp = currentPlayer->getEXP() - ((currentPlayer->getLV() - 1) * 500) / 500;
-	expLabel = CCLabelBMFont::create(format("{}%", exp).c_str(), Fonts::Default);
-	expLabel->setScale(0.35f);
-	expLabel->setPosition(Vec2(left + 94, winHeight - 54));
-	expLabel->setAnchorPoint(Vec2(0.5f, 0));
-
+	expLabel = BattleUI::label(format("{}%", exp), left + 94, winHeight - 49, 14, BattleUI::kText);
 	addChild(expLabel, 5000);
 
-	gameClock = CCLabelBMFont::create("00:00", Fonts::Default);
-	gameClock->setAnchorPoint(Vec2(0.5f, 0));
-	gameClock->setScale(0.4f);
-	gameClock->setPosition(Vec2(left + mScaleX * 25, bottom));
+	gameClock = BattleUI::label("00:00", left + mScaleX * 25, bottom + 8, 16, BattleUI::kText);
 	addChild(gameClock, 5000);
 
-	coinLabel = CCLabelBMFont::create(currentPlayer->getCoin_Value().asString().c_str(), Fonts::Arial);
-	coinLabel->setAnchorPoint(Vec2(0, 0));
-	coinLabel->setPosition(Vec2(left + 121, winHeight - 61));
-
+	coinLabel = BattleUI::label(currentPlayer->getCoin_Value().asString(), left + 122, winHeight - 52, 15, BattleUI::kGold, 0);
 	addChild(coinLabel, 5000);
 
 	// init NATTACK Button
@@ -489,6 +447,9 @@ void HudLayer::initHeroInterface()
 	item2Button->setPosition(Vec2(winWidth - 44, 8 + nAttackButton->getContentSize().height + 8));
 #endif
 
+	for (ActionButton *button : std::initializer_list<ActionButton *>{nAttackButton, skill1Button, skill2Button, skill3Button, skill4Button, skill5Button, item1Button, item2Button, item3Button, item4Button})
+		button->addFrame();
+
 	// Set mask
 	skill1Button->setMarkSprite("skill_freeze.png");
 	skill2Button->setMarkSprite("skill_freeze.png");
@@ -497,6 +458,7 @@ void HudLayer::initHeroInterface()
 	skill5Button->setOugisMark();
 
 	item1Button->setMarkSprite("skill_freeze.png");
+	item1Button->watchPrice();
 	item2Button->setMarkSprite("skill_freeze.png");
 	item3Button->setMarkSprite("skill_freeze.png");
 	item4Button->setMarkSprite("skill_freeze.png");
@@ -514,9 +476,9 @@ void HudLayer::initHeroInterface()
 		const char *path = "";
 		MiniIcon *mi;
 		if (tower->getGroup() == currentPlayer->getGroup())
-			path = "tower_icon1.png";
+			path = "battle_mini_tower1.png";
 		else
-			path = "tower_icon2.png";
+			path = "battle_mini_tower2.png";
 		mi = MiniIcon::create(path, false);
 		mi->_delegate = miniLayer;
 		miniLayer->addChild(mi);
@@ -534,23 +496,23 @@ void HudLayer::initHeroInterface()
 			const char *path = "";
 			if (player->isPlayer())
 			{
-				path = "player_icon.png";
+				path = "battle_mini_player.png";
 			}
 			else if (player->isCom())
 			{
 				if (player->isGuardian())
 				{
-					path = "guardian_icon.png";
+					path = "battle_mini_guardian.png";
 				}
 				else
 				{
 					if (player->getGroup() == currentPlayer->getGroup())
 					{
-						path = "com_icon.png";
+						path = "battle_mini_com.png";
 					}
 					else
 					{
-						path = "enemy_icon.png";
+						path = "battle_mini_enemy.png";
 					}
 				}
 			}
@@ -566,10 +528,15 @@ void HudLayer::initHeroInterface()
 	addChild(miniLayer, 500);
 
 	// Tower health, in the middle of the space between the status panel and the minimap
-	addSprites("BattleUI.plist");
 	auto towerBar = TowerBar::create();
-	towerBar->setup(left + status_bar->getContentSize().width, right - 121, winHeight - 2);
+	towerBar->setup(left + 159, right - 121, winHeight - 2);
 	addChild(towerBar, 400);
+
+	// Active effects, between the status panel and the ramen button
+	auto buffBar = BuffBar::create();
+	buffBar->setPosition(Vec2(left + 4, winHeight - 129));
+	buffBar->setup();
+	addChild(buffBar, 400);
 
 	auto scoreButton = MenuItemSprite::create(Sprite::createWithSpriteFrameName("battle_score.png"), nullptr, nullptr, this, menu_selector(HudLayer::scoreButtonClick));
 	scoreButton->setScale(BattleUI::kScale);
@@ -596,7 +563,7 @@ void HudLayer::addMapIcon()
 		if (player->isGuardian())
 		{
 			MiniIcon *mi;
-			const char *path = "guardian_icon.png";
+			const char *path = "battle_mini_guardian.png";
 			mi = MiniIcon::create(path, true);
 			mi->_delegate = miniLayer;
 			miniLayer->addChild(mi);
@@ -611,54 +578,10 @@ void HudLayer::initUpgradeButton()
 	if (!getGameLayer()->currentPlayer->isUpgradeEnabled())
 		return;
 
-	upgradeItem = MenuItemSprite::create(Sprite::create("UI/upgrade_wait.png"), nullptr, nullptr, this, menu_selector(HudLayer::upgradeButtonClick));
-	upgradeItem->setAnchorPoint(Vec2(0, 0));
-	upgradeMenu = Menu::create(upgradeItem, nullptr);
-	float left = SafeArea::get().side;
-	upgradeMenu->setPosition(Vec2(left + 124, winSize.height - 100));
-	addChild(upgradeMenu, 5000);
-
-	upgradeLabel = CCLabelBMFont::create("", Fonts::Default);
-	upgradeLabel->setScale(0.35f);
-	upgradeLabel->setAnchorPoint(Vec2(0.5f, 1));
-	upgradeLabel->setPosition(Vec2(left + 140, winSize.height - 101));
-	addChild(upgradeLabel, 5000);
-
-	isUpgradeReady = false;
-	updateUpgradeButton(0);
-	schedule(schedule_selector(HudLayer::updateUpgradeButton), 0.2f);
-}
-
-void HudLayer::updateUpgradeButton(float dt)
-{
-	auto player = getGameLayer()->currentPlayer;
-	if (!player || !upgradeMenu)
-		return;
-
-	bool isVisible = player->isUpgradeEnabled() && player->hasUpgradeLeft();
-	upgradeMenu->setVisible(isVisible);
-	upgradeLabel->setVisible(isVisible);
-	if (!isVisible)
-		return;
-
-	auto next = player->getNextUpgrade();
-	bool isLevelReached = player->getLV() >= next.level;
-	upgradeLabel->setString(isLevelReached ? to_cstr(next.cost) : format("LV{}", next.level).c_str());
-
-	bool isReady = isLevelReached && player->getCoin() >= next.cost;
-	if (isReady != isUpgradeReady)
-	{
-		isUpgradeReady = isReady;
-		upgradeItem->setNormalImage(Sprite::create(isReady ? "UI/upgrade_ready.png" : "UI/upgrade_wait.png"));
-	}
-}
-
-void HudLayer::upgradeButtonClick(Ref *sender)
-{
-	if (_isAllButtonLocked || ougisLayer)
-		return;
-	if (getGameLayer()->currentPlayer->buyUpgrade())
-		updateUpgradeButton(0);
+	_upgradeButton = UpgradeButton::create();
+	_upgradeButton->setPosition(Vec2(SafeArea::get().side + 118, winSize.height - 117));
+	addChild(_upgradeButton, 5000);
+	_upgradeButton->setup();
 }
 
 void HudLayer::updateGears()
@@ -695,6 +618,9 @@ void HudLayer::updateGears()
 		gear3Button->setABType(GearBtn);
 		gear3Button->setMarkSprite("gear_freeze.png");
 		addChild(gear3Button, 200);
+
+		for (ActionButton *button : std::initializer_list<ActionButton *>{gear1Button, gear2Button, gear3Button})
+			button->addFrame();
 
 		return;
 	}
@@ -957,109 +883,6 @@ void HudLayer::setReportCache()
 	_reportListArray.clear();
 }
 
-void HudLayer::setBuffDisplay(const char *buffName, float buffStayTime)
-{
-	// TODO: Display buff sprite
-	return;
-
-#if TOUCH_HUD
-	float scale = 0.35f;
-#else
-	float scale = 0.40f;
-#endif
-
-	auto buffSprite = Sprite::createWithSpriteFrameName(format("{}_{}.png", getGameLayer()->currentPlayer->getName(), buffName).c_str());
-	if (buffSprite == nullptr)
-		return;
-	buffSprite->setAnchorPoint(Vec2(0, 0));
-	buffSprite->setPosition(Vec2(8, item1Button->getPositionY() + 76 - 28 * _buffCount));
-	if (buffStayTime != 0)
-	{
-		if (_buffCount == 0)
-		{
-			bcdLabel1 = CCLabelBMFont::create(to_cstr(buffStayTime), Fonts::Default);
-			bcdLabel1->setScale(scale);
-			bcdLabel1->setPosition(Vec2(5, 5));
-			bcdLabel1->setAnchorPoint(Vec2(0.5, 0.5));
-			buffSprite->addChild(bcdLabel1);
-			schedule(schedule_selector(HudLayer::updateBuffDisplay), 1.0f);
-		}
-		else
-		{
-			bcdLabel2 = CCLabelBMFont::create(to_cstr(buffStayTime), Fonts::Default);
-			bcdLabel2->setScale(scale);
-			bcdLabel2->setPosition(Vec2(5, 5));
-			bcdLabel2->setAnchorPoint(Vec2(0.5, 0.5));
-			buffSprite->addChild(bcdLabel2);
-			schedule(schedule_selector(HudLayer::updateBuffDisplay2), 1.0f);
-		}
-	}
-
-	auto delay = DelayTime::create(buffStayTime - 3);
-	auto call = CallFunc::create(std::bind(&HudLayer::clearBuffDisplay, this, buffSprite));
-	auto seq = newSequence(delay, call);
-	buffSprite->runAction(seq);
-	buffSprite->setTag(0);
-
-	addChild(buffSprite, 500);
-	_buffCount++;
-}
-
-void HudLayer::updateBuffDisplay(float dt)
-{
-	if (bcdLabel1)
-	{
-		int bcdValue1 = to_int(bcdLabel1->getString());
-		if (bcdValue1 > 0)
-		{
-			bcdLabel1->setString(to_cstr(bcdValue1 - 1));
-		}
-		else
-		{
-			bcdLabel1->removeFromParent();
-			bcdLabel1 = nullptr;
-			_buffCount--;
-		}
-	}
-}
-
-void HudLayer::updateBuffDisplay2(float dt)
-{
-	if (bcdLabel2)
-	{
-		int bcdValue2 = to_int(bcdLabel2->getString());
-		if (bcdValue2 > 0)
-		{
-			bcdLabel2->setString(to_cstr(bcdValue2 - 1));
-		}
-		else
-		{
-			bcdLabel2->removeFromParent();
-			bcdLabel2 = nullptr;
-			_buffCount--;
-		}
-	}
-}
-
-void HudLayer::clearBuffDisplay(Sprite *bs)
-{
-	if (bs->getTag() == 0)
-	{
-		auto call = CallFunc::create(std::bind(&HudLayer::clearBuffDisplay, this, bs));
-		auto delay = DelayTime::create(4.0f);
-		bs->setTag(1);
-		auto fade = FadeOut::create(0.5f);
-		auto fadeseq = RepeatForever::create(newSequence(fade, fade->reverse()));
-		auto seq = newSequence(delay, call);
-		bs->runAction(seq);
-		bs->runAction(fadeseq);
-	}
-	else
-	{
-		bs->removeFromParent();
-	}
-}
-
 void HudLayer::clearSPCReport()
 {
 	if (reportSPCSprite)
@@ -1166,55 +989,47 @@ Sprite *HudLayer::createSPCReport(uint32_t killNum, int num)
 
 Sprite *HudLayer::createReport(const string &slayer, const string &dead, float &length)
 {
-	Sprite *reportSprite = Sprite::create();
+	bool isTower = dead == kRoleTower;
+	Sprite *report = Sprite::create();
+	float x = 0;
 
-	Sprite *slain_p = Sprite::createWithSpriteFrameName(format("{}_rp.png", slayer).c_str());
-	slain_p->setAnchorPoint(Vec2(0, 0.5f));
-	slain_p->setPosition(Vec2(0, 0));
-	reportSprite->addChild(slain_p);
-
-	Sprite *slain_pf = Sprite::createWithSpriteFrameName(format("{}_rpf.png", slayer).c_str());
-	slain_pf->setPosition(Vec2(slain_p->getContentSize().width, 0));
-	slain_pf->setAnchorPoint(Vec2(0, 0.5f));
-	reportSprite->addChild(slain_pf);
-
-	Sprite *slain;
-	if (dead != kRoleTower)
+	auto addPortrait = [&](const string &name)
 	{
-		slain = Sprite::createWithSpriteFrameName("slain.png");
-		reportSprite->addChild(slain);
-	}
-	else
+		auto portrait = Sprite::createWithSpriteFrameName(format("{}_rp.png", name).c_str());
+		portrait->setAnchorPoint(Vec2(0, 0.5f));
+		portrait->setPosition(Vec2(x, 0));
+		report->addChild(portrait, 2);
+		x += portrait->getContentSize().width + 4;
+	};
+	auto addText = [&](const string &text, ccColor3B color)
 	{
-		slain = Sprite::createWithSpriteFrameName("destroy.png");
-		reportSprite->addChild(slain);
-	}
-	slain->setAnchorPoint(Vec2(0, 0.5f));
-	slain->setPosition(Vec2(slain_pf->getPositionX() + slain_pf->getContentSize().width, 0));
+		auto label = BattleUI::ink(text, x, 0, 16, color, 0);
+		report->addChild(label, 1);
+		x += label->getContentSize().width * label->getScale() + 5;
+	};
 
-	Sprite *death_pf = Sprite::createWithSpriteFrameName(format("{}_rpf.png", dead).c_str());
-	death_pf->setAnchorPoint(Vec2(0, 0.5f));
-	death_pf->setPosition(Vec2(slain->getPositionX() + slain->getContentSize().width, 0));
-	reportSprite->addChild(death_pf);
-	Sprite *death_p;
-	if (dead != kRoleTower)
+	addPortrait(slayer);
+	addText(BattleUI::displayName(slayer), BattleUI::kInk);
+	addText(isTower ? "destroyed a tower" : "has slain", BattleUI::kEnemy);
+	if (!isTower)
 	{
-		death_p = Sprite::createWithSpriteFrameName(format("{}_rp.png", dead).c_str());
-		death_p->setAnchorPoint(Vec2(0, 0.5f));
-		death_p->setPosition(Vec2(death_pf->getPositionX() + death_pf->getContentSize().width, 0));
-		reportSprite->addChild(death_p);
+		addText(BattleUI::displayName(dead), BattleUI::kInk);
+		addPortrait(dead);
 	}
+	length = x - 4;
 
-	if (dead != kRoleTower)
+	// A strip of paper that ends behind the portraits
+	float start = 16;
+	float end = isTower ? length + 6 : length - 16;
+	report->addChild(BattleUI::rect(start, 0, end - start, 22, BattleUI::kInk));
+	report->addChild(BattleUI::rect(start, 0, end - start, 20, ccc3(228, 207, 164)));
+	if (isTower)
 	{
-		length = slain_p->getContentSize().width + slain_pf->getContentSize().width + slain->getContentSize().width + death_pf->getContentSize().width + death_p->getContentSize().width;
+		auto rod = BattleUI::sprite("battle_notice_end.png");
+		rod->setPosition(Vec2(end, 0));
+		report->addChild(rod);
 	}
-	else
-	{
-		length = slain_p->getContentSize().width + slain_pf->getContentSize().width + slain->getContentSize().width + death_pf->getContentSize().width;
-	}
-
-	return reportSprite;
+	return report;
 }
 
 void HudLayer::attackButtonClick(ABType type)

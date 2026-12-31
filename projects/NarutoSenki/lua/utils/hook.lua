@@ -17,7 +17,8 @@ function hook.registerInitHandlerOnly(target)
     end
 
     target:registerScriptHandler(function(event)
-        target:init()
+        -- First, so that an error in init() can't make it run a second time
         target:unregisterScriptHandler()
+        target:init()
     end)
 end

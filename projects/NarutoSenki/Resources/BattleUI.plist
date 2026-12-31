@@ -4,23 +4,205 @@
     <dict>
         <key>frames</key>
         <dict>
-            <key>battle_base.png</key>
+            <key>battle_attack.png</key>
             <dict>
                 <key>frame</key>
-                <string>{{154,0},{39,39}}</string>
+                <string>{{607,622},{165,165}}</string>
                 <key>offset</key>
                 <string>{0,0}</string>
                 <key>rotated</key>
                 <false/>
                 <key>sourceColorRect</key>
-                <string>{{0,0},{39,39}}</string>
+                <string>{{0,0},{165,165}}</string>
                 <key>sourceSize</key>
-                <string>{39,39}</string>
+                <string>{165,165}</string>
+            </dict>
+            <key>battle_banner.png</key>
+            <dict>
+                <key>frame</key>
+                <string>{{159,1340},{300,48}}</string>
+                <key>offset</key>
+                <string>{0,0}</string>
+                <key>rotated</key>
+                <false/>
+                <key>sourceColorRect</key>
+                <string>{{0,0},{300,48}}</string>
+                <key>sourceSize</key>
+                <string>{300,48}</string>
+            </dict>
+            <key>battle_base.png</key>
+            <dict>
+                <key>frame</key>
+                <string>{{0,1393},{45,42}}</string>
+                <key>offset</key>
+                <string>{0,0}</string>
+                <key>rotated</key>
+                <false/>
+                <key>sourceColorRect</key>
+                <string>{{0,0},{45,42}}</string>
+                <key>sourceSize</key>
+                <string>{45,42}</string>
+            </dict>
+            <key>battle_board_body.png</key>
+            <dict>
+                <key>frame</key>
+                <string>{{0,1437},{552,6}}</string>
+                <key>offset</key>
+                <string>{0,0}</string>
+                <key>rotated</key>
+                <false/>
+                <key>sourceColorRect</key>
+                <string>{{0,0},{552,6}}</string>
+                <key>sourceSize</key>
+                <string>{552,6}</string>
+            </dict>
+            <key>battle_board_bottom.png</key>
+            <dict>
+                <key>frame</key>
+                <string>{{461,1340},{552,42}}</string>
+                <key>offset</key>
+                <string>{0,0}</string>
+                <key>rotated</key>
+                <false/>
+                <key>sourceColorRect</key>
+                <string>{{0,0},{552,42}}</string>
+                <key>sourceSize</key>
+                <string>{552,42}</string>
+            </dict>
+            <key>battle_board_top.png</key>
+            <dict>
+                <key>frame</key>
+                <string>{{127,1260},{552,54}}</string>
+                <key>offset</key>
+                <string>{0,0}</string>
+                <key>rotated</key>
+                <false/>
+                <key>sourceColorRect</key>
+                <string>{{0,0},{552,54}}</string>
+                <key>sourceSize</key>
+                <string>{552,54}</string>
+            </dict>
+            <key>battle_buff_armor.png</key>
+            <dict>
+                <key>frame</key>
+                <string>{{681,1260},{51,51}}</string>
+                <key>offset</key>
+                <string>{0,0}</string>
+                <key>rotated</key>
+                <false/>
+                <key>sourceColorRect</key>
+                <string>{{0,0},{51,51}}</string>
+                <key>sourceSize</key>
+                <string>{51,51}</string>
+            </dict>
+            <key>battle_buff_bleed.png</key>
+            <dict>
+                <key>frame</key>
+                <string>{{734,1260},{51,51}}</string>
+                <key>offset</key>
+                <string>{0,0}</string>
+                <key>rotated</key>
+                <false/>
+                <key>sourceColorRect</key>
+                <string>{{0,0},{51,51}}</string>
+                <key>sourceSize</key>
+                <string>{51,51}</string>
+            </dict>
+            <key>battle_buff_chakra.png</key>
+            <dict>
+                <key>frame</key>
+                <string>{{787,1260},{51,51}}</string>
+                <key>offset</key>
+                <string>{0,0}</string>
+                <key>rotated</key>
+                <false/>
+                <key>sourceColorRect</key>
+                <string>{{0,0},{51,51}}</string>
+                <key>sourceSize</key>
+                <string>{51,51}</string>
+            </dict>
+            <key>battle_buff_form.png</key>
+            <dict>
+                <key>frame</key>
+                <string>{{840,1260},{51,51}}</string>
+                <key>offset</key>
+                <string>{0,0}</string>
+                <key>rotated</key>
+                <false/>
+                <key>sourceColorRect</key>
+                <string>{{0,0},{51,51}}</string>
+                <key>sourceSize</key>
+                <string>{51,51}</string>
+            </dict>
+            <key>battle_buff_heal.png</key>
+            <dict>
+                <key>frame</key>
+                <string>{{893,1260},{51,51}}</string>
+                <key>offset</key>
+                <string>{0,0}</string>
+                <key>rotated</key>
+                <false/>
+                <key>sourceColorRect</key>
+                <string>{{0,0},{51,51}}</string>
+                <key>sourceSize</key>
+                <string>{51,51}</string>
+            </dict>
+            <key>battle_buff_hidden.png</key>
+            <dict>
+                <key>frame</key>
+                <string>{{946,1260},{51,51}}</string>
+                <key>offset</key>
+                <string>{0,0}</string>
+                <key>rotated</key>
+                <false/>
+                <key>sourceColorRect</key>
+                <string>{{0,0},{51,51}}</string>
+                <key>sourceSize</key>
+                <string>{51,51}</string>
+            </dict>
+            <key>battle_buff_power.png</key>
+            <dict>
+                <key>frame</key>
+                <string>{{0,1340},{51,51}}</string>
+                <key>offset</key>
+                <string>{0,0}</string>
+                <key>rotated</key>
+                <false/>
+                <key>sourceColorRect</key>
+                <string>{{0,0},{51,51}}</string>
+                <key>sourceSize</key>
+                <string>{51,51}</string>
+            </dict>
+            <key>battle_buff_slow.png</key>
+            <dict>
+                <key>frame</key>
+                <string>{{53,1340},{51,51}}</string>
+                <key>offset</key>
+                <string>{0,0}</string>
+                <key>rotated</key>
+                <false/>
+                <key>sourceColorRect</key>
+                <string>{{0,0},{51,51}}</string>
+                <key>sourceSize</key>
+                <string>{51,51}</string>
+            </dict>
+            <key>battle_buff_speed.png</key>
+            <dict>
+                <key>frame</key>
+                <string>{{106,1340},{51,51}}</string>
+                <key>offset</key>
+                <string>{0,0}</string>
+                <key>rotated</key>
+                <false/>
+                <key>sourceColorRect</key>
+                <string>{{0,0},{51,51}}</string>
+                <key>sourceSize</key>
+                <string>{51,51}</string>
             </dict>
             <key>battle_dot.png</key>
             <dict>
                 <key>frame</key>
-                <string>{{32,80},{12,12}}</string>
+                <string>{{514,1393},{12,12}}</string>
                 <key>offset</key>
                 <string>{0,0}</string>
                 <key>rotated</key>
@@ -30,36 +212,270 @@
                 <key>sourceSize</key>
                 <string>{12,12}</string>
             </dict>
-            <key>battle_panel.png</key>
+            <key>battle_gear.png</key>
             <dict>
                 <key>frame</key>
-                <string>{{104,0},{48,48}}</string>
+                <string>{{268,1028},{108,108}}</string>
                 <key>offset</key>
                 <string>{0,0}</string>
                 <key>rotated</key>
                 <false/>
                 <key>sourceColorRect</key>
-                <string>{{0,0},{48,48}}</string>
+                <string>{{0,0},{108,108}}</string>
                 <key>sourceSize</key>
-                <string>{48,48}</string>
+                <string>{108,108}</string>
+            </dict>
+            <key>battle_gear_add.png</key>
+            <dict>
+                <key>frame</key>
+                <string>{{47,1393},{42,42}}</string>
+                <key>offset</key>
+                <string>{0,0}</string>
+                <key>rotated</key>
+                <false/>
+                <key>sourceColorRect</key>
+                <string>{{0,0},{42,42}}</string>
+                <key>sourceSize</key>
+                <string>{42,42}</string>
+            </dict>
+            <key>battle_health.png</key>
+            <dict>
+                <key>frame</key>
+                <string>{{404,1393},{108,18}}</string>
+                <key>offset</key>
+                <string>{0,0}</string>
+                <key>rotated</key>
+                <false/>
+                <key>sourceColorRect</key>
+                <string>{{0,0},{108,18}}</string>
+                <key>sourceSize</key>
+                <string>{108,18}</string>
+            </dict>
+            <key>battle_mini_com.png</key>
+            <dict>
+                <key>frame</key>
+                <string>{{312,1393},{21,21}}</string>
+                <key>offset</key>
+                <string>{0,0}</string>
+                <key>rotated</key>
+                <false/>
+                <key>sourceColorRect</key>
+                <string>{{0,0},{21,21}}</string>
+                <key>sourceSize</key>
+                <string>{21,21}</string>
+            </dict>
+            <key>battle_mini_enemy.png</key>
+            <dict>
+                <key>frame</key>
+                <string>{{335,1393},{21,21}}</string>
+                <key>offset</key>
+                <string>{0,0}</string>
+                <key>rotated</key>
+                <false/>
+                <key>sourceColorRect</key>
+                <string>{{0,0},{21,21}}</string>
+                <key>sourceSize</key>
+                <string>{21,21}</string>
+            </dict>
+            <key>battle_mini_guardian.png</key>
+            <dict>
+                <key>frame</key>
+                <string>{{358,1393},{21,21}}</string>
+                <key>offset</key>
+                <string>{0,0}</string>
+                <key>rotated</key>
+                <false/>
+                <key>sourceColorRect</key>
+                <string>{{0,0},{21,21}}</string>
+                <key>sourceSize</key>
+                <string>{21,21}</string>
+            </dict>
+            <key>battle_mini_player.png</key>
+            <dict>
+                <key>frame</key>
+                <string>{{381,1393},{21,21}}</string>
+                <key>offset</key>
+                <string>{0,0}</string>
+                <key>rotated</key>
+                <false/>
+                <key>sourceColorRect</key>
+                <string>{{0,0},{21,21}}</string>
+                <key>sourceSize</key>
+                <string>{21,21}</string>
+            </dict>
+            <key>battle_mini_tower1.png</key>
+            <dict>
+                <key>frame</key>
+                <string>{{243,1393},{21,30}}</string>
+                <key>offset</key>
+                <string>{0,0}</string>
+                <key>rotated</key>
+                <false/>
+                <key>sourceColorRect</key>
+                <string>{{0,0},{21,30}}</string>
+                <key>sourceSize</key>
+                <string>{21,30}</string>
+            </dict>
+            <key>battle_mini_tower2.png</key>
+            <dict>
+                <key>frame</key>
+                <string>{{266,1393},{21,30}}</string>
+                <key>offset</key>
+                <string>{0,0}</string>
+                <key>rotated</key>
+                <false/>
+                <key>sourceColorRect</key>
+                <string>{{0,0},{21,30}}</string>
+                <key>sourceSize</key>
+                <string>{21,30}</string>
+            </dict>
+            <key>battle_mini_tower3.png</key>
+            <dict>
+                <key>frame</key>
+                <string>{{289,1393},{21,30}}</string>
+                <key>offset</key>
+                <string>{0,0}</string>
+                <key>rotated</key>
+                <false/>
+                <key>sourceColorRect</key>
+                <string>{{0,0},{21,30}}</string>
+                <key>sourceSize</key>
+                <string>{21,30}</string>
+            </dict>
+            <key>battle_minimap.png</key>
+            <dict>
+                <key>frame</key>
+                <string>{{242,622},{363,195}}</string>
+                <key>offset</key>
+                <string>{0,0}</string>
+                <key>rotated</key>
+                <false/>
+                <key>sourceColorRect</key>
+                <string>{{0,0},{363,195}}</string>
+                <key>sourceSize</key>
+                <string>{363,195}</string>
+            </dict>
+            <key>battle_notice_end.png</key>
+            <dict>
+                <key>frame</key>
+                <string>{{104,1260},{21,78}}</string>
+                <key>offset</key>
+                <string>{0,0}</string>
+                <key>rotated</key>
+                <false/>
+                <key>sourceColorRect</key>
+                <string>{{0,0},{21,78}}</string>
+                <key>sourceSize</key>
+                <string>{21,78}</string>
+            </dict>
+            <key>battle_panel_back.png</key>
+            <dict>
+                <key>frame</key>
+                <string>{{326,0},{477,318}}</string>
+                <key>offset</key>
+                <string>{0,0}</string>
+                <key>rotated</key>
+                <false/>
+                <key>sourceColorRect</key>
+                <string>{{0,0},{477,318}}</string>
+                <key>sourceSize</key>
+                <string>{477,318}</string>
+            </dict>
+            <key>battle_panel_exp.png</key>
+            <dict>
+                <key>frame</key>
+                <string>{{0,326},{294,294}}</string>
+                <key>offset</key>
+                <string>{0,0}</string>
+                <key>rotated</key>
+                <false/>
+                <key>sourceColorRect</key>
+                <string>{{0,0},{294,294}}</string>
+                <key>sourceSize</key>
+                <string>{294,294}</string>
+            </dict>
+            <key>battle_panel_front.png</key>
+            <dict>
+                <key>frame</key>
+                <string>{{0,0},{324,324}}</string>
+                <key>offset</key>
+                <string>{0,0}</string>
+                <key>rotated</key>
+                <false/>
+                <key>sourceColorRect</key>
+                <string>{{0,0},{324,324}}</string>
+                <key>sourceSize</key>
+                <string>{324,324}</string>
+            </dict>
+            <key>battle_panel_health.png</key>
+            <dict>
+                <key>frame</key>
+                <string>{{296,326},{294,294}}</string>
+                <key>offset</key>
+                <string>{0,0}</string>
+                <key>rotated</key>
+                <false/>
+                <key>sourceColorRect</key>
+                <string>{{0,0},{294,294}}</string>
+                <key>sourceSize</key>
+                <string>{294,294}</string>
+            </dict>
+            <key>battle_panel_track.png</key>
+            <dict>
+                <key>frame</key>
+                <string>{{592,326},{294,294}}</string>
+                <key>offset</key>
+                <string>{0,0}</string>
+                <key>rotated</key>
+                <false/>
+                <key>sourceColorRect</key>
+                <string>{{0,0},{294,294}}</string>
+                <key>sourceSize</key>
+                <string>{294,294}</string>
+            </dict>
+            <key>battle_plate.png</key>
+            <dict>
+                <key>frame</key>
+                <string>{{0,1028},{132,132}}</string>
+                <key>offset</key>
+                <string>{0,0}</string>
+                <key>rotated</key>
+                <false/>
+                <key>sourceColorRect</key>
+                <string>{{0,0},{132,132}}</string>
+                <key>sourceSize</key>
+                <string>{132,132}</string>
+            </dict>
+            <key>battle_ring.png</key>
+            <dict>
+                <key>frame</key>
+                <string>{{134,1028},{132,132}}</string>
+                <key>offset</key>
+                <string>{0,0}</string>
+                <key>rotated</key>
+                <false/>
+                <key>sourceColorRect</key>
+                <string>{{0,0},{132,132}}</string>
+                <key>sourceSize</key>
+                <string>{132,132}</string>
             </dict>
             <key>battle_ruin.png</key>
             <dict>
                 <key>frame</key>
-                <string>{{195,0},{30,39}}</string>
+                <string>{{132,1393},{39,36}}</string>
                 <key>offset</key>
                 <string>{0,0}</string>
                 <key>rotated</key>
                 <false/>
                 <key>sourceColorRect</key>
-                <string>{{0,0},{30,39}}</string>
+                <string>{{0,0},{39,36}}</string>
                 <key>sourceSize</key>
-                <string>{30,39}</string>
+                <string>{39,36}</string>
             </dict>
             <key>battle_score.png</key>
             <dict>
                 <key>frame</key>
-                <string>{{0,0},{102,78}}</string>
+                <string>{{0,1260},{102,78}}</string>
                 <key>offset</key>
                 <string>{0,0}</string>
                 <key>rotated</key>
@@ -69,18 +485,187 @@
                 <key>sourceSize</key>
                 <string>{102,78}</string>
             </dict>
-            <key>battle_tower.png</key>
+            <key>battle_score_deaths.png</key>
             <dict>
                 <key>frame</key>
-                <string>{{0,80},{30,39}}</string>
+                <string>{{173,1393},{33,33}}</string>
                 <key>offset</key>
                 <string>{0,0}</string>
                 <key>rotated</key>
                 <false/>
                 <key>sourceColorRect</key>
-                <string>{{0,0},{30,39}}</string>
+                <string>{{0,0},{33,33}}</string>
                 <key>sourceSize</key>
-                <string>{30,39}</string>
+                <string>{33,33}</string>
+            </dict>
+            <key>battle_score_kills.png</key>
+            <dict>
+                <key>frame</key>
+                <string>{{208,1393},{33,33}}</string>
+                <key>offset</key>
+                <string>{0,0}</string>
+                <key>rotated</key>
+                <false/>
+                <key>sourceColorRect</key>
+                <string>{{0,0},{33,33}}</string>
+                <key>sourceSize</key>
+                <string>{33,33}</string>
+            </dict>
+            <key>battle_special.png</key>
+            <dict>
+                <key>frame</key>
+                <string>{{774,622},{162,162}}</string>
+                <key>offset</key>
+                <string>{0,0}</string>
+                <key>rotated</key>
+                <false/>
+                <key>sourceColorRect</key>
+                <string>{{0,0},{162,162}}</string>
+                <key>sourceSize</key>
+                <string>{162,162}</string>
+            </dict>
+            <key>battle_special_charge.png</key>
+            <dict>
+                <key>frame</key>
+                <string>{{0,864},{162,162}}</string>
+                <key>offset</key>
+                <string>{0,0}</string>
+                <key>rotated</key>
+                <false/>
+                <key>sourceColorRect</key>
+                <string>{{0,0},{162,162}}</string>
+                <key>sourceSize</key>
+                <string>{162,162}</string>
+            </dict>
+            <key>battle_special_glow.png</key>
+            <dict>
+                <key>frame</key>
+                <string>{{164,864},{162,162}}</string>
+                <key>offset</key>
+                <string>{0,0}</string>
+                <key>rotated</key>
+                <false/>
+                <key>sourceColorRect</key>
+                <string>{{0,0},{162,162}}</string>
+                <key>sourceSize</key>
+                <string>{162,162}</string>
+            </dict>
+            <key>battle_special_marks2.png</key>
+            <dict>
+                <key>frame</key>
+                <string>{{328,864},{162,162}}</string>
+                <key>offset</key>
+                <string>{0,0}</string>
+                <key>rotated</key>
+                <false/>
+                <key>sourceColorRect</key>
+                <string>{{0,0},{162,162}}</string>
+                <key>sourceSize</key>
+                <string>{162,162}</string>
+            </dict>
+            <key>battle_special_marks3.png</key>
+            <dict>
+                <key>frame</key>
+                <string>{{492,864},{162,162}}</string>
+                <key>offset</key>
+                <string>{0,0}</string>
+                <key>rotated</key>
+                <false/>
+                <key>sourceColorRect</key>
+                <string>{{0,0},{162,162}}</string>
+                <key>sourceSize</key>
+                <string>{162,162}</string>
+            </dict>
+            <key>battle_special_ready.png</key>
+            <dict>
+                <key>frame</key>
+                <string>{{656,864},{162,162}}</string>
+                <key>offset</key>
+                <string>{0,0}</string>
+                <key>rotated</key>
+                <false/>
+                <key>sourceColorRect</key>
+                <string>{{0,0},{162,162}}</string>
+                <key>sourceSize</key>
+                <string>{162,162}</string>
+            </dict>
+            <key>battle_stick.png</key>
+            <dict>
+                <key>frame</key>
+                <string>{{820,864},{150,150}}</string>
+                <key>offset</key>
+                <string>{0,0}</string>
+                <key>rotated</key>
+                <false/>
+                <key>sourceColorRect</key>
+                <string>{{0,0},{150,150}}</string>
+                <key>sourceSize</key>
+                <string>{150,150}</string>
+            </dict>
+            <key>battle_stick_base.png</key>
+            <dict>
+                <key>frame</key>
+                <string>{{0,622},{240,240}}</string>
+                <key>offset</key>
+                <string>{0,0}</string>
+                <key>rotated</key>
+                <false/>
+                <key>sourceColorRect</key>
+                <string>{{0,0},{240,240}}</string>
+                <key>sourceSize</key>
+                <string>{240,240}</string>
+            </dict>
+            <key>battle_tower.png</key>
+            <dict>
+                <key>frame</key>
+                <string>{{91,1393},{39,39}}</string>
+                <key>offset</key>
+                <string>{0,0}</string>
+                <key>rotated</key>
+                <false/>
+                <key>sourceColorRect</key>
+                <string>{{0,0},{39,39}}</string>
+                <key>sourceSize</key>
+                <string>{39,39}</string>
+            </dict>
+            <key>battle_tower_scroll.png</key>
+            <dict>
+                <key>frame</key>
+                <string>{{0,1162},{801,96}}</string>
+                <key>offset</key>
+                <string>{0,0}</string>
+                <key>rotated</key>
+                <false/>
+                <key>sourceColorRect</key>
+                <string>{{0,0},{801,96}}</string>
+                <key>sourceSize</key>
+                <string>{801,96}</string>
+            </dict>
+            <key>battle_upgrade_ready.png</key>
+            <dict>
+                <key>frame</key>
+                <string>{{803,1162},{96,96}}</string>
+                <key>offset</key>
+                <string>{0,0}</string>
+                <key>rotated</key>
+                <false/>
+                <key>sourceColorRect</key>
+                <string>{{0,0},{96,96}}</string>
+                <key>sourceSize</key>
+                <string>{96,96}</string>
+            </dict>
+            <key>battle_upgrade_wait.png</key>
+            <dict>
+                <key>frame</key>
+                <string>{{901,1162},{96,96}}</string>
+                <key>offset</key>
+                <string>{0,0}</string>
+                <key>rotated</key>
+                <false/>
+                <key>sourceColorRect</key>
+                <string>{{0,0},{96,96}}</string>
+                <key>sourceSize</key>
+                <string>{96,96}</string>
             </dict>
         </dict>
         <key>metadata</key>
@@ -90,7 +675,7 @@
             <key>realTextureFileName</key>
             <string>BattleUI.png</string>
             <key>size</key>
-            <string>{256,119}</string>
+            <string>{1024,1443}</string>
             <key>textureFileName</key>
             <string>BattleUI.png</string>
         </dict>

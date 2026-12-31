@@ -43,7 +43,7 @@ class Chiyo : public Hero
 
 			if (isFreeState())
 			{
-				if (_isCanOugis1 && !_isControlled && !_buffStartTime)
+				if (_isCanOugis1 && !_isControlled && !_healSeconds)
 				{
 					int countNum = 0;
 					for (auto hero : getGameLayer()->_CharacterArray)

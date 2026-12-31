@@ -12,19 +12,19 @@ public:
 	float _clickTime;
 	ProgressTimer *markSprite;
 	Sprite *ougismarkSprite;
-	Sprite *proressmarkSprite;
-	Sprite *proressblinkSprite;
-	Sprite *progressPointSprite;
-	Sprite *proressblinkMask;
+	ProgressTimer *chargeBar = nullptr;
+	ProgressTimer *readyBar = nullptr;
+	Sprite *readyGlow = nullptr;
 	const char *_cost;
-	ClippingNode *clipper;
 	bool _isLock;
 
 	bool _isColdChanged;
 
 	bool init(const string &szImage);
-	// Shows a UI.png picture, or its larger copy from SkillIcons.png if there is one
+	// Shows a UI.png picture and keeps the size and touch area of the button
 	void setIcon(const string &szImage);
+	// Adds the lacquered frame. Needs the button type.
+	void addFrame();
 	void draw();
 	bool isCanClick();
 	CCRect getRect();
@@ -59,6 +59,10 @@ public:
 
 	PROP_PTR(Action, _freezeAction, FreezeAction);
 	PROP(HudLayer *, _delegate, Delegate);
+	// Shades the button and shows its price while it can't be paid, or while the fighter is down.
+	// Needs the final position, the delegate and the mark sprite.
+	void watchPrice();
+	void updatePrice(float dt);
 	void beganAnimation(bool isLock = false);
 	void updateCDLabel(float dt);
 
@@ -68,7 +72,10 @@ protected:
 	// An early tap on a skill is kept for this long
 	static constexpr float kInputBuffer = 0.2f;
 	float _bufferTime = 0;
-	Sprite *_hdIcon = nullptr;
+
+	CCLabelBMFont *costLabel = nullptr;
+	bool _isBlocked = false;
+	bool _isReplaced = false; // the frame is drawn instead of the UI.png picture
 
 	void onEnter();
 	void onExit();

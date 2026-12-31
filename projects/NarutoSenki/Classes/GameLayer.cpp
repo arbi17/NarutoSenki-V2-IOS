@@ -24,6 +24,7 @@ void BattleRuntimeSystem::onGameStart(GameLayer *layer, bool skipInitFlogs, floa
 	layer->getHudLayer()->openingSprite = nullptr;
 	layer->schedule(schedule_selector(GameLayer::updateGameTime), 1.0f);
 	layer->schedule(schedule_selector(GameLayer::checkBackgroundMusic), 2.0f);
+	layer->schedule(schedule_selector(GameLayer::strikeFromTowers), 1.0f);
 	if (!skipInitFlogs)
 	{
 		layer->schedule(schedule_selector(GameLayer::addFlog), flogSpawnDuration);
@@ -220,6 +221,154 @@ void GameLayer::initTileMap()
 	mapId = random(mapCount) + 1;
 	currentMap = TMXTiledMap::create(GetMapPath(mapId));
 	addChild(currentMap, kMapOrder);
+	markHealingGround();
+}
+
+int GameLayer::getMapWidth()
+{
+	return currentMap->getMapSize().width * currentMap->getTileSize().width;
+}
+
+// A pixel outline with a faint glow on the ground, under everything else
+Node *GameLayer::markGround(float x, float width, const ccColor3B &line, const ccColor3B &edge, int glowOpacity)
+{
+	x += 2;
+	width -= 4;
+	const float height = currentMap->getTileSize().height * 5.5f - 4;
+	const float px = 2;
+
+	auto ground = Node::create();
+	auto add = [&](const ccColor3B &color, int opacity, float x, float y, float w, float h)
+	{
+		auto part = LayerColor::create(ccc4(color.r, color.g, color.b, opacity), w, h);
+		part->setPosition(Vec2(x, y));
+		ground->addChild(part);
+		return part;
+	};
+	auto frame = [&](const ccColor3B &color, int opacity, float inset, float size)
+	{
+		add(color, opacity, inset, inset, width - inset * 2, size);
+		add(color, opacity, inset, height - inset - size, width - inset * 2, size);
+		add(color, opacity, inset, inset + size, size, height - (inset + size) * 2);
+		add(color, opacity, width - inset - size, inset + size, size, height - (inset + size) * 2);
+	};
+
+	auto glow = add(line, glowOpacity, 0, 0, width, height);
+	glow->runAction(RepeatForever::create(newSequence(CCFadeTo::create(1.2f, glowOpacity / 2), CCFadeTo::create(1.2f, glowOpacity))));
+	frame(edge, 200, 0, px * 3);
+	frame(line, 255, px, px);
+
+	ground->setPosition(Vec2(x, 2));
+	addChild(ground, kMapOrder + 1);
+	return ground;
+}
+
+// Green: the ground behind the player's own base, where fighters appear and heal
+void GameLayer::markHealingGround()
+{
+	markGround(playerGroup == Group::Konoha ? 0 : getMapWidth() - kBaseGroundWidth, kBaseGroundWidth,
+			   ccc3(86, 232, 104), ccc3(12, 60, 28), 46);
+}
+
+// Red: the area where an enemy tower hurts the player's team
+void GameLayer::markTowerArea(Tower *tower)
+{
+	if (tower->getGroup() == playerGroup)
+		return;
+
+	float from = MAX(0, tower->getPositionX() - kTowerRange);
+	float to = MIN(getMapWidth(), tower->getPositionX() + kTowerRange);
+	_towerAreas[tower->getCharId()] = markGround(from, to - from, ccc3(236, 72, 60), ccc3(72, 14, 18), 30);
+}
+
+// Extra damage to towers in percent, so that late matches come to an end
+int GameLayer::getTowerDamageBonus()
+{
+	float late = _minute + _second / 60.0f - kTowerDamageFrom;
+	return late > 0 ? MIN(kTowerDamageTimeMax, int(kTowerDamagePerMinute * late)) : 0;
+}
+
+// How many towers a team has fewer than the other one, while help for that team lasts
+int GameLayer::getTowersBehind(Group group)
+{
+	if (_minute >= kComebackEnd)
+		return 0;
+
+	int behind = 0;
+	for (auto tower : _TowerArray)
+		behind += tower->getGroup() == group ? -1 : 1;
+	return MAX(0, behind);
+}
+
+int GameLayer::getRebornSeconds(CharacterBase *fighter)
+{
+	int percent = 100 - kComebackRebornPercent * getTowersBehind(fighter->getGroup());
+	return MAX(3, fighter->getRebornTime() * MAX(30, percent) / 100);
+}
+
+bool GameLayer::isInTowerRange(CharacterBase *tower, CharacterBase *unit)
+{
+	return tower->getGroup() != unit->getGroup() &&
+		   tower->getState() != State::DEAD &&
+		   abs(tower->getPositionX() - unit->getPositionX()) < kTowerRange;
+}
+
+bool GameLayer::isInEnemyTowerArea(CharacterBase *unit)
+{
+	for (auto tower : _TowerArray)
+	{
+		if (isInTowerRange(tower, unit))
+			return true;
+	}
+	return false;
+}
+
+// Every tower hurts all enemies in its area
+void GameLayer::strikeFromTowers(float dt)
+{
+	// Units can leave these lists while they are hit
+	const vector<Tower *> towers(_TowerArray);
+	for (auto tower : towers)
+	{
+		auto strike = [&](CharacterBase *unit, int damage)
+		{
+			if (!isInTowerRange(tower, unit) || unit->getState() == State::DEAD || !unit->_isVisable || unit->_isInvincible)
+				return;
+			showTowerShot(tower, unit);
+			unit->setDamage(tower, "n_hit", damage, false);
+		};
+
+		int damage = kTowerHitFighter;
+		damage += damage * kComebackTowerPercent * getTowersBehind(tower->getGroup()) / 100;
+		if (_minute >= kComebackEnd)
+			damage /= 2;
+
+		const vector<Flog *> minions(tower->isKonohaGroup() ? _AkatsukiFlogArray : _KonohaFlogArray);
+		for (auto minion : minions)
+			strike(minion, kTowerHitMinion);
+		const vector<Hero *> fighters(_CharacterArray);
+		for (auto fighter : fighters)
+		{
+			if (fighter->isNotGuardian() && std::find(_CharacterArray.begin(), _CharacterArray.end(), fighter) != _CharacterArray.end())
+				strike(fighter, damage);
+		}
+	}
+}
+
+// A small spark flies from the tower to the unit it hits
+void GameLayer::showTowerShot(CharacterBase *tower, CharacterBase *unit)
+{
+	if (abs(unit->getPositionX() - currentPlayer->getPositionX()) > winSize.width)
+		return;
+
+	auto spark = LayerColor::create(ccc4(255, 226, 120, 255), 4, 4);
+	auto edge = LayerColor::create(ccc4(214, 74, 32, 255), 6, 6);
+	edge->setPosition(Vec2(-1, -1));
+	spark->addChild(edge, -1);
+	spark->setPosition(Vec2(tower->getPositionX(), tower->getPositionY() + 48));
+	addChild(spark, kNumberOrder);
+	spark->runAction(newSequence(CCMoveTo::create(0.18f, Vec2(unit->getPositionX(), unit->getPositionY() + unit->getHeight() / 2)),
+								 CCRemoveSelf::create()));
 }
 
 void GameLayer::initGard()
@@ -232,8 +381,8 @@ void GameLayer::initGard()
 
 	if (playerGroup == Group::Konoha)
 	{
-		guardian->setPosition(Vec2(2800, 80));
-		guardian->setSpawnPoint(Vec2(2800, 80));
+		guardian->setPosition(Vec2(kMapWidth - 272, 80));
+		guardian->setSpawnPoint(Vec2(kMapWidth - 272, 80));
 	}
 	else
 	{
@@ -438,7 +587,7 @@ void GameLayer::addFlog(float dt)
 		else
 			mainPosY = (3.5 - i / 1.5) * 32;
 		flog->_mainPosY = mainPosY;
-		flog->setPosition(Vec2(83 * 32, flog->_mainPosY));
+		flog->setPosition(Vec2(kMapWidth - 13 * 32, flog->_mainPosY));
 		flog->setHPbar();
 		flog->idle();
 		flog->doAI();
@@ -505,6 +654,7 @@ void GameLayer::initTower()
 		addChild(tower, -tower->getPositionY());
 
 		_TowerArray.push_back(tower);
+		markTowerArea(tower);
 		i++;
 	}
 }
@@ -536,6 +686,11 @@ void GameLayer::updateViewPoint(float dt)
 
 void GameLayer::setTowerState(int charId)
 {
+	if (_towerAreas.count(charId))
+	{
+		_towerAreas[charId]->removeFromParent();
+		_towerAreas.erase(charId);
+	}
 	_hudLayer->setTowerState(charId);
 }
 
@@ -993,7 +1148,7 @@ void GameLayer::invokeAllCallbacks()
 Vec2 GameLayer::getCustomSpawnPoint(HeroData &data)
 {
 	data.isInit = true;
-	return data.group == Group::Konoha ? Vec2(432, 80) : Vec2(2608, 80);
+	return data.group == Group::Konoha ? Vec2(150, 150) : Vec2(kMapWidth - 150, 150);
 }
 
 void GameLayer::clearAllFlogsMainTarget(CharacterBase *target)

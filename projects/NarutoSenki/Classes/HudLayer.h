@@ -6,6 +6,7 @@
 #define DESKTOP_UI_MASK_SCALE 0.8f + 0.04f
 
 class StatsLayer;
+class UpgradeButton;
 
 class MiniIcon : public Sprite
 {
@@ -66,8 +67,6 @@ public:
 	Sprite *reportSprite;
 	Sprite *reportSPCSprite;
 
-	int _buffCount = 0;
-
 	CCLabelBMFont *hpLabel;
 	CCLabelBMFont *expLabel;
 
@@ -83,20 +82,13 @@ public:
 	Menu *gearMenu;
 
 	// Upgrades bought with battle coins
-	Menu *upgradeMenu = nullptr;
-	MenuItemSprite *upgradeItem = nullptr;
-	CCLabelBMFont *upgradeLabel = nullptr;
-	bool isUpgradeReady = false;
+	UpgradeButton *_upgradeButton = nullptr;
 	void initUpgradeButton();
-	void updateUpgradeButton(float dt);
-	void upgradeButtonClick(Ref *sender);
 
 	Layer *miniLayer;
 	JoyStick *_joyStick;
 	StatsLayer *_statsLayer = nullptr;
 
-	Texture2D *texUI;
-	SpriteBatchNode *uiBatch;
 
 	void setHPLose(float percent);
 	void setCKRLose(bool isCRK2);
@@ -110,20 +102,12 @@ public:
 	void gearButtonClick(Ref *sender);
 	void setReport(const string &slayer, const string &dead, uint32_t killNum);
 	void setReportCache();
-	void setBuffDisplay(const char *buffName, float buffStayTime);
 	void clearSPCReport();
-	void clearBuffDisplay(Sprite *bs);
-
-	void updateBuffDisplay(float dt);
-	void updateBuffDisplay2(float dt);
 	void stopSPCReport();
 	void updateSPCReprot(float dt);
 	void setTowerState(int charId);
 	void scoreButtonClick(Ref *sender);
 	void playGameOpeningAnimation();
-
-	CCLabelBMFont *bcdLabel1;
-	CCLabelBMFont *bcdLabel2;
 
 	void JoyStickRelease();
 	void JoyStickUpdate(Vec2 direction);
@@ -163,6 +147,7 @@ public:
 private:
 	void onEnter();
 	void onExit();
+	void setSharpPictures(bool isSharp);
 
 	bool _isInitPlayerHud = false;
 	vector<ReportData> _reportListArray;

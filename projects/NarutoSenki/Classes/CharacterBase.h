@@ -89,8 +89,10 @@ public:
 	Sprite*				_dehealBuffEffect;
 	RefPtr<Effect>		_healItemEffect; // removes itself when its animation ends
 	RefPtr<Effect>		_speedItemEffect;
-	float				_buffStartTime;
-	float				_debuffStartTime;
+	// Seconds a heal or bleed has run, counted by its one-second timer. 0 when it is not running.
+	int					_healSeconds;
+	int					_bleedSeconds;
+	int					_bleedAttackerId;
 	VPROP(int, _knockLength, KnockLength);
 	VPROP(bool, _knockDirection, KnockDirection);
 
@@ -456,6 +458,17 @@ public:
 	void				setBuffEffect(const string &type);
 	void				removeBuffEffect(const string &type);
 
+	// Effects on this fighter that the player can see on the battle screen
+	enum class BuffType { Heal, Chakra, Power, Form, Armor, Hidden, Speed, Bleed, Slow };
+	struct ActiveBuff
+	{
+		BuffType type;
+		float timeLeft; // in seconds, or -1 when it lasts until the player ends it
+	};
+	vector<ActiveBuff>	getActiveBuffs();
+	int					getHealDuration();
+	static constexpr int kBleedDuration = 10;
+
 	void				disableBuff(float dt);
 	void				healBuff(float dt);
 	void				dehealBuff(float dt);
@@ -549,6 +562,8 @@ public:
 	}
 	bool isGuardian() { return _name == GuardianEnum::Han || _name == GuardianEnum::Roshi; }
 	bool isNotGuardian() { return !isGuardian(); }
+	// Health a base guardian has at least after turning into its beast
+	static constexpr uint32_t kGuardianBeastHPPercent = 70;
 	// role extensions
 	bool isCom() { return _role == Role::Com; }
 	bool isPlayer() { return _role == Role::Player; }
@@ -718,7 +733,7 @@ protected:
 			bool needBack = false;
 			if (isAkatsukiGroup())
 			{
-				if (getPositionX() < 85 * 32)
+				if (getPositionX() < kMapWidth - 11 * 32)
 					needBack = true;
 			}
 			else

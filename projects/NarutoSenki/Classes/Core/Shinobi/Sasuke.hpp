@@ -177,7 +177,7 @@ class Sasuke : public Hero
 					hero->getState() != State::DEAD)
 				{
 					float distanceX = (hero->getPosition() - getPosition()).x;
-					if (distanceX < kAttackRange)
+					if (abs(distanceX) < kAttackRange)
 					{
 						if (!hero->_isVisable)
 						{
@@ -429,7 +429,7 @@ class Sasuke : public Hero
 					hero->getState() != State::DEAD)
 				{
 					float distanceX = (hero->getPosition() - getPosition()).x;
-					if (distanceX < kAttackRange)
+					if (abs(distanceX) < kAttackRange)
 					{
 						if (!hero->_isVisable)
 						{

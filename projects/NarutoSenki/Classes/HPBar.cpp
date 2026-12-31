@@ -34,6 +34,13 @@ void HPBar::changeBar(const char *szImage)
 	hpBar->setDisplayFrame(frame);
 }
 
+// Beating a fighter of a higher level gives more experience, a lower level less
+static int gapExp(int exp, CharacterBase *who, CharacterBase *victim)
+{
+	int percent = 100 - kLevelGapExpPercent * (int(who->getLV()) - int(victim->getLV()));
+	return exp * MIN(250, MAX(20, percent)) / 100;
+}
+
 void HPBar::loseHP(float percent)
 {
 	if (getGameLayer()->_isHardCoreGame)
@@ -174,12 +181,12 @@ void HPBar::loseHP(float percent)
 					if (currentSlayer->getName() == HeroEnum::Naruto ||
 						currentSlayer->getName() == HeroEnum::SageNaruto)
 					{
-						currentSlayer->setEXP(currentSlayer->getEXP() + 625);
+						currentSlayer->setEXP(currentSlayer->getEXP() + 625 * kTowerExpPercent / 100);
 						currentSlayer->changeHPbar();
 					}
 					else
 					{
-						currentSlayer->setEXP(currentSlayer->getEXP() + 500);
+						currentSlayer->setEXP(currentSlayer->getEXP() + 500 * kTowerExpPercent / 100);
 						currentSlayer->changeHPbar();
 					}
 				}
@@ -228,7 +235,7 @@ void HPBar::loseHP(float percent)
 				{
 					if (otherSlayer->getLV() != 6)
 					{
-						otherSlayer->setEXP(otherSlayer->getEXP() + 250);
+						otherSlayer->setEXP(otherSlayer->getEXP() + 250 * kTowerExpPercent / 100);
 						otherSlayer->changeHPbar();
 					}
 
@@ -392,7 +399,7 @@ void HPBar::loseHP(float percent)
 				}
 			}
 
-			if (currentSlayer->isNotFlog())
+			if (currentSlayer->isNotFlog() && currentSlayer->isNotTower())
 			{
 				uint32_t realKillNum = currentSlayer->getKillNum() + 1;
 				currentSlayer->setKillNum(realKillNum);
@@ -421,12 +428,12 @@ void HPBar::loseHP(float percent)
 					if (currentSlayer->getName() == HeroEnum::Naruto ||
 						currentSlayer->getName() == HeroEnum::SageNaruto)
 					{
-						currentSlayer->setEXP(currentSlayer->getEXP() + 125);
+						currentSlayer->setEXP(currentSlayer->getEXP() + gapExp(125, currentSlayer, _delegate));
 						currentSlayer->changeHPbar();
 					}
 					else
 					{
-						currentSlayer->setEXP(currentSlayer->getEXP() + 100);
+						currentSlayer->setEXP(currentSlayer->getEXP() + gapExp(100, currentSlayer, _delegate));
 						currentSlayer->changeHPbar();
 					}
 				}
@@ -478,7 +485,7 @@ void HPBar::loseHP(float percent)
 				{
 					if (otherSlayer->getLV() != 6)
 					{
-						otherSlayer->setEXP(otherSlayer->getEXP() + 25);
+						otherSlayer->setEXP(otherSlayer->getEXP() + gapExp(25, otherSlayer, _delegate));
 						otherSlayer->changeHPbar();
 					}
 
