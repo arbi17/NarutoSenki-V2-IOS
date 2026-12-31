@@ -133,6 +133,18 @@ ICONS = dict(
 #.....#..#..
 #.....#.....
 #######.....""", INK),
+    skill=("""
+.#########.
+###########
+.#########.
+..#.....#..
+..#.###.#..
+..#.....#..
+..#.###.#..
+..#.....#..
+.#########.
+###########
+.#########.""", PAPER),
     back=("""
 .....##....
 ....###....
@@ -329,6 +341,19 @@ def panel():
     return art.done()
 
 
+def board():
+    """Paper between two rods for long lists, stretched by the game (12 units stay fixed at each side)."""
+    art = Art(40, 40)
+    art.box(5, 3, 30, 34, INK)
+    art.box(6, 3, 28, 33, NAVY)
+    art.box(9, 5, 22, 29, BRASS_DARK)
+    art.box(10, 5, 20, 28, PAPER)
+    art.box(10, 8, 20, 1, SHADED)
+    rod(art, 0, 0, 40, False)
+    rod(art, 0, 33, 40, False)
+    return art.done()
+
+
 def stars(count):
     """One to three throwing stars for the difficulty."""
     art = Art(count * 11 - 2, 9)
@@ -431,6 +456,7 @@ def main():
         "menu_title.png": plaque(136, 24), "menu_button.png": plaque(70, 24), "menu_level.png": plaque(76, 28),
         "menu_level_on.png": plaque(76, 28, True), "menu_start.png": plaque(92, 36, True),
         "menu_picture.png": picture_scroll(), "menu_panel.png": panel(),
+        "menu_board.png": board(), "menu_go.png": plaque(72, 46, True), "menu_skill.png": plaque(44, 46),
         "menu_dot.png": Image.new("RGBA", (12, 12), (255, 255, 255, 255))})
     images.update({f"menu_stars_{n}.png": stars(n) for n in (1, 2, 3)})
     sheet, places = pack(images, 1024, gap=2)

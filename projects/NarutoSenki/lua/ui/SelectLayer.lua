@@ -70,6 +70,30 @@ local function newPanel(x, y, width, height)
     return panel
 end
 
+-- A lacquered button from the menu sheet, the same as in the main menu
+local function newButton(frame, icon, str, size, textX, textY, iconX, iconY,
+                         listener)
+    local function face(pressed)
+        local bg = display.newSprite('#' .. frame)
+        local symbol = display.newSprite('#' .. icon, iconX / UNIT, iconY / UNIT)
+        bg:addChild(symbol)
+        local label = CCLabelBMFont:create(str, FONT)
+        label:setScale(size / UNIT / FONT_SIZE)
+        label:setPosition(textX / UNIT, textY / UNIT)
+        label:setColor(COLOR_TEXT)
+        bg:addChild(label)
+        if pressed then bg:setColor(ccc3(190, 176, 160)) end
+        return bg
+    end
+    local item = ui.newImageMenuItem({
+        image = face(false),
+        imageSelected = face(true),
+        listener = listener
+    })
+    item:setScale(UNIT)
+    return item
+end
+
 -- Split a sentence into lines that fit the given width.
 local function wrapText(str, size, width)
     local probe = CCLabelBMFont:create('', FONT)
@@ -116,7 +140,8 @@ function SelectLayer:init()
 
     tools.addSprites('Record.plist', 'Record2.plist', 'Select.plist',
                      'UI.plist', 'Report.plist', 'Ougis.plist', 'Ougis2.plist',
-                     'Map.plist', 'Gears.plist', 'SelectUI.plist', 'SkillIcons.plist')
+                     'Map.plist', 'Gears.plist', 'SelectUI.plist', 'SkillIcons.plist',
+                     'MenuUI.plist')
 
     -- if CC_TARGET_PLATFORM == CC_PLATFORM_ANDROID then
     -- if not KTools:checkMD5() then
@@ -128,11 +153,12 @@ function SelectLayer:init()
 
     local width, height = display.width, display.height
 
-    local bg_src = self.enableCustomSelect and 'red_bg.png' or 'blue_bg.png'
-    local bgSprite = display.newSprite(bg_src, 0, 0)
-    bgSprite:setAnchorPoint(0, 0)
-    bgSprite:fullScreen()
-    self:addChild(bgSprite, -5)
+    -- The village from the main menu, darker so the fighters stand out
+    local bg = display.newSprite('MenuBG.png', display.cx, display.cy)
+    bg:getTexture():setAliasTexParameters()
+    bg:setScale(math.max(1, width / bg:getContentSize().width))
+    self:addChild(bg, -5)
+    self:addChild(CCLayerColor:create(ccc4(20, 8, 16, 120)), -4)
 
     -- Wide phones have a notch or a camera cutout at the sides.
     local safe = width / height > 2 and 48 or 8
@@ -140,34 +166,12 @@ function SelectLayer:init()
     self.gridX = safe + INFO_W + 8
     self.gridRight = width - safe
 
-    local gold_left = display.newSprite('#gold_left.png', safe - 20, 80)
-    gold_left:setAnchorPoint(0, 0)
-    self:addChild(gold_left, 1)
+    local title = newImage('menu_title.png', safe + 68, height - 14)
+    self:addChild(title, 3)
+    self:addChild(newText('Character select', 16, ccc3(255, 206, 74), safe + 68,
+                          height - 6, 0.5), 4)
 
-    local gold_right = display.newSprite('#gold_right.png', width, 45)
-    gold_right:setAnchorPoint(1, 0)
-    gold_right:setOpacity(140)
-    self:addChild(gold_right, 1)
-
-    -- produce the menu_bar
-    local menu_bar_b = display.newSprite('menu_bar2.png')
-    menu_bar_b:setAnchorPoint(0, 0)
-    menu_bar_b:fullScreen()
-    self:addChild(menu_bar_b, 2)
-
-    local menu_bar_t = display.newSprite('menu_bar3.png')
-    menu_bar_t:setAnchorPoint(0, 0)
-    menu_bar_t:setPosition(0, height - menu_bar_t:getContentSize().height)
-    menu_bar_t:fullScreen()
-    self:addChild(menu_bar_t, 2)
-
-    local select_title = display.newSprite('#hcmode_title.png')
-    select_title:setAnchorPoint(0, 0)
-    select_title:setPosition(safe, height -
-                                 select_title:getContentSize().height - 2)
-    self:addChild(select_title, 3)
-
-    self._promptX = (safe + 82 + width - safe - 78) / 2
+    self._promptX = (safe + 136 + width - safe - 70) / 2
     self:initInfoPanel()
     self:initFilters()
     self:initGrid()
@@ -179,32 +183,23 @@ function SelectLayer:init()
     self:showFighter(first._charName)
     self:moveMarker(first)
 
-    local start_btn = ui.newImageMenuItem({
-        image = '#start_btn.png',
-        -- call c++ layer function
-        listener = function() self:startGame() end
-    })
-    start_btn:setScale(0.85)
-    local menu = ui.newMenu({start_btn})
-    menu:setPosition(self.gridRight - 30, 48)
-    self:addChild(menu, 5)
-
-    local skill_btn = ui.newImageMenuItem({
-        image = '#skill_btn.png',
-        listener = handler(self, SelectLayer.onSkillMenuButtonClick)
-    })
-    local menu2 = ui.newMenu({skill_btn})
-    menu2:setPosition(self.gridRight - 92, 43)
-    self:addChild(menu2, 5)
-
+    local menuY = TEAM_Y + TEAM_H / 2
+    local start_btn = newButton('menu_go.png', 'menu_icon_battle.png', 'Start',
+                                20, 36, 14, 36, 33,
+                                -- call c++ layer function
+                                function() self:startGame() end)
+    start_btn:setPosition(self.gridRight - 36, menuY)
+    local skill_btn = newButton('menu_skill.png', 'menu_icon_skill.png',
+                                'Skills', 13, 22, 13, 22, 31, handler(self,
+                                                                      SelectLayer.onSkillMenuButtonClick))
+    skill_btn:setPosition(self.gridRight - 98, menuY)
     -- Phones without a back key need this button too
-    local return_btn = ui.newImageMenuItem({
-        image = '#return_btn.png',
-        listener = backToStartMenu
-    })
-    local menu3 = ui.newMenu({return_btn})
-    menu3:setPosition(width - safe - 38, height - 13)
-    self:addChild(menu3, 5)
+    local back_btn = newButton('menu_button.png', 'menu_icon_back.png', 'Back',
+                               15, 42, 12, 15, 12, backToStartMenu)
+    back_btn:setPosition(width - safe - 35, height - 14)
+    local menu = ui.newMenu({start_btn, skill_btn, back_btn})
+    menu:setPosition(0, 0)
+    self:addChild(menu, 5)
 
     if save.isBGM() then audio.playMusic(ns.music.SELECT_MUSIC, true) end
 end

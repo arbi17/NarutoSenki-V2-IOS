@@ -1,5 +1,6 @@
 #include "CreditsLayer.h"
 #include "StartMenu.h"
+#include "UI/MenuUI.hpp"
 #include "Constants/UiFlowKeys.hpp"
 #include "Data/Config.h"
 #include <sstream>
@@ -8,8 +9,8 @@ USING_NS_CC_EXT;
 
 static constexpr const char *kCreditsFile = "Config/credits.txt";
 static constexpr float kListWidth = 410;
-static constexpr float kListBottom = 24;
-static constexpr float kListTopMargin = 30;
+static constexpr float kListBottom = 28; // the paper between the rods
+static constexpr float kListTopMargin = 48;
 
 static string trim(const string &text)
 {
@@ -78,18 +79,18 @@ void CreditsLayer::addList()
 	{
 		if (section.entries.empty())
 			continue;
-		rows.push_back({createText(section.title, 17, ccc3(255, 196, 70)), rows.empty() ? 8 : 20});
-		auto line = LayerColor::create(ccc4(255, 196, 70, 150), 150, 1);
+		rows.push_back({createText(section.title, 17, BattleUI::kEnemy), rows.empty() ? 8 : 20});
+		auto line = LayerColor::create(ccc4(186, 36, 30, 255), 150, 1);
 		line->ignoreAnchorPointForPosition(false);
 		rows.push_back({line, 3});
 		for (const auto &entry : section.entries)
 		{
 			if (!entry.name.empty())
-				rows.push_back({createText(entry.name, 15, ccc3(255, 255, 255)), 9});
+				rows.push_back({createText(entry.name, 15, BattleUI::kInk), 9});
 			if (!entry.work.empty())
-				rows.push_back({createText(entry.work, 12, ccc3(214, 224, 236)), entry.name.empty() ? 9 : 1});
+				rows.push_back({createText(entry.work, 12, ccc3(96, 72, 52)), entry.name.empty() ? 9 : 1});
 			if (!entry.link.empty())
-				rows.push_back({createText(entry.link, 11, ccc3(130, 205, 255)), 1});
+				rows.push_back({createText(entry.link, 11, BattleUI::kOwn), 1});
 		}
 	}
 	float height = 10;
@@ -109,9 +110,7 @@ void CreditsLayer::addList()
 		y -= row.first->getContentSize().height * row.first->getScaleY();
 	}
 
-	auto panel = LayerColor::create(ccc4(8, 20, 44, 150), view.width, view.height);
-	panel->setPosition(origin);
-	addChild(panel);
+	addChild(MenuUI::stretched("menu_board.png", 12, origin.x - 14, origin.y - 9, view.width + 28, view.height + 18));
 
 	auto list = CCScrollView::create(view, content);
 	list->setDirection(kCCScrollViewDirectionVertical);
@@ -122,7 +121,7 @@ void CreditsLayer::addList()
 
 	if (height > view.height)
 	{
-		_scrollBar = LayerColor::create(ccc4(255, 255, 255, 140), 3, view.height * view.height / height);
+		_scrollBar = LayerColor::create(ccc4(104, 38, 30, 255), 3, view.height * view.height / height);
 		addChild(_scrollBar, 2);
 		list->setDelegate(this);
 		scrollViewDidScroll(list);
@@ -148,62 +147,11 @@ bool CreditsLayer::init()
 {
 	RETURN_FALSE_IF(!Layer::init());
 
-	auto bgSprite = Sprite::create("blue_bg.png");
-	FULL_SCREEN_SPRITE(bgSprite);
-	bgSprite->setAnchorPoint(Vec2(0, 0));
-	bgSprite->setPosition(Vec2(0, 0));
-	addChild(bgSprite, -5);
-
-	// produce the cloud
-	auto cloud_left = Sprite::createWithSpriteFrameName("cloud.png");
-	cloud_left->setPosition(Vec2(0, 15));
-	cloud_left->setFlipX(true);
-	cloud_left->setFlipY(true);
-	cloud_left->setAnchorPoint(Vec2(0, 0));
-	addChild(cloud_left, 1);
-
-	auto cmv1 = MoveBy::create(1, Vec2(-15, 0));
-	auto cseq1 = RepeatForever::create(newSequence(cmv1, cmv1->reverse()));
-	cloud_left->runAction(cseq1);
-
-	auto cloud_right = Sprite::createWithSpriteFrameName("cloud.png");
-	cloud_right->setPosition(Vec2(winSize.width - cloud_right->getContentSize().width,
-								  winSize.height - (cloud_right->getContentSize().height + 15)));
-	cloud_right->setAnchorPoint(Vec2(0, 0));
-	addChild(cloud_right, 1);
-
-	auto cmv2 = MoveBy::create(1, Vec2(15, 0));
-	auto cseq2 = RepeatForever::create(newSequence(cmv2, cmv2->reverse()));
-	cloud_right->runAction(cseq2);
-
-	// produce the menu_bar
-	auto menu_bar_b = Sprite::create("menu_bar2.png");
-	menu_bar_b->setAnchorPoint(Vec2(0, 0));
-	FULL_SCREEN_SPRITE(menu_bar_b);
-	addChild(menu_bar_b, 2);
-
-	auto menu_bar_t = Sprite::create("menu_bar3.png");
-	menu_bar_t->setAnchorPoint(Vec2(0, 0));
-	menu_bar_t->setPosition(Vec2(0, winSize.height - menu_bar_t->getContentSize().height));
-	FULL_SCREEN_SPRITE(menu_bar_t);
-	addChild(menu_bar_t, 2);
-
-	auto staff_title = Sprite::createWithSpriteFrameName("staff_title.png");
-	staff_title->setAnchorPoint(Vec2(0, 0));
-	staff_title->setPosition(Vec2(2, winSize.height - staff_title->getContentSize().height - 2));
-	addChild(staff_title, 3);
-
+	addSprites("MenuUI.plist");
+	MenuUI::addBackground(this, 90);
+	MenuUI::addTitle(this, "Credits");
 	addList();
-
-	auto returnBtnItem = MenuItemSprite::create(
-		Sprite::create("UI/return_btn.png"),
-		nullptr,
-		nullptr,
-		this,
-		menu_selector(CreditsLayer::onReturnBtn));
-	auto returnBtnMenu = Menu::create(returnBtnItem, nullptr);
-	returnBtnMenu->setPosition(winSize.width - 38, 65);
-	addChild(returnBtnMenu, 5);
+	addChild(MenuUI::backButton(this, menu_selector(CreditsLayer::onReturnBtn)), 5);
 
 	if (UserDefault::sharedUserDefault()->getBoolForKey("isBGM"))
 		SimpleAudioEngine::sharedEngine()->playBackgroundMusic(CREDITS_MUSIC, true);
