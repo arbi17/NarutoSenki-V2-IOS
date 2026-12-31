@@ -36,7 +36,65 @@ function GameScene:init()
     log('platform: ' .. _G.platform)
 end
 
+-- The village at dusk with the sun behind the title, lanterns and rising sparks
+function GameScene:addScenery()
+    tools.addSprites('MenuUI.plist')
+    local width, height = display.width, display.height
+
+    local bg = display.newSprite('MenuBG.png', display.cx, display.cy)
+    bg:getTexture():setAliasTexParameters()
+    bg:setScale(math.max(1, width / bg:getContentSize().width))
+    bg:runAction(CCFadeIn:create(1.2))
+    self.introLayer:addChild(bg, -5)
+
+    local sun = display.newSprite('MenuSun.png', display.cx, height - 132)
+    sun:getTexture():setAliasTexParameters()
+    sun:setOpacity(0)
+    sun:runAction(transition.sequence({
+        CCDelayTime:create(0.4), CCFadeIn:create(1.2)
+    }))
+    self.introLayer:addChild(sun, -4)
+
+    for _, side in ipairs({-1, 1}) do
+        local x = display.cx + side * math.min(218, width / 2 - 30)
+        local lantern = display.newSprite('#menu_lantern.png', x, height + 2)
+        lantern:setScale(1 / 3)
+        lantern:setAnchorPoint(CCPoint(0.5, 1))
+        lantern:setRotation(-3 * side)
+        lantern:runAction(CCFadeIn:create(1.2))
+        lantern:runAction(CCRepeatForever:create(
+                              transition.sequence({
+                CCEaseSineInOut:create(CCRotateTo:create(1.8, 3 * side)),
+                CCEaseSineInOut:create(CCRotateTo:create(1.8, -3 * side))
+            })))
+        self.introLayer:addChild(lantern, -3)
+    end
+
+    for i = 1, 16 do
+        local spark = display.newSprite('#menu_dot.png')
+        spark:setScale((i % 3 == 0 and 2 or 1.3) / 12)
+        spark:setColor(i % 2 == 0 and ccc3(255, 196, 96) or ccc3(255, 132, 64))
+        spark:setOpacity(0)
+        local x, time = (i - 0.5) * width / 16, 5 + (i * 7) % 5
+        local rise = CCMoveTo:create(time, CCPoint(x + (i % 5 - 2) * 14,
+                                                   150 + (i * 53) % 110))
+        local glow = transition.sequence({
+            CCFadeTo:create(time * 0.3, 220), CCFadeTo:create(time * 0.7, 0)
+        })
+        spark:setPosition(x, 40)
+        spark:runAction(CCRepeatForever:create(
+                            transition.sequence({
+                CCPlace:create(CCPoint(x, 40)),
+                CCSpawn:createWithTwoActions(rise, glow),
+                CCDelayTime:create((i * 3) % 4 * 0.5)
+            })))
+        self.introLayer:addChild(spark, -2)
+    end
+end
+
 function GameScene:onLogo()
+    self:addScenery()
+
     local logo_btn = ui.newImageMenuItem({
         image = 'logo.png',
         listener = handler(self, GameScene.onLogoClick)
@@ -47,6 +105,22 @@ function GameScene:onLogo()
     self.logoMenu:setPosition(display.width / 2, display.height -
                                   logo_btn:getContentSize().height / 2)
     self.introLayer:addChild(self.logoMenu)
+
+    -- The second line of the title
+    local ribbon = display.newSprite('#menu_ribbon.png', display.cx, 70)
+    ribbon:setScale(1 / 3)
+    ribbon:setCascadeOpacityEnabled(true)
+    local version = CCLabelBMFont:create("Arbi's Version", 'Fonts/ink.fnt')
+    version:setScale(1.25)
+    version:setColor(ccc3(44, 30, 28))
+    version:setPosition(ribbon:getContentSize().width / 2,
+                        ribbon:getContentSize().height / 2)
+    ribbon:addChild(version)
+    ribbon:setOpacity(0)
+    ribbon:runAction(transition.sequence({
+        CCDelayTime:create(0.8), CCFadeIn:create(0.7)
+    }))
+    self.introLayer:addChild(ribbon, 4)
 
     audio.playSound(ns.menu.MENU_INTRO)
 
@@ -90,17 +164,33 @@ function GameScene:onFinish()
     if not self.pushMenu then
         audio.playMusic(ns.music.INTRO_MUSIC, true)
 
+        local function face(pressed)
+            local bg = display.newSprite('#menu_tap.png')
+            local label = CCLabelBMFont:create('Tap to start',
+                                               'Fonts/pixel.fnt')
+            label:setScale(1.7)
+            label:setColor(ccc3(255, 224, 130))
+            label:setPosition(bg:getContentSize().width / 2,
+                              bg:getContentSize().height / 2)
+            bg:addChild(label)
+            if pressed then bg:setColor(ccc3(190, 176, 160)) end
+            return bg
+        end
         local btm_btn = ui.newImageMenuItem({
-            image = 'push_start.png',
+            image = face(false),
+            imageSelected = face(true),
             listener = handler(self, GameScene.onPush)
         })
+        btm_btn:setScale(1 / 3)
         self.pushMenu = ui.newMenu({btm_btn})
-        self.pushMenu:setPosition(display.width / 2, display.height / 2 - 100)
-        self.introLayer:addChild(self.pushMenu)
+        self.pushMenu:setPosition(display.width / 2, 35)
+        self.introLayer:addChild(self.pushMenu, 5)
 
-        local fade = CCFadeOut:create(0.5)
-        local seq = transition.sequence({fade, fade:reverse()})
-        btm_btn:runAction(CCRepeatForever:create(seq))
+        btm_btn:runAction(CCRepeatForever:create(
+                              transition.sequence({
+                CCEaseSineInOut:create(CCScaleTo:create(0.8, 1.06 / 3)),
+                CCEaseSineInOut:create(CCScaleTo:create(0.8, 1 / 3))
+            })))
     end
 end
 
